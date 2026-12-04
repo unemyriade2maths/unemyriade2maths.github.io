@@ -1,6 +1,6 @@
 // Mode hors ligne du site : garde les pages et fichiers dans le téléphone.
 // Liste et version mises à jour par outils/maj-hors-ligne.sh
-const VERSION = "202611051713";
+const VERSION = "202612042151";
 const SITE = "site-" + VERSION;
 const VOIX = "voix-v1"; // les voix (audio/) sont gardées d'une version à l'autre
 const FICHIERS = [
@@ -10,6 +10,7 @@ const FICHIERS = [
   "accompagnement.html",
   "arithmetique.html",
   "assets/audio.js",
+  "assets/automaths.js",
   "assets/bilans.js",
   "assets/catalogue.js",
   "assets/clavier.js",
@@ -34,10 +35,12 @@ const FICHIERS = [
   "assets/style.css",
   "assets/topchrono.js",
   "assets/voix.js",
+  "automatismes.html",
   "bac.html",
   "bilan.html",
   "brevet.html",
   "chapitre.html",
+  "classe/index.html",
   "creation-contenu.html",
   "defis.html",
   "enseignants.html",
