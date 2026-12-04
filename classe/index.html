@@ -4646,8 +4646,37 @@ function pucesModes(sel){
 }
 let progNiv = null, progSel = null, progAP = false, progOrga = false;
 /* AP : une progression à part, avec ses propres chapitres */
-const apListe = n => D.prog?.['apl_' + n] || [];
-const apCourant = n => { const L = apListe(n), c = D.prog?.['apc_' + n]; return L.some(x => x.id === c) ? c : L[0]?.id || null; };
+const apListe = n => D.prog?.['apl_' + n] || apAuto(n);
+/* progression AP fabriquée à partir de la progression : C = construction juste avant le chapitre, R = remédiation d'une notion déjà vue */
+const AP_AUTO = {
+  '6e': {'6e-1':[['R', 'Écrire, lire et comparer les nombres entiers']], '6e-2':[['C', 'Tracer à la règle et à l’équerre : segments, droites, angles droits']],
+    'fractions-6e':[['R', 'Partager une bande, une figure en parts égales']], '6e-4':[['C', 'Le compas : reporter une longueur, tracer un cercle']],
+    '6e-4b':[['C', 'Construire un triangle connaissant ses trois longueurs']], '6e-5':[['R', 'Fractions : bandes et demi-droite graduée']],
+    '6e-7':[['R', 'Addition et soustraction posées']], '6e-8':[['C', 'Perpendiculaires et parallèles à l’équerre']],
+    '6e-9':[['R', 'Tables et multiplication posée']], '6e-10':[['R', 'Tables de multiplication : vers la division']],
+    '6e-12':[['C', 'Symétrique d’un point : quadrillage, puis équerre et compas']], '6e-13':[['R', 'Décimaux : × 10, × 100, × 1 000 et place de la virgule']],
+    '6e-14':[['R', 'Fractions égales sur la demi-droite graduée']], '6e-15':[['C', 'Tracer des figures avec cercles et demi-cercles']],
+    '6e-16':[['C', 'Le rapporteur : mesurer et tracer un angle']], '6e-17':[['R', 'Multiplier et diviser des décimaux']],
+    '6e-20':[['C', 'Construire des triangles isocèles, équilatéraux, rectangles']]},
+  '3e': {'3e-1':[['R', 'Fractions : simplifier, additionner, multiplier']], '3e-2':[['R', 'Moyenne et lecture de graphiques']],
+    '3e-3':[['R', 'Carrés, racines carrées et théorème de Pythagore']], 'arithmetique':[['R', 'Tables et critères de divisibilité']],
+    '3e-5':[['R', 'Fractions et pourcentages']], '3e-6':[['R', 'Puissances de 10']],
+    '3e-7':[['C', 'Symétries et translation sur quadrillage, puis rotation au rapporteur']], '3e-8':[['R', 'Distributivité simple et réduire une expression']],
+    '3e-9':[['R', 'Calculer une expression, tester une égalité']], '3e-10':[['R', 'Lire un graphique et un tableau de valeurs']],
+    '3e-11':[['C', 'Construire une configuration de Thalès (parallèles)'], ['R', 'Proportionnalité : produit en croix']], '3e-12':[['R', 'Conversions : longueurs, aires, volumes, durées']],
+    '3e-13':[['C', 'Construire un triangle rectangle ; hypoténuse, côtés adjacent et opposé']], '3e-14':[['R', 'Proportionnalité : coefficient, tableau, pourcentages']],
+    '3e-15':[['C', 'Agrandir et réduire une figure']], '3e-16':[['R', 'Fonctions : image et antécédent']], '3e-17':[['C', 'Patrons et perspective cavalière']]},
+};
+function apAuto(n){ const M = AP_AUTO[n] || {}, out = [];
+  for (const c of progDe(n)) (M[c.id] || []).forEach(([k, t], j) => out.push({id:'apa-' + c.id + '-' + j, t, p:c.p || 1, k, avant:c.id}));
+  return out; }
+function fabriquerAP(n){ const auto = apAuto(n), perso = apListe(n).filter(x => !String(x.id).startsWith('apa-'));
+  const L = [...auto]; for (const x of perso) { const i = L.findLastIndex(y => (y.p || 1) <= (x.p || 1)); L.splice(i + 1, 0, x); }
+  D.prog['apl_' + n] = L; save('app/prog', D.prog); }
+function apSous(n, x){ if (!x.k) return ''; const c = progDe(n).find(y => y.id === x.avant); return (x.k === 'C' ? '📐 Construction' : '🔁 Remédiation') + (c ? ' · avant « ' + c.t + ' »' : ''); }
+
+const apCourant = n => { const L = apListe(n), c = D.prog?.['apc_' + n]; if (L.some(x => x.id === c)) return c;
+  const P = progDe(n), ic = P.findIndex(x => x.id === chapNiv(n)), suiv = L.find(x => x.avant && P.findIndex(y => y.id === x.avant) >= ic); return (ic >= 0 && suiv ? suiv.id : L[0]?.id) || null; };
 function lienDe(ch){ return [...(ch?.liens || []), ...(ch?.lien ? [{t:'Lien', u:ch.lien}] : [])]; }
 function accordeon(id, titre, num, sous, opt = {}){
   const ch = D.chap[id] || {}, d = ch.decks || [], ouvert = progSel === id, P = pdfPronote(id), Ls = lienDe(ch);
@@ -4691,7 +4720,7 @@ function rendreProgression(){
   const rid = 'rapido-' + n, ci = L.findIndex(x => x.id === cur);
   if (progSel && !(L.some(x => x.id === progSel) || progSel === rid)) progSel = null;
   let h = '';
-  if (ci >= 0) h += `<p class="en-haut">${progAP ? 'Chapitre d’AP en cours' : 'Chapitre en cours'} · ${n} ${esc(noms)}</p>` + accordeon(L[ci].id, L[ci].t, ci + 1, '', {cours:true, ap:progAP, pc:'pc' + (L[ci].p || 1)});
+  if (ci >= 0) h += `<p class="en-haut">${progAP ? 'Chapitre d’AP en cours' : 'Chapitre en cours'} · ${n} ${esc(noms)}</p>` + accordeon(L[ci].id, L[ci].t, ci + 1, progAP ? apSous(n, L[ci]) : '', {cours:true, ap:progAP, pc:'pc' + (L[ci].p || 1)});
   else if (progAP) h += `<p class="aide">Aucun chapitre d’AP pour l’instant : ajoute-en un ci-dessous.</p>`;
   if (!progAP) h += accordeon(rid, 'Rapidos', '⚡', 'Diapos Rapido de toute l’année', {rapido:true, pc:'pcR'});
   $('#pEnCours').innerHTML = h;
@@ -4699,11 +4728,11 @@ function rendreProgression(){
   L.forEach((x, i) => {
     const pp = x.p || 1;
     if (pp !== per) { per = pp; h += `<p class="pg-per pc${per}">Période ${per}</p>`; }
-    if (i !== ci) h += accordeon(x.id, x.t, i + 1, '', {ap:progAP, pc:'pc' + pp});
+    if (i !== ci) h += accordeon(x.id, x.t, i + 1, progAP ? apSous(n, x) : '', {ap:progAP, pc:'pc' + pp});
     else h += `<div class="acc pc${pp}" style="opacity:.6"><button class="acc-t" data-chap="${esc(x.id)}" type="button"><span class="num">${i + 1}</span><span class="t">${esc(x.t)} <small>· en cours</small></span></button></div>`;
   });
   $('#pListe').innerHTML = h;
-  if (progAP) $('#pListe').insertAdjacentHTML('afterbegin', `<div class="ap-ajout"><b>+ Ajouter un chapitre d’AP</b><div class="ligne-flex" style="flex-wrap:wrap"><input type="text" id="pApNom" placeholder="Nom du chapitre (ex. Méthodologie du brevet)" style="flex:1;min-width:220px;min-height:40px"><label class="ligne-flex" style="gap:6px;font-weight:800">Période <select id="pApPer" style="width:auto;min-height:38px">${[1, 2, 3, 4, 5].map(k => `<option>${k}</option>`).join('')}</select></label><button class="btn plein" id="pApAj" type="button">Ajouter</button></div></div>`);
+  if (progAP) $('#pListe').insertAdjacentHTML('afterbegin', `<div class="ap-ajout"><b>+ Ajouter un chapitre d’AP</b><div class="ligne-flex" style="flex-wrap:wrap"><input type="text" id="pApNom" placeholder="Nom du chapitre (ex. Méthodologie du brevet)" style="flex:1;min-width:220px;min-height:40px"><label class="ligne-flex" style="gap:6px;font-weight:800">Période <select id="pApPer" style="width:auto;min-height:38px">${[1, 2, 3, 4, 5].map(k => `<option>${k}</option>`).join('')}</select></label><button class="btn plein" id="pApAj" type="button">Ajouter</button></div><div class="ligne-flex" style="flex-wrap:wrap;gap:8px"><button class="btn mini" id="pApFab" type="button">↻ Refaire la progression AP à partir de la progression ${n}</button><span class="aide">Constructions juste avant les chapitres qui en demandent, remédiations des notions importantes déjà vues. Tes chapitres d’AP ajoutés à la main sont gardés.</span></div></div>`);
 }
 function confirmerOrga(){
   const n = progNiv, L = progAP ? apListe(n) : progDe(n);
@@ -6017,6 +6046,7 @@ $('#tel').addEventListener('click', e => {
   else if (b.id === 'pMettre') { if (progAP) { D.prog['apc_' + progNiv] = progSel; save('app/prog', D.prog); const c = cc(); if (c && modeDe() !== 'cours') choisirClasse(c.id, modeDe()); else rendre(); } else mettreEnCours(progNiv, progSel); }
   else if (b.id === 'pOrga') { progOrga = !progOrga; rendre(); }
   else if (b.id === 'pOrgaOk') confirmerOrga();
+  else if (b.id === 'pApFab') deuxFois(b, 'Confirmer', () => { fabriquerAP(progNiv); rendre(); });
   else if (b.id === 'pApAj') { const t = $('#pApNom').value.trim(); if (!t) return $('#pApNom').focus(); const id = 'ap-' + progNiv + '-' + Date.now().toString(36); D.prog['apl_' + progNiv] = [...apListe(progNiv), {id, t, p:+($('#pApPer')?.value || 1)}].sort((a, b) => (a.p || 1) - (b.p || 1)); save('app/prog', D.prog); progSel = id; rendre(); }
   else if (b.id === 'pApSuppr') deuxFois(b, 'Confirmer la suppression', () => { D.prog['apl_' + progNiv] = apListe(progNiv).filter(x => x.id !== progSel); save('app/prog', D.prog); progSel = null; rendre(); });
   else if (b.id === 'pLienAj') { const u = $('#pLienU').value.trim(), t = $('#pLienT').value.trim(); if (!/^https?:\/\//i.test(u)) return $('#pLienU').focus(); const ch = D.chap[progSel] ??= {decks:[]}; ch.liens = [...(ch.liens || []), {t:t || u, u}]; save('chap/' + progSel, ch); rendre(); }
@@ -6130,7 +6160,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796414815',t0=Date.now(),vue=false;
+<script>(function(){var V='1796415216',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
