@@ -10,24 +10,21 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2E8B57">
 <style>
-.au-carte{background:#fff;border:2px solid var(--bord);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
-.au-carte h2{margin:0;font-family:'Baloo 2',sans-serif;font-size:26px;color:var(--vert)}
-.au-carte .sous{margin:0;color:var(--gris);font-weight:700}
-.au-btns{display:flex;flex-wrap:wrap;gap:8px}
-.au-b{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid var(--vert);color:var(--vert);background:#fff;cursor:pointer;font-size:15px;font-family:inherit}
-.au-b.plein{background:var(--vert);color:#fff}
-.au-l{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bord);font-weight:700}
-.au-l span{flex:1}
-.au-ok,.au-ko{min-width:44px;min-height:40px;border-radius:12px;border:2px solid var(--bord);background:#fff;font-size:18px;cursor:pointer}
+#contenu{max-width:560px}
+.au-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
+.au-tete small{color:var(--gris);font-weight:800}.au-tete h2{margin:0;font-family:'Baloo 2',sans-serif;font-size:28px;color:var(--vert);line-height:1.1}
+.au-b{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid var(--vert);color:var(--vert);background:#fff;cursor:pointer;font-size:15px;font-family:inherit}
+.au-b.plein{background:var(--vert);color:#fff}.au-b:disabled{opacity:.45}
+.au-t{font-family:'Baloo 2',sans-serif;font-size:20px;color:var(--encre);margin:22px 0 4px}
+.au-classe{margin:0 0 6px;font-weight:800;color:var(--gris)}.au-lien{border:0;background:none;color:var(--vert);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.au-cl{display:flex;gap:8px;margin:4px 0 8px}.au-cl button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--bord);background:#fff;font-weight:800;cursor:pointer;font-family:inherit}
+.au-l{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #eee;font-weight:700;font-size:15px}.au-l span{flex:1}
+.au-ok,.au-ko{width:40px;height:36px;border-radius:10px;border:1.5px solid #ddd;background:#fff;font-size:16px;cursor:pointer;color:#999}
 .au-ok[aria-pressed=true]{background:#2E8B57;border-color:#2E8B57;color:#fff}.au-ko[aria-pressed=true]{background:#B8323A;border-color:#B8323A;color:#fff}
-.au-cl{display:flex;gap:8px;flex-wrap:wrap}
-.au-cl button{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--bord);background:#fff;font-weight:800;cursor:pointer;font-family:inherit}
-.au-cl button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}
-.au-arch{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.au-arch a{display:block;padding:10px 12px;border:2px solid var(--bord);border-radius:12px;text-decoration:none;color:var(--encre);font-weight:800;background:#fff}
-.au-arch small{display:block;color:var(--gris);font-weight:700}
-.au-revoir li{margin:2px 0}
-.credit{color:var(--gris);font-size:13px}
+.au-btns{display:flex;align-items:center;gap:10px;margin-top:12px}.sous{color:var(--gris);font-weight:700}
+.au-arch{margin-top:22px}.au-arch summary{font-weight:800;cursor:pointer;color:var(--vert)}
+.au-arch div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.au-arch a{padding:6px 10px;border:1.5px solid var(--bord);border-radius:10px;text-decoration:none;color:var(--encre);font-weight:800}
+.credit{color:var(--gris);font-size:12px;margin-top:18px}
 </style>
 </head>
 <body>
@@ -58,24 +55,20 @@ function rendre(){
   if (!F[fiche]) fiche = courante;
   const ici = fiche === courante, res = lire('auto_' + fiche, {}), cl = lire('auto_classe', '');
   const corDispo = (AUTO_COR[k] || []).includes(fiche) && ids.indexOf(fiche) < ids.indexOf(courante);
-  let h = `<div class="au-carte"><p class="sous">${ici ? 'Cette semaine' : 'Fiche précédente'}</p><h2>Automaths #${fiche}</h2>
-    <p style="margin:0">À faire sur ton temps libre, dans ton cahier. Corrige-toi avec le QR-code de la fiche, puis coche ce que tu as réussi.</p>
-    <div class="au-btns"><a class="au-b plein" href="${pdf(fiche)}" target="_blank" rel="noopener">📄 Ouvrir la fiche</a>${corDispo ? `<a class="au-b" href="${pdf(fiche, true)}" target="_blank" rel="noopener">✅ La correction</a>` : ''}${ici ? '' : `<a class="au-b" href="automatismes.html?n=${k}">Revenir à la fiche de la semaine</a>`}</div></div>`;
-  h += `<div class="au-carte"><h2>Mon bilan</h2><p class="sous">Ta classe</p><div class="au-cl">${classes.map(c => `<button type="button" data-cl="${c}" aria-pressed="${c === cl}">${c}</button>`).join('')}</div>
-    <p class="sous">Pour chaque case de la fiche : réussi ✓ ou à revoir ✗</p>
-    ${F[fiche].map((n, i) => `<div class="au-l"><span>${i + 1}. ${AUTO_NOMS[n] || 'Case ' + (i + 1)}</span><button class="au-ok" type="button" data-n="${n}" data-v="1" aria-pressed="${res[n] === 1}" aria-label="Réussi">✓</button><button class="au-ko" type="button" data-n="${n}" data-v="0" aria-pressed="${res[n] === 0}" aria-label="À revoir">✗</button></div>`).join('')}
-    <div class="au-btns">${AUTO_ENVOI ? `<button class="au-b plein" id="envoi" type="button"${cl && Object.keys(res).length ? '' : ' disabled'}>Envoyer à ma prof</button>` : ''}<span class="sous" id="etat">${lire('auto_envoye_' + fiche, false) ? '✓ Envoyé, merci !' : AUTO_ENVOI ? 'Ton nom n’est pas envoyé : seulement ta classe et tes ✓ / ✗.' : ''}</span></div></div>`;
-  // ce que je dois revoir (sur toutes les fiches faites)
-  const aRevoir = {}; ids.forEach(f => { const r = lire('auto_' + f, {}); for (const n in r) aRevoir[n] = r[n]; });
-  const L = Object.entries(aRevoir).filter(([n, v]) => v === 0 && n !== 'QCM').map(([n]) => AUTO_NOMS[n]);
-  if (L.length) h += `<div class="au-carte"><h2>Mes notions à revoir</h2><ul class="au-revoir">${[...new Set(L)].map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  let h = `<div class="au-tete"><div><small>${ici ? 'Cette semaine' : 'Fiche précédente'}</small><h2>Automaths #${fiche}</h2></div><a class="au-b plein" href="${pdf(fiche)}" target="_blank" rel="noopener">Ouvrir la fiche</a></div>
+    ${corDispo ? `<p><a href="${pdf(fiche, true)}" target="_blank" rel="noopener">Voir la correction</a></p>` : ''}${ici ? '' : `<p><a href="automatismes.html?n=${k}">← Fiche de la semaine</a></p>`}`;
+  h += `<h3 class="au-t">Mon bilan</h3>
+    ${cl ? `<p class="au-classe">${cl} · <button type="button" class="au-lien" data-chg="1">changer</button></p>` : `<div class="au-cl">${classes.map(c => `<button type="button" data-cl="${c}">${c}</button>`).join('')}</div>`}
+    <div class="au-liste">${F[fiche].map((n, i) => `<div class="au-l"><span>${AUTO_NOMS[n] || 'Case ' + (i + 1)}</span><button class="au-ok" type="button" data-n="${n}" data-v="1" aria-pressed="${res[n] === 1}" aria-label="Réussi">✓</button><button class="au-ko" type="button" data-n="${n}" data-v="0" aria-pressed="${res[n] === 0}" aria-label="À revoir">✗</button></div>`).join('')}</div>
+    ${AUTO_ENVOI ? `<div class="au-btns"><button class="au-b plein" id="envoi" type="button"${cl && Object.keys(res).length ? '' : ' disabled'}>Envoyer à ma prof</button><span class="sous" id="etat">${lire('auto_envoye_' + fiche, false) ? '✓ Envoyé' : ''}</span></div>` : ''}`;
   const avant = ids.slice(0, ids.indexOf(courante)).reverse();
-  if (avant.length) h += `<div class="au-carte"><h2>Les fiches précédentes</h2><div class="au-arch">${avant.map(f => `<a href="automatismes.html?n=${k}&f=${f}">#${f}<small>${F[f].filter(n => n !== 'QCM').slice(0, 2).map(n => AUTO_NOMS[n]).join(' · ')}</small></a>`).join('')}</div></div>`;
+  if (avant.length) h += `<details class="au-arch"><summary>Fiches précédentes</summary><div>${avant.map(f => `<a href="automatismes.html?n=${k}&f=${f}">#${f}</a>`).join('')}</div></details>`;
   h += `<p class="credit">Fiches Automaths 974 © maths974.fr</p>`;
   Z.innerHTML = h;
 }
 Z.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.cl) { ecrire('auto_classe', b.dataset.cl); rendre(); }
+  else if (b.dataset.chg) { ecrire('auto_classe', ''); rendre(); }
   else if (b.dataset.n) { const r = lire('auto_' + fiche, {}); r[b.dataset.n] = +b.dataset.v; ecrire('auto_' + fiche, r); ecrire('auto_envoye_' + fiche, false); rendre(); }
   else if (b.id === 'envoi' && AUTO_ENVOI) { const r = lire('auto_' + fiche, {}), fd = new FormData();
     fd.append(AUTO_ENVOI.classe, lire('auto_classe', '')); fd.append(AUTO_ENVOI.fiche, fiche); fd.append(AUTO_ENVOI.res, Object.entries(r).map(([n, v]) => n + ':' + v).join(' '));
