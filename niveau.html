@@ -9,6 +9,12 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2E8B57">
+<style>
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tuile{display:flex;flex-direction:column;gap:2px;padding:14px;border:2px solid var(--bord);border-radius:16px;background:#fff;text-decoration:none;color:var(--encre)}
+.tuile .ti{font-size:26px}.tuile strong{font-family:'Baloo 2',sans-serif;font-size:19px;color:var(--vert);line-height:1.1}.tuile small{color:var(--gris);font-weight:700;font-size:13px}
+details.tous summary{font-weight:800;color:var(--vert);cursor:pointer;padding:4px 0}
+</style>
 </head>
 <body>
 <div class="page">
@@ -32,31 +38,24 @@ const prog = PROGRESSION[k] || [];
 const idx = prog.findIndex(x => x.id === n.enCours);
 const cur = n.enCours ? chapitre(n.enCours) : null;
 const prec = idx > 0 ? prog[idx - 1] : null, suiv = idx >= 0 && idx < prog.length - 1 ? prog[idx + 1] : null;
-let h = `<a class="carte-tc" href="topchrono.html?n=${k}"><span class="tc-ico" aria-hidden="true">⏱</span>
-  <span class="txt"><strong>Top Chrono</strong><small>5 questions · 6 minutes · sans calculatrice</small><em>Revois tes notions antérieures avec régularité.</em></span><span class="fl">→</span></a>`;
-if (typeof AUTO_FICHES !== 'undefined' && AUTO_FICHES[k]) h += `<a class="carte-tc" href="automatismes.html?n=${k}"><span class="tc-ico" aria-hidden="true">📄</span>
-  <span class="txt"><strong>Automatisme de la semaine</strong><small>Automaths 974 · à faire sur ton temps libre</small><em>Fais la fiche, corrige-toi, coche ce que tu as réussi.</em></span><span class="fl">→</span></a>`;
-if (cur) {
-  h += `<a class="carte-chap" href="chapitre.html?c=${n.enCours}">
-    <span class="pastille">Chapitre en cours</span><h2>${cur.titre}</h2><p>${cur.resume}</p><p class="go">Ouvrir le chapitre →</p></a>`;
-} else {
-  h += `<div class="carte-chap"><span class="pastille">Bientôt</span><h2>Les chapitres arrivent bientôt</h2><p>En attendant, retrouve les vidéos sur la chaîne.</p></div>`;
-}
-if (prec || suiv) {
-  h += '<div class="voisins">';
-  h += prec ? `<a class="carte-prec" href="chapitre.html?c=${prec.id}"><span><small>← Chapitre précédent</small><strong>${prec.titre}</strong></span></a>` : '<span></span>';
-  h += suiv ? `<a class="carte-prec suiv" href="chapitre.html?c=${suiv.id}"><span><small>Chapitre suivant →</small><strong>${suiv.titre}</strong></span></a>` : '<span></span>';
-  h += '</div>';
-}
+let h = '';
+if (cur) h += `<a class="carte-chap" href="chapitre.html?c=${n.enCours}"><span class="pastille">Chapitre en cours</span><h2>${cur.titre}</h2><p class="go">Ouvrir le chapitre →</p></a>`;
+const tuile = (href, ico, t, st) => `<a class="tuile" href="${href}"><span class="ti">${ico}</span><strong>${t}</strong>${st ? `<small>${st}</small>` : ''}</a>`;
+h += '<div class="tuiles">';
+if (cur) h += tuile(cur.pronote || `chapitre.html?c=${n.enCours}`, '📘', 'Le cours', 'les diapos du chapitre');
+if (cur) h += tuile(`chapitre.html?c=${n.enCours}`, '✏️', 'Exercices', 'pas à pas');
+h += tuile(`topchrono.html?n=${k}`, '⏱', 'Top Chrono', '5 questions · 6 min');
+if (typeof AUTO_FICHES !== 'undefined' && AUTO_FICHES[k]) h += tuile(`automatismes.html?n=${k}`, '📄', 'Automatisme', 'de la semaine');
+h += '</div>';
 if (prog.length) {
-  h += '<section class="bloc"><h3>Tous les chapitres de l’année</h3>';
+  h += '<details class="bloc tous"><summary>Tous les chapitres de l’année</summary>';
   let per = 0;
   prog.forEach((x, i) => {
     if (x.periode !== per) { per = x.periode; h += `<p class="periode">Période ${per}</p>`; }
     const etat = i < idx ? '<span class="badge ok">Fait</span>' : (i === idx ? '<span class="badge todo">En cours</span>' : '');
     h += `<a class="ligne${i === idx ? ' actuel' : ''}" href="chapitre.html?c=${x.id}"><span><span class="num">${i + 1}</span> ${x.titre}</span>${etat}</a>`;
   });
-  h += '</section>';
+  h += '</details>';
 }
 h += `<section class="bloc"><h3>Les vidéos</h3><a class="ligne" href="${CHAINE}"><span>La chaîne Une myriade de maths</span><span class="fl">▶</span></a></section>`;
 document.getElementById('contenu').innerHTML = h;
