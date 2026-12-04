@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr">
-<head>
+<head><script src="assets/acces.js"></script>
 <meta charset="utf-8">
 <meta name="robots" content="index, follow, noai, noimageai">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -54,12 +54,12 @@ const classes = (typeof NIVEAUX !== 'undefined' && NIVEAUX[k]?.classes) || ['3e 
 let fiche = new URLSearchParams(location.search).get('f') || courante;
 function rendre(){
   if (!F[fiche]) fiche = courante;
-  const ici = fiche === courante, res = lire('auto_' + fiche, {}), cl = lire('auto_classe', '');
+  const ici = fiche === courante, res = lire('auto_' + fiche, {}), cl = lire('acces', null)?.classe || lire('auto_classe', '');
   const corDispo = (AUTO_COR[k] || []).includes(fiche) && ids.indexOf(fiche) < ids.indexOf(courante);
   let h = `<div class="au-tete"><div><small>${ici ? 'Cette semaine' : 'Fiche précédente'}</small><h2>Automaths #${fiche}</h2></div><a class="au-b plein" href="${pdf(fiche)}" target="_blank" rel="noopener">Ouvrir la fiche</a></div>
     ${corDispo ? `<p><a href="${pdf(fiche, true)}" target="_blank" rel="noopener">Voir la correction</a></p>` : ''}${ici ? '' : `<p><a href="automatismes.html?n=${k}">← Fiche de la semaine</a></p>`}`;
   h += `<h3 class="au-t">Les cases que j’ai réussies</h3>
-    ${cl ? `<p class="au-classe">${cl} · <button type="button" class="au-lien" data-chg="1">changer</button></p>` : `<div class="au-cl">${classes.map(c => `<button type="button" data-cl="${c}">${c}</button>`).join('')}</div>`}
+    ${cl ? '' : `<div class="au-cl">${classes.map(c => `<button type="button" data-cl="${c}">${c}</button>`).join('')}</div>`}
     <div class="au-cases">${F[fiche].map((n, i) => `<button type="button" class="au-case" data-n="${n}" aria-pressed="${res[n] === 1}">${i + 1}</button>`).join('')}</div>
     ${AUTO_ENVOI ? `<div class="au-btns"><button class="au-b plein" id="envoi" type="button"${cl ? '' : ' disabled'}>Envoyer à ma prof</button><span class="sous" id="etat">${lire('auto_envoye_' + fiche, false) ? '✓ Envoyé' : ''}</span></div>` : ''}`;
   const avant = ids.slice(0, ids.indexOf(courante)).reverse();
