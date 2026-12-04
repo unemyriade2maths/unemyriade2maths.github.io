@@ -352,13 +352,13 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .chap-ligne.sel{box-shadow:0 0 0 3px var(--orange)}
 .pg-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-haut .sp{flex:1}
 .rt{background:#fff;display:flex;flex-direction:column;padding:28px 40px;box-sizing:border-box;font-family:Nunito,'Segoe UI',sans-serif}
-.rt-titre{font:900 40px Nunito,sans-serif;color:#0070C0;margin-bottom:14px}
-.rt-g{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);border:3px solid #2F5597;min-height:0}
-.rt-c{border:1.5px solid #2F5597;display:flex;align-items:stretch;gap:8px;padding:8px;min-height:0;min-width:0;position:relative}.rt-c>b{font:900 34px Nunito,sans-serif;color:#0070C0}
-.rt-m{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rt-h{display:flex;align-items:center;gap:24px;margin-bottom:12px}.rt-titre{font:900 40px Nunito,sans-serif;color:#0070C0;flex:1}.rt-pts{font:800 26px Nunito,sans-serif;color:#1F6F3D}.rt-pts small{font-size:20px;color:#666;font-weight:700}
+.rt-g{flex:1;display:grid;grid-template-columns:34fr 32fr 33fr;grid-template-rows:2fr 3fr;border:4px solid #538135;min-height:0}.rt-A{grid-area:1/1}.rt-B{grid-area:2/1}.rt-C{grid-area:1/2}.rt-D{grid-area:2/2}.rt-E{grid-area:1/3/3/4}
+.rt-c{border:3px solid #538135;display:flex;flex-direction:column;gap:4px;padding:8px 12px;min-height:0;min-width:0;position:relative}.rt-c>b{font:800 28px Arial,sans-serif;color:#375623;text-decoration:underline}
+.rt-m{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .rt-x{flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:800 30px Nunito,sans-serif;color:#1F6F3D}.rt-x p{margin:0}.rt-x small{font-size:20px;color:#666}
-.rt-chr{width:70%;display:flex;flex-direction:column;align-items:center;gap:8px}.rt-chr span{font:900 64px Nunito,sans-serif;color:#1F3A5F}.rt-chr i{display:block;height:16px;border-radius:8px;align-self:flex-start}
-.rt-calc{font-size:44px;position:relative;opacity:.8}.rt-calc::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:5px;background:#B8323A;transform:rotate(-35deg)}
+.rt-chr{width:220px;display:flex;flex-direction:column;align-items:center;gap:4px}.rt-chr span{font:900 44px/1 Nunito,sans-serif;color:#1F3A5F}.rt-chr i{display:block;height:16px;border-radius:8px;align-self:flex-start}
+.rt-calc{font-size:36px;position:relative;opacity:.8}.rt-calc::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:5px;background:#B8323A;transform:rotate(-35deg)}
 .rc{background:#fff;border:1.5px solid #F2B97A;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .rc-t{display:flex;align-items:center;gap:6px}.rc-t b:first-child{color:#9a4a00}.rc-t .sp{flex:1}
 .rc-l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:700;padding:4px 0;border-top:1px solid #f3e3d0}.rc-l .rc-ty{flex:1 1 calc(100% - 60px)}.rc-t{flex-wrap:wrap}.rc-n{width:24px;height:24px;border-radius:50%;background:#F28C28;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
@@ -4365,9 +4365,11 @@ const estCorr = s => /correction|corrig/i.test((s.titre || '') + ' ' + (JSON.str
 function questionsDe(m){ const Q = [], avecSec = m.slides.some(x => x.sec); let q = null;
   m.slides.forEach((x, i) => { const t = x.sec || (avecSec ? null : 'Rapido');
     if (estCorr(x)) { if (q && q.t === t) q.c.push(i); return; }
-    q = t ? {t, e:i, c:[]} : null; if (q) Q.push(q); });
+    const img = x.shapes.filter(f => !f.decor && (f.k === 'pic' || f.k === 'line' || f.k === 'tbl' || (f.k === 'sp' && !f.tx))).length, lg = txtSl(x).length;
+    q = t ? {t, e:i, c:[], sz:lg + img * 200} : null; if (q) Q.push(q); });
   return Q.filter(x => x.c.length); }
 const rst = cid => ((D.prog ||= {})['rst_' + cid] ||= {});
+const LETTRES = 'ABCDE';
 const INTERV = [0, 1, 2, 4, 8, 16]; // jours d'attente selon la boîte (1 = notion ratée : elle revient tout de suite)
 const tauxRap = (S, t) => S[t]?.tot ? S[t].ok / S[t].tot : null;
 function composerRap(c, Q){
@@ -4378,7 +4380,13 @@ function composerRap(c, Q){
   for (const t of types) { if (pris.length >= 5 || neuves >= 2) break; if (!S[t]?.tot) { pris.push(t); neuves++; } }
   [...vus].sort((a, b) => age(b) - age(a)).forEach(t => { if (pris.length < 5 && !pris.includes(t)) pris.push(t); });
   types.forEach(t => { if (pris.length < 5 && !pris.includes(t)) pris.push(t); });
-  return pris.slice(0, 5).map(t => { const L = Q.filter(q => q.t === t), q = L[(S[t]?.n || 0) % L.length]; return {t, e:q.e, c:q.c}; });
+  // une grande question (avec un schéma) au moins : on remplace la dernière notion choisie si besoin
+  const grand = t => Q.some(q => q.t === t && q.sz >= 200);
+  if (!pris.slice(0, 5).some(grand)) { const g = types.find(t => grand(t) && !pris.slice(0, 5).includes(t)); if (g) pris.splice(Math.min(4, pris.length - 1), 1, g); }
+  const it = pris.slice(0, 5).map(t => { const L = Q.filter(q => q.t === t), q = L[(S[t]?.n || 0) % L.length]; return {t, e:q.e, c:q.c, sz:q.sz || 0}; });
+  // cases : A et C petites, B et D moyennes, E grande (schéma)
+  const tri = [...it].sort((a, b) => a.sz - b.sz), place = [tri[0], tri[2], tri[1], tri[3], tri[4]].filter(Boolean);
+  return place;
 }
 const rjPret = c => D.live.rj?.cls === c.id && D.live.rj.jour === isoJ(new Date()) && banqueDe(c).some(d => d.id === D.live.rj.bank);
 async function preparerRap(c){
@@ -4391,7 +4399,7 @@ async function preparerRap(c){
 function deckRj(c){ const r = D.live?.rj; if (!c || !r || r.cls !== c.id) return null;
   const B = banqueDe(c).find(d => d.id === r.bank); if (!B) return null;
   const ord = [-1, ...r.it.flatMap(x => x.c), -2], ns = ord.map(i => i < 0 ? 1 : B.ns[i] || 1), index = [{l:'Rapido – Les 5 questions', p:1}]; let p = 2;
-  const fins = []; r.it.forEach((x, k) => { index.push({l:'Rapido – Correction ' + (k + 1), p}); x.c.forEach(i => p += B.ns[i] || 1); fins.push(p - 1); });
+  const fins = []; r.it.forEach((x, k) => { index.push({l:'Rapido – Correction Q' + LETTRES[k], p}); x.c.forEach(i => p += B.ns[i] || 1); fins.push(p - 1); });
   index.push({l:'Rapido – Correction complète', p}); p++;
   return {id:r.id, kind:'pptx', name:'Rapido du jour', pages:p - 1, ns, index, rj:true, base:B.id, ord, fins};
 }
@@ -4409,7 +4417,7 @@ async function tableauRap(host, boite, d, m, v){
   viderLecteur(host); host.dataset.rt = cle;
   const root = document.createElement('div'); root.className = 'slroot rt'; Object.assign(root.style, {width:pxE(m.W), height:pxE(m.H), transform:`scale(${sc})`});
   const B = {id:d.base, kind:'pptx'}, mb = await modeleDe(B);
-  root.innerHTML = `<div class="rt-titre">${v === 'T' ? 'Rapido du jour' : 'Correction complète'}</div><div class="rt-g">${r.it.map((x, k) => `<div class="rt-c"><b>${k + 1}.</b><div class="rt-m"></div></div>`).join('')}<div class="rt-c rt-x">${v === 'T' ? '<div class="rt-chr"><span>6:00</span><i></i></div><div class="rt-calc">🖩</div>' : '<p>Compte tes points :<br><b>… / 5</b><br><small>Note-le pour suivre ta progression.</small></p>'}</div></div>`;
+  root.innerHTML = `<div class="rt-h"><div class="rt-titre">${v === 'T' ? 'Rapido du jour' : 'Correction complète'}</div>${v === 'T' ? '<div class="rt-calc">🖩</div><div class="rt-chr"><span>6:00</span><i></i></div>' : '<div class="rt-pts">Compte tes points : … / 5 <small>et note-le pour suivre ta progression.</small></div>'}</div><div class="rt-g">${r.it.map((x, k) => `<div class="rt-c rt-${LETTRES[k]}"><b>Q${LETTRES[k]} :</b><div class="rt-m"></div></div>`).join('')}</div>`;
   host.append(root);
   root.querySelectorAll('.rt-m').forEach((el, k) => { const x = r.it[k], j = v === 'T' ? x.e : x.c[x.c.length - 1]; afficherPptx(el, el, B, mb.debuts[j] + mb.slides[j].n, {}).catch(() => {}); });
   if (v === 'T') { const t0 = CHRONO[d.id] ??= Date.now(), sp = root.querySelector('.rt-chr span'), bar = root.querySelector('.rt-chr i');
@@ -4425,7 +4433,7 @@ function parlerRap(d, page){ // sur l'écran de classe : à la fin de chaque cor
   if (k >= 0 && cle !== parleVu) { parleVu = cle; dire = k; }
   if (rep2 && rep2.t !== parlerRap.t) { parlerRap.t = rep2.t; if (Date.now() - rep2.t < 15000) dire = rep2.k; }
   if (dire == null || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(`Levez la main si vous avez la bonne réponse à la question ${dire + 1}.`); u.lang = 'fr-FR'; u.rate = 0.95;
+  const u = new SpeechSynthesisUtterance(`Levez la main si vous avez la bonne réponse à la question ${LETTRES[dire]}.`); u.lang = 'fr-FR'; u.rate = 0.95;
   const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
@@ -4449,7 +4457,7 @@ function rendreCompteRap(){
   if (!c || !enRapido() || !d?.rj || !r) { el.innerHTML = ''; el.hidden = true; return; }
   el.hidden = false; if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
   el.innerHTML = `<div class="rc-t"><b>✋ Bonnes réponses</b><span class="sp"></span><span class="aide">sur</span><input class="rc-in" data-rcsurin="1" type="number" inputmode="numeric" min="1" value="${r.sur}"><span class="aide">élèves</span></div>
-    ${r.it.map((x, k) => { const v = r.res[k], tx = v == null ? '' : Math.round(v / r.sur * 100); return `<div class="rc-l"><span class="rc-n">${k + 1}</span><span class="rc-ty">${esc(x.t)}</span><button class="rc-son" data-rcson="${k}" type="button" title="Redemander de lever la main">🔊</button><input class="rc-in ${v == null ? '' : tx >= 50 ? 'ok' : 'ko'}" data-rcin="${k}" type="number" inputmode="numeric" min="0" max="${r.sur}" value="${v ?? ''}" placeholder="…">${v == null ? '' : `<small class="rc-p">${tx} %</small>`}</div>`; }).join('')}
+    ${r.it.map((x, k) => { const v = r.res[k], tx = v == null ? '' : Math.round(v / r.sur * 100); return `<div class="rc-l"><span class="rc-n">${LETTRES[k]}</span><span class="rc-ty">${esc(x.t)}</span><button class="rc-son" data-rcson="${k}" type="button" title="Redemander de lever la main">🔊</button><input class="rc-in ${v == null ? '' : tx >= 50 ? 'ok' : 'ko'}" data-rcin="${k}" type="number" inputmode="numeric" min="0" max="${r.sur}" value="${v ?? ''}" placeholder="…">${v == null ? '' : `<small class="rc-p">${tx} %</small>`}</div>`; }).join('')}
     ${r.fait ? '<p class="aide rc-ok">✓ Enregistré : les notions sous 50 % reviendront au prochain Rapido.</p>' : `<button class="btn plein" data-rcok="1" type="button" ${r.it.some((x, k) => r.res[k] != null) ? '' : 'disabled'}>Enregistrer les résultats</button>`}`;
 }
 
@@ -6287,7 +6295,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796417348',t0=Date.now(),vue=false;
+<script>(function(){var V='1796418859',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
