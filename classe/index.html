@@ -353,9 +353,10 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .pg-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-haut .sp{flex:1}
 .rt{background:#fff;display:flex;flex-direction:column;padding:28px 40px;box-sizing:border-box;font-family:Nunito,'Segoe UI',sans-serif}
 .rt-h{display:flex;align-items:center;gap:24px;margin-bottom:12px}.rt-titre{font:900 40px Nunito,sans-serif;color:#0070C0;flex:1}.rt-pts{font:800 26px Nunito,sans-serif;color:#1F6F3D}.rt-pts small{font-size:20px;color:#666;font-weight:700}
-.rt-g{flex:1;display:grid;grid-template-columns:34fr 32fr 33fr;grid-template-rows:2fr 3fr;border:4px solid #538135;min-height:0}.rt-A{grid-area:1/1}.rt-B{grid-area:2/1}.rt-C{grid-area:1/2}.rt-D{grid-area:2/2}.rt-E{grid-area:1/3/3/4}
+.rt-g{flex:1;display:grid;grid-template-columns:34fr 32fr 33fr;grid-template-rows:2fr 3fr;border:4px solid #538135;min-height:0}.rt-1{grid-area:1/1}.rt-2{grid-area:2/1}.rt-3{grid-area:1/2}.rt-4{grid-area:2/2}.rt-5{grid-area:1/3/3/4}
 .rt-c{border:3px solid #538135;display:flex;flex-direction:column;gap:4px;padding:8px 12px;min-height:0;min-width:0;position:relative}.rt-c>b{font:800 28px Arial,sans-serif;color:#375623;text-decoration:underline}
-.rt-m{position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rt-tx{width:100%;font-family:Arial,sans-serif;font-weight:700;line-height:1.25;color:#000;align-self:flex-start}.rt-tx p{margin:0 0 .3em}
+.rt-m{position:relative;overflow:hidden;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .rt-x{flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:800 30px Nunito,sans-serif;color:#1F6F3D}.rt-x p{margin:0}.rt-x small{font-size:20px;color:#666}
 .rt-chr{width:220px;display:flex;flex-direction:column;align-items:center;gap:4px}.rt-chr span{font:900 44px/1 Nunito,sans-serif;color:#1F3A5F}.rt-chr i{display:block;height:16px;border-radius:8px;align-self:flex-start}
 .rt-calc{font-size:36px;position:relative;opacity:.8}.rt-calc::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:5px;background:#B8323A;transform:rotate(-35deg)}
@@ -4369,7 +4370,7 @@ function questionsDe(m){ const Q = [], avecSec = m.slides.some(x => x.sec); let 
     q = t ? {t, e:i, c:[], sz:lg + img * 200} : null; if (q) Q.push(q); });
   return Q.filter(x => x.c.length); }
 const rst = cid => ((D.prog ||= {})['rst_' + cid] ||= {});
-const LETTRES = 'ABCDE';
+const LETTRES = '12345';
 const INTERV = [0, 1, 2, 4, 8, 16]; // jours d'attente selon la boîte (1 = notion ratée : elle revient tout de suite)
 const tauxRap = (S, t) => S[t]?.tot ? S[t].ok / S[t].tot : null;
 function composerRap(c, Q){
@@ -4419,7 +4420,28 @@ async function tableauRap(host, boite, d, m, v){
   const B = {id:d.base, kind:'pptx'}, mb = await modeleDe(B);
   root.innerHTML = `<div class="rt-h"><div class="rt-titre">${v === 'T' ? 'Rapido du jour' : 'Correction complète'}</div>${v === 'T' ? '<div class="rt-calc">🖩</div><div class="rt-chr"><span>6:00</span><i></i></div>' : '<div class="rt-pts">Compte tes points : … / 5 <small>et note-le pour suivre ta progression.</small></div>'}</div><div class="rt-g">${r.it.map((x, k) => `<div class="rt-c rt-${LETTRES[k]}"><b>Q${LETTRES[k]} :</b><div class="rt-m"></div></div>`).join('')}</div>`;
   host.append(root);
-  root.querySelectorAll('.rt-m').forEach((el, k) => { const x = r.it[k], j = v === 'T' ? x.e : x.c[x.c.length - 1]; afficherPptx(el, el, B, mb.debuts[j] + mb.slides[j].n, {}).catch(() => {}); });
+  // on zoome sur le contenu de la question (pas toute la diapo) pour qu'il remplisse la case
+  root.querySelectorAll('.rt-m').forEach((el, k) => { const x = r.it[k], j = v === 'T' ? x.e : x.c[x.c.length - 1], cw = el.clientWidth, ch = el.clientHeight;
+    // question faite seulement de texte : on réécrit le texte en grand dans la case (sans risque) ; sinon (schéma, image, équation, tableau) on zoome sur la diapo
+    const F = mb.slides[j].shapes.filter(f => !f.decor);
+    if (F.length && F.every(f => f.tx && f.k === 'sp')) {
+      const T = [...F].sort((a, b) => a.y - b.y || a.x - b.x).filter(f => !/^\s*(question|correction)\b/i.test(f.tx.paras.map(q => q.runs.map(r2 => r2.t || '').join('')).join(' ')) || F.length === 1);
+      el.innerHTML = `<div class="rt-tx">${T.map(f => f.tx.paras.map(q => `<p>${q.runs.map(r2 => r2.br ? '<br>' : `<span style="${r2.b ? 'font-weight:800;' : ''}${r2.i ? 'font-style:italic;' : ''}${r2.c && r2.c !== 'rgb(0,0,0)' ? 'color:' + r2.c : ''}">${esc(r2.t || '').replace(/(\d) (?=[€%a-zA-Zé])/g, '$1&nbsp;')}</span>`).join('')}</p>`).join('')).join('')}</div>`;
+      const tx = el.firstChild; let fs = 40; tx.style.fontSize = fs + 'px';
+      while (fs > 18 && (tx.scrollHeight > ch || tx.scrollWidth > cw)) { fs -= 2; tx.style.fontSize = fs + 'px'; }
+      tx.dataset.fs = fs; return; }
+    afficherPptx(el, el, B, mb.debuts[j] + mb.slides[j].n, {}).then(() => { const sr = el.querySelector('.slroot'); if (!sr) return;
+      const R0 = sr.getBoundingClientRect(), s0 = R0.width / (mb.W / EMU), rs = [];
+      sr.querySelectorAll('.sh').forEach(sh => { const tx = sh.querySelector('.tx');
+        if (tx && tx.textContent.trim()) { const tw = document.createTreeWalker(tx, NodeFilter.SHOW_TEXT); let nd; while ((nd = tw.nextNode())) { if (!nd.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(nd); rs.push(...[...rg.getClientRects()].filter(q => q.width > 1)); } }
+        else if (!tx || sh.querySelector('img,svg,video')) { const q = sh.getBoundingClientRect(); if (q.width > 1 && q.width < R0.width * 0.98) rs.push(q); } });
+      if (!rs.length) return;
+      const x0 = (Math.min(...rs.map(q => q.left)) - R0.left) / s0, y0 = (Math.min(...rs.map(q => q.top)) - R0.top) / s0, x1 = (Math.max(...rs.map(q => q.right)) - R0.left) / s0, y1 = (Math.max(...rs.map(q => q.bottom)) - R0.top) / s0;
+      const m0 = 12, kz = Math.min(cw / (x1 - x0 + 2 * m0), ch / (y1 - y0 + 2 * m0), 0.8);
+      Object.assign(el.style, {width:cw + 'px', height:ch + 'px'});
+      sr.style.transform = `translate(${(m0 - x0) * kz}px,${(m0 - y0) * kz}px) scale(${kz})`; }).catch(() => {}); });
+  // même taille de texte dans toutes les cases
+  const tt = [...root.querySelectorAll('.rt-tx')], fmin = Math.min(...tt.map(t => +t.dataset.fs)); tt.forEach(t => t.style.fontSize = fmin + 'px');
   if (v === 'T') { const t0 = CHRONO[d.id] ??= Date.now(), sp = root.querySelector('.rt-chr span'), bar = root.querySelector('.rt-chr i');
     const tic = () => { if (!root.isConnected) return; const rest = Math.max(0, 360 - (Date.now() - t0) / 1000); sp.textContent = Math.floor(rest / 60) + ':' + String(Math.floor(rest % 60)).padStart(2, '0');
       bar.style.width = (rest / 360 * 100) + '%'; bar.style.background = rest > 120 ? '#2E8B57' : rest > 30 ? '#F28C28' : '#B8323A'; if (rest > 0) setTimeout(tic, 500); };
@@ -6295,7 +6317,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796418859',t0=Date.now(),vue=false;
+<script>(function(){var V='1796419242',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
