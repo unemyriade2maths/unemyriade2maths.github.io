@@ -351,6 +351,14 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .chap-ligne.cours{border:2px solid var(--vert);background:var(--vert-pale)}
 .chap-ligne.sel{box-shadow:0 0 0 3px var(--orange)}
 .pg-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-haut .sp{flex:1}
+.rc{background:#fff;border:1.5px solid #F2B97A;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.rc-t{display:flex;align-items:center;gap:6px}.rc-t b:first-child{color:#9a4a00}.rc-t .sp{flex:1}
+.rc-l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:700;padding:4px 0;border-top:1px solid #f3e3d0}.rc-l .rc-ty{flex:1 1 calc(100% - 60px)}.rc-t{flex-wrap:wrap}.rc-n{width:24px;height:24px;border-radius:50%;background:#F28C28;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.rc-ty{flex:1;min-width:0;font-size:13px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-b{border:0;background:#F1F4F2;border-radius:50%;width:32px;height:32px;font:800 18px/1 Nunito,sans-serif;cursor:pointer;flex:none}
+.rc-v{min-width:30px;text-align:center;font-size:17px}.rc-v.ok{color:#1F6F3D}.rc-v.ko{color:#B8323A}
+.rc-son{border:0;background:none;font-size:16px;cursor:pointer;padding:2px}.rc-ok{color:#1F6F3D!important;margin:0}
+.bq-t{border-collapse:collapse;font-size:13px;margin-top:6px}.bq-t th,.bq-t td{border:1px solid #2F5597;padding:4px 8px;text-align:left}.bq-t td+td,.bq-t th+th{text-align:center;font-weight:800}
 .pg-page{max-width:1080px;margin-inline:auto;width:100%}
 .pg-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;align-items:stretch}
 .pg-liste>.acc,#pEnCours>.acc{display:flex;flex-direction:column}.pg-liste>.acc>.acc-t,#pEnCours>.acc>.acc-t{flex:1}
@@ -643,6 +651,7 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
   <div class="t-grille" data-p="classe plan">
     <div class="t-g carte" data-p="classe">
       <div class="duo t-mode" id="tVue"></div>
+      <div class="rc" id="tRapC" hidden></div>
       <div class="ligne-flex"><span id="tSeanceNom" hidden>Diaporama</span><select id="tDeck" aria-label="Séance" style="flex:1;min-height:38px"></select></div>
       <select id="tExo" aria-label="Aller à un exercice" hidden></select>
       <div id="tSections" hidden></div>
@@ -3392,6 +3401,7 @@ async function lirePptx(buf){
   const model = {W, H, slides:[]};
   const caches = {};
   const prepa = async p => caches[p] ??= (async () => ({doc: await xml(p), rels: await liens(p)}))();
+  const secDe = {}; for (const sc of tous(pres, 'section')) { const nm = att(sc, 'name'); for (const x of tous(sc, 'sldId')) secDe[att(x, 'id')] = nm; }
   for (const s of kidsN(tous(pres, 'sldIdLst')[0], 'sldId')) {
     const path = prl[rid(s, 'id')]?.t; if (!path) continue;
     const {doc, rels} = await prepa(path); if (!doc || att(doc.documentElement, 'show') === '0') continue;
@@ -3410,7 +3420,7 @@ async function lirePptx(buf){
     for (const src of [mas, lay]) if (src?.doc && att(src.doc.documentElement, 'showMasterSp') !== '0') await arbre(chemin(src.doc.documentElement, 'cSld', 'spTree'), src.rels, ctx, formes, null, true);
     await arbre(chemin(doc.documentElement, 'cSld', 'spTree'), rels, ctx, formes, null, false);
     const sl = {bg: bg || '#ffffff', shapes: formes, ...animations(doc)};
-    sl.titre = titreDe(formes);
+    sl.titre = titreDe(formes); if (secDe[att(s, 'id')]) sl.sec = secDe[att(s, 'id')];
     model.slides.push(sl);
   }
   return {model, media, zip};
@@ -3603,6 +3613,7 @@ function indexDe(model){
 /* ---- Affichage ---- */
 const MODELES = {};
 function modeleDe(d){
+  if (d.rj) return MODELES[d.id] ??= modeleDe({id:d.base}).then(m => { const sl = d.ord.map(i => m.slides[i]); let c = 0; return {...m, slides:sl, debuts:sl.map(x => { const v = c; c += x.n; return v; })}; }).catch(e => { delete MODELES[d.id]; throw e; });
   return MODELES[d.id] ??= (async () => {
     let txt;
     if (window.__blobData) txt = new TextDecoder().decode(await window.__blobData(d.id));
@@ -4332,15 +4343,89 @@ function auto(){
   if (!D.live.cls && classes().length) { const q = prochaine(); choisirClasse(q ? q.c.id : classes()[0].id, q ? q.mode : 'cours'); return; }
   const p = prevue(); if (!p) return;
   const cle = p.c.id + p.mode + '@' + p.debut; if (cle === dernierAuto) return; dernierAuto = cle;
-  if ((D.live.cls !== p.c.id || modeDe() !== p.mode) && (D.live.at || 0) < p.debut) choisirClasse(p.c.id, p.mode, rapidosDe(p.c).length > 0); // le cours commence par le Rapido
+  if ((D.live.cls !== p.c.id || modeDe() !== p.mode) && (D.live.at || 0) < p.debut) choisirClasse(p.c.id, p.mode, rapidosDe(p.c).length > 0 || banqueDe(p.c).length > 0); // le cours commence par le Rapido
 }
 const rapidoId = c => niveauDe(c) ? 'rapido-' + niveauDe(c) : null;
-const rapidosDe = c => (c && D.chap[rapidoId(c)]?.decks) || [];
+const rapidosDe = c => { const rj = deckRj(c); return rj ? [rj] : ((c && D.chap[rapidoId(c)]?.decks) || []); };
+/* ---------- Rapido adaptatif : banque de questions, bonnes réponses comptées, les notions ratées reviennent plus souvent ---------- */
+const banqueDe = c => { const n = niveauDe(c); return ((n && D.chap['banque-' + n]?.decks) || []).filter(d => d.kind === 'pptx'); };
+const txtSl = s => s.shapes.filter(f => !f.decor && f.tx).map(f => f.tx.paras.map(q => q.runs.map(r => r.t || '').join('')).join(' ')).join(' ');
+const estCorr = s => /correction|corrig/i.test((s.titre || '') + ' ' + (JSON.stringify(s.shapes).match(/"t":"[^"]*"/g) || []).slice(0, 6).join(' '));
+function questionsDe(m){ const Q = [], avecSec = m.slides.some(x => x.sec); let q = null;
+  m.slides.forEach((x, i) => { const t = x.sec || (avecSec ? null : 'Rapido');
+    if (estCorr(x)) { if (q && q.t === t) q.c.push(i); return; }
+    q = t ? {t, e:i, c:[]} : null; if (q) Q.push(q); });
+  return Q.filter(x => x.c.length); }
+const rst = cid => ((D.prog ||= {})['rst_' + cid] ||= {});
+const INTERV = [0, 1, 2, 4, 8, 16]; // jours d'attente selon la boîte (1 = notion ratée : elle revient tout de suite)
+const tauxRap = (S, t) => S[t]?.tot ? S[t].ok / S[t].tot : null;
+function composerRap(c, Q){
+  const S = rst(c.id), auj = isoJ(new Date()), types = [...new Set(Q.map(q => q.t))];
+  const age = t => S[t]?.last ? (Date.parse(auj) - Date.parse(S[t].last)) / 864e5 : Infinity;
+  const vus = types.filter(t => S[t]?.tot), dus = vus.filter(t => age(t) >= INTERV[S[t].b || 1]).sort((a, b) => (tauxRap(S, a) - tauxRap(S, b)) || (age(b) - age(a)));
+  const pris = dus.slice(0, 4); let neuves = 0;
+  for (const t of types) { if (pris.length >= 5 || neuves >= 2) break; if (!S[t]?.tot) { pris.push(t); neuves++; } }
+  [...vus].sort((a, b) => age(b) - age(a)).forEach(t => { if (pris.length < 5 && !pris.includes(t)) pris.push(t); });
+  types.forEach(t => { if (pris.length < 5 && !pris.includes(t)) pris.push(t); });
+  return pris.slice(0, 5).map(t => { const L = Q.filter(q => q.t === t), q = L[(S[t]?.n || 0) % L.length]; return {t, e:q.e, c:q.c}; });
+}
+const rjPret = c => D.live.rj?.cls === c.id && D.live.rj.jour === isoJ(new Date()) && banqueDe(c).some(d => d.id === D.live.rj.bank);
+async function preparerRap(c){
+  const B = banqueDe(c)[0]; if (!B) return false;
+  const Q = questionsDe(await modeleDe(B)); if (!Q.length) { toast('Banque de questions : aucune question trouvée (une section par notion, et une diapo « Correction » après chaque question).'); return false; }
+  const it = composerRap(c, Q);
+  D.live.rj = {id:'rj-' + B.id.slice(0, 8) + '-' + Date.now().toString(36), cls:c.id, bank:B.id, jour:isoJ(new Date()), it, res:{}, sur:eleves(c).length || 25, fait:false};
+  save('app/live', D.live); return true;
+}
+function deckRj(c){ const r = D.live?.rj; if (!c || !r || r.cls !== c.id) return null;
+  const B = banqueDe(c).find(d => d.id === r.bank); if (!B) return null;
+  const ord = [...r.it.map(x => x.e), ...r.it.flatMap(x => x.c)], ns = ord.map(i => B.ns[i] || 1), index = []; let p = 1;
+  r.it.forEach((x, k) => { index.push({l:'Rapido – Question ' + (k + 1), p}); p += B.ns[x.e] || 1; });
+  const fins = []; r.it.forEach((x, k) => { index.push({l:'Rapido – Correction ' + (k + 1), p}); x.c.forEach(i => p += B.ns[i] || 1); fins.push(p - 1); });
+  return {id:r.id, kind:'pptx', name:'Rapido du jour', pages:p - 1, ns, index, rj:true, base:B.id, ord, fins};
+}
+function enregistrerRap(){ const r = D.live.rj, c = D.cls[r?.cls]; if (!r || !c) return;
+  const S = rst(c.id);
+  r.it.forEach((x, k) => { const v = r.res[k]; if (v == null) return; const s = S[x.t] ||= {ok:0, tot:0, b:1, n:0};
+    s.ok += v; s.tot += r.sur; s.n = (s.n || 0) + 1; s.last = r.jour; s.b = v / r.sur >= 0.5 ? Math.min(5, (s.b || 1) + 1) : 1; });
+  r.fait = true; save('app/prog', D.prog); save('app/live', D.live); rendre(); }
+let parleVu = '';
+function parlerRap(d, page){ // sur l'écran de classe : à la fin de chaque correction, on demande de lever la main
+  const r = D.live.rj; if (!d?.rj || !r) return;
+  const k = d.fins.indexOf(page), cle = r.id + '|' + k, rep2 = D.live.parle;
+  let dire = null;
+  if (k >= 0 && cle !== parleVu) { parleVu = cle; dire = k; }
+  if (rep2 && rep2.t !== parlerRap.t) { parlerRap.t = rep2.t; if (Date.now() - rep2.t < 15000) dire = rep2.k; }
+  if (dire == null || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(`Levez la main si vous avez la bonne réponse à la question ${dire + 1}.`); u.lang = 'fr-FR'; u.rate = 0.95;
+  const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function htmlBanque(n){
+  const B = (D.chap['banque-' + n]?.decks || []), cls = classes().filter(c => niveauDe(c) === n);
+  const types = [...new Set(cls.flatMap(c => Object.keys(rst(c.id))))];
+  const col = t => t == null ? '' : t >= 0.5 ? '#1F6F3D' : t >= 0.3 ? '#C76A0E' : '#B8323A';
+  return `<div class="acc-s"><b>🧠 Banque de questions · Rapido adaptatif</b>
+    <p class="aide">Avec une banque, le Rapido du début de séance se compose tout seul : 5 questions, les notions sous 50 % de bonnes réponses reviennent le plus souvent, et 2 notions nouvelles au plus, dans l’ordre de la banque. Une section PowerPoint par notion ; après chaque question, sa diapo « Correction ».</p>
+    <ul>${B.map((x, i) => `<li><span>${esc(x.name)}</span><small>${nbDiapos(x)} diapos</small><button class="btn mini danger" data-bqsup="${i}" data-bqn="${n}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Pas encore de banque.</li>'}</ul>
+    <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter la banque (PowerPoint)<input type="file" id="pBanque" data-n="${n}" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"></span>
+    ${types.length ? `<table class="bq-t"><tr><th>Notion</th>${cls.map(c => `<th>${esc(c.name)}</th>`).join('')}</tr>${types.map(t => `<tr><td>${esc(t)}</td>${cls.map(c => { const x = tauxRap(rst(c.id), t); return `<td style="color:${col(x)}">${x == null ? '–' : Math.round(x * 100) + ' %'}</td>`; }).join('')}</tr>`).join('')}</table>` : ''}</div>`;
+}
+function rendreCompteRap(){
+  const el = $('#tRapC'), c = cc(), d = deckCourant(), r = D.live.rj; if (!el) return;
+  if (!c || !enRapido() || !d?.rj || !r) { el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="rc-t"><b>✋ Bonnes réponses</b><span class="sp"></span><span class="aide">sur</span><button class="rc-b" data-rcsur="-1" type="button">−</button><b>${r.sur}</b><button class="rc-b" data-rcsur="1" type="button">+</button><span class="aide">élèves</span></div>
+    ${r.it.map((x, k) => { const v = r.res[k], tx = v == null ? '' : Math.round(v / r.sur * 100); return `<div class="rc-l"><span class="rc-n">${k + 1}</span><span class="rc-ty">${esc(x.t)}</span><button class="rc-son" data-rcson="${k}" type="button" title="Redemander de lever la main">🔊</button><button class="rc-b" data-rcq="${k}" data-d="-1" type="button">−</button><b class="rc-v ${v == null ? '' : tx >= 50 ? 'ok' : 'ko'}">${v ?? '–'}</b><button class="rc-b" data-rcq="${k}" data-d="1" type="button">+</button></div>`; }).join('')}
+    ${r.fait ? '<p class="aide rc-ok">✓ Enregistré : les notions sous 50 % reviendront au prochain Rapido.</p>' : `<button class="btn plein" data-rcok="1" type="button" ${r.it.some((x, k) => r.res[k] != null) ? '' : 'disabled'}>Enregistrer les résultats</button>`}`;
+}
+
 const enRapido = () => !!D.live.rap;
 function decksActifs(c){ return enRapido() ? rapidosDe(c) : decksDe(c, modeDe()); }
 function clePos(cls){ return enRapido() ? cls + '_rapido' : posKey(cls, modeDe()); }
 function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
   const c = D.cls[id]; if (!c) return;
+  if (rap && banqueDe(c).length && !rjPret(c)) { preparerRap(c).then(ok => { if (ok) choisirClasse(id, mode, true); }); return; }
   D.live.mode = mode; D.live.rap = !!(rap && rapidosDe(c).length);
   const p = D.pos[clePos(id)] || {}, decks = decksActifs(c);
   const deck = decks.some(d => d.id === p.deck) ? p.deck : (decks[0]?.id || null);
@@ -4592,6 +4677,7 @@ function rendreEcran(){
   else vide = `${esc(c.name)}<small>Pas encore de diapos pour ce chapitre : joins tes PDF dans l’onglet Progression.</small>`;
   if (d?.kind === 'pptx') {
     $('#eCv').hidden = true; $('#eCv').dataset.cle = ''; $('#eMsg').hidden = true; $('#eSl').hidden = false;
+    parlerRap(d, D.live.page || 1);
     afficherPptx($('#eSl'), $('#stage'), d, D.live.page || 1, {anim:true, media:true}).catch(() => { $('#eSl').hidden = true; $('#eMsg').hidden = false; $('#eMsg').textContent = 'Impossible d’afficher ce PowerPoint. Vérifie la connexion.'; });
     placerVideos();
   } else { $('#eSl').hidden = true; viderLecteur($('#eSl')); dessiner($('#eCv'), $('#stage'), $('#eMsg'), d?.id, D.live.page || 1, vide).then(placerVideos); }
@@ -4629,7 +4715,7 @@ function pucesClasses(sel, actif, data = 'cls'){
 }
 function basculer(rap){
   const c = cc(); if (!c) return;
-  if (rap && !rapidosDe(c).length) return toast('Ajoute d’abord tes Rapidos : onglet Progression › ⚡ Rapidos.');
+  if (rap && !rapidosDe(c).length && !banqueDe(c).length) return toast('Ajoute d’abord tes Rapidos : onglet Progression › ⚡ Rapidos.');
   if (!rap && enRapido()) { // Rapido terminé : la prochaine fois, on commence le suivant
     const d = deckCourant(), ds = rapidosDe(c), i = ds.indexOf(d);
     if (d && (D.live.page || 1) >= d.pages && i + 1 < ds.length) { const k = clePos(c.id), p = D.pos[k] ??= {pages:{}}; p.pages ??= {}; p.deck = ds[i + 1].id; p.pages[ds[i + 1].id] = 1; save('pos/' + k, p); }
@@ -4688,6 +4774,7 @@ function accordeon(id, titre, num, sous, opt = {}){
         <button class="btn mini" data-cd="${i}" data-act="haut" type="button" aria-label="Monter">↑</button><button class="btn mini" data-cd="${i}" data-act="bas" type="button" aria-label="Descendre">↓</button>
         <button class="btn mini danger" data-cd="${i}" data-act="suppr" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Aucune diapo pour l’instant.</li>'}</ul>
         <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter des PowerPoint<input type="file" id="pPdf" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,.pdf,.json" multiple></span><p class="aide" id="pEtat"></p></div>`;
+    if (opt.rapido) h += htmlBanque(id.slice(7));
     if (!opt.rapido) h += `
       <div class="acc-s"><b>📝 Pronote (PDF)</b><ul>${P.map((f, i) => `<li><span>📄 ${esc(f.nom)}</span><button class="btn mini" data-prdl="${i}" type="button">Ouvrir</button><button class="btn mini danger" data-prsup="${i}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Aucun PDF.</li>'}</ul>
         <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter des PDF<input type="file" id="pPronote" accept="application/pdf,.pdf" multiple></span></div>
@@ -4807,9 +4894,9 @@ async function telechargerFichier(F){
   try { const u = window.__blobUrl ? await window.__blobUrl(F.id) : '/_blob/' + F.id; const a = document.createElement('a'); a.href = u; a.download = F.nom; document.body.append(a); a.click(); a.remove(); }
   catch (e) { alert('Fichier introuvable sur cet ordinateur.'); }
 }
-async function joindreChapitre(files){
+async function joindreChapitre(files, cible){
   if (!assets) return toast('L’ajout de PDF n’est pas disponible ici.');
-  const id = progSel || (progNiv && chapNiv(progNiv)); if (!id) return toast('Choisis d’abord un chapitre.');
+  const id = cible || progSel || (progNiv && chapNiv(progNiv)); if (!id) return toast('Choisis d’abord un chapitre.');
   const liste = [...files].sort((a, b) => a.name.localeCompare(b.name, 'fr', {numeric:true}));
   for (const f of liste) {
     if (/\.json$/i.test(f.name)) { await importerPaquet(f, id); continue; }
@@ -5064,7 +5151,7 @@ function rendreTel(){
     $('#tSem').innerHTML = cg ? `<b style="color:var(--orange-texte)">🌴 ${cg}</b>` : auto ? `<b style="color:var(--vert)">Semaine ${auto}</b>`
       : `<b style="color:${w ? 'var(--vert)' : 'var(--rouge)'}">${w ? 'Semaine ' + w : 'Quelle semaine sommes-nous ?'}</b>`
       + ['A', 'B'].map(x => `<button class="puce" data-sem="${x}" aria-pressed="${w === x}" type="button">Semaine ${x}</button>`).join('');
-    pucesClasses('#tClasses', D.live.cls); pucesModes('#tModes'); rendreVue();
+    pucesClasses('#tClasses', D.live.cls); pucesModes('#tModes'); rendreVue(); rendreCompteRap();
     const decks = c ? decksActifs(c) : [], d = deckCourant();
     $('#tDeck').innerHTML = decks.map(x => `<option value="${x.id}"${x.id === D.live.deck ? ' selected' : ''}>${esc(nomCourt(x.name))}</option>`).join('') || '<option value="">—</option>';
     $('#tSeanceNom').textContent = c ? c.name + (enRapido() ? ' · ⚡ Rapido' : modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : 'Aucune classe';
@@ -6040,6 +6127,11 @@ $('#tel').addEventListener('click', e => {
   else if (b.id === 'oScoreZero') deuxFois(b, 'Confirmer', () => majScore(s => { s.eq.forEach(e => e.s = 0); }));
   else if (b.dataset.eq !== undefined) majScore(s => { const e = s.eq[+b.dataset.eq]; e.s = Math.max(0, e.s + +b.dataset.d); s.on = true; });
   else if (b.dataset.vue2) basculer(b.dataset.vue2 === 'r');
+  else if (b.dataset.rcq !== undefined) { const r = D.live.rj, k = +b.dataset.rcq; if (!r) return; r.res[k] = Math.max(0, Math.min(r.sur, (r.res[k] ?? Math.round(r.sur / 2)) + +b.dataset.d)); r.fait = false; save('app/live', D.live); rendre(); }
+  else if (b.dataset.rcsur) { const r = D.live.rj; if (!r) return; r.sur = Math.max(1, r.sur + +b.dataset.rcsur); save('app/live', D.live); rendre(); }
+  else if (b.dataset.rcson !== undefined) { D.live.parle = {k:+b.dataset.rcson, t:Date.now()}; save('app/live', D.live); }
+  else if (b.dataset.rcok) enregistrerRap();
+  else if (b.dataset.bqsup !== undefined) deuxFois(b, 'Confirmer', () => { const k = 'banque-' + b.dataset.bqn, ch = D.chap[k]; if (!ch) return; ch.decks.splice(+b.dataset.bqsup, 1); save('chap/' + k, ch); rendre(); });
   else if (b.dataset.sem) fixerSemaine(b.dataset.sem);
   else if (b.dataset.prog) { progNiv = b.dataset.prog; progAP = !!b.dataset.progap; progSel = null; rendre(); }
   else if (b.dataset.chap) { progSel = progSel === b.dataset.chap ? null : b.dataset.chap; rendre(); }
@@ -6126,6 +6218,7 @@ $('#tel').addEventListener('change', e => { if (e.target.id === 'bulDocx' && e.t
   if (t.id === 'tDeck' && t.value) { const p = D.pos[clePos(D.live.cls)]?.pages?.[t.value] || 1; placer(t.value, p); }
   else if (t.dataset.cr !== undefined) edit.schedule[+t.dataset.cr][t.dataset.k] = t.dataset.k === 'day' ? +t.value : t.value;
   else if (t.id === 'pPdf') { joindreChapitre(t.files); t.value = ''; }
+  else if (t.id === 'pBanque') { joindreChapitre(t.files, 'banque-' + t.dataset.n); t.value = ''; }
   else if (t.id === 'rPdf' || t.id === 'rPdfG') { ajouterPdfs(t.files, t.dataset.liste); t.value = ''; }
   else if (t.id === 'rEleves') rendreGroupes();
   else if (t.id === 'rCopie' && t.value) { const o = D.cls[t.value], c = D.cls[editId]; let k = 0;
@@ -6160,7 +6253,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796415349',t0=Date.now(),vue=false;
+<script>(function(){var V='1796416367',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
