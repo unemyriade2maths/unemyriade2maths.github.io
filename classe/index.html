@@ -353,10 +353,10 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .pg-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-haut .sp{flex:1}
 .rt{background:#fff;display:flex;flex-direction:column;padding:28px 40px;box-sizing:border-box;font-family:Nunito,'Segoe UI',sans-serif}
 .rt-h{display:flex;align-items:center;gap:24px;margin-bottom:12px}.rt-titre{font:900 40px Nunito,sans-serif;color:#0070C0;flex:1}.rt-pts{font:800 26px Nunito,sans-serif;color:#1F6F3D}.rt-pts small{font-size:20px;color:#666;font-weight:700}
-.rt-g{flex:1;display:grid;grid-template-columns:34fr 32fr 33fr;grid-template-rows:2fr 3fr;border:4px solid #538135;min-height:0}.rt-1{grid-area:1/1}.rt-2{grid-area:2/1}.rt-3{grid-area:1/2}.rt-4{grid-area:2/2}.rt-5{grid-area:1/3/3/4}
-.rt-c{border:3px solid #538135;display:flex;flex-direction:column;gap:4px;padding:8px 12px;min-height:0;min-width:0;position:relative}.rt-c>b{font:800 28px Arial,sans-serif;color:#375623;text-decoration:underline}
-.rt-tx{width:100%;font-family:Arial,sans-serif;font-weight:700;line-height:1.25;color:#000;align-self:flex-start}.rt-tx p{margin:0 0 .3em}
-.rt-m{position:relative;overflow:hidden;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rt-g{flex:1;display:flex;flex-direction:column;min-height:0}.rt-g>.rt-c{flex:1}.rt-g>.rt-5{flex:2.2}
+.rt-c{border-top:3px solid #538135;display:flex;align-items:center;gap:16px;padding:6px 8px;min-height:0;min-width:0;position:relative}.rt-c:first-child{border-top:0}.rt-c>b{font:800 28px Arial,sans-serif;color:#375623;text-decoration:underline;flex:none;width:76px}
+.rt-tx{width:100%;font-family:Arial,sans-serif;font-weight:700;line-height:1.2;color:#000}.rt-tx p{margin:0 0 .3em}
+.rt-m{position:relative;overflow:hidden;flex:1;align-self:stretch;min-width:0;min-height:0;display:flex;align-items:center;justify-content:flex-start;overflow:hidden}
 .rt-x{flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:800 30px Nunito,sans-serif;color:#1F6F3D}.rt-x p{margin:0}.rt-x small{font-size:20px;color:#666}
 .rt-chr{width:220px;display:flex;flex-direction:column;align-items:center;gap:4px}.rt-chr span{font:900 44px/1 Nunito,sans-serif;color:#1F3A5F}.rt-chr i{display:block;height:16px;border-radius:8px;align-self:flex-start}
 .rt-calc{font-size:36px;position:relative;opacity:.8}.rt-calc::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:5px;background:#B8323A;transform:rotate(-35deg)}
@@ -4385,8 +4385,7 @@ function composerRap(c, Q){
   const grand = t => Q.some(q => q.t === t && q.sz >= 200);
   if (!pris.slice(0, 5).some(grand)) { const g = types.find(t => grand(t) && !pris.slice(0, 5).includes(t)); if (g) pris.splice(Math.min(4, pris.length - 1), 1, g); }
   const it = pris.slice(0, 5).map(t => { const L = Q.filter(q => q.t === t), q = L[(S[t]?.n || 0) % L.length]; return {t, e:q.e, c:q.c, sz:q.sz || 0}; });
-  // cases : A et C petites, B et D moyennes, E grande (schéma)
-  const tri = [...it].sort((a, b) => a.sz - b.sz), place = [tri[0], tri[2], tri[1], tri[3], tri[4]].filter(Boolean);
+  const tri = [...it].sort((a, b) => a.sz - b.sz), place = tri; // en liste : des plus courtes à la plus grande (schéma en dernier)
   return place;
 }
 const rjPret = c => D.live.rj?.cls === c.id && D.live.rj.jour === isoJ(new Date()) && banqueDe(c).some(d => d.id === D.live.rj.bank);
@@ -6317,7 +6316,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796419242',t0=Date.now(),vue=false;
+<script>(function(){var V='1796419855',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
