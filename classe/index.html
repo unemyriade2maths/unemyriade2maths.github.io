@@ -351,11 +351,20 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .chap-ligne.cours{border:2px solid var(--vert);background:var(--vert-pale)}
 .chap-ligne.sel{box-shadow:0 0 0 3px var(--orange)}
 .pg-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-haut .sp{flex:1}
+.rt{background:#fff;display:flex;flex-direction:column;padding:28px 40px;box-sizing:border-box;font-family:Nunito,'Segoe UI',sans-serif}
+.rt-titre{font:900 40px Nunito,sans-serif;color:#0070C0;margin-bottom:14px}
+.rt-g{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);border:3px solid #2F5597;min-height:0}
+.rt-c{border:1.5px solid #2F5597;display:flex;align-items:stretch;gap:8px;padding:8px;min-height:0;min-width:0;position:relative}.rt-c>b{font:900 34px Nunito,sans-serif;color:#0070C0}
+.rt-m{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rt-x{flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font:800 30px Nunito,sans-serif;color:#1F6F3D}.rt-x p{margin:0}.rt-x small{font-size:20px;color:#666}
+.rt-chr{width:70%;display:flex;flex-direction:column;align-items:center;gap:8px}.rt-chr span{font:900 64px Nunito,sans-serif;color:#1F3A5F}.rt-chr i{display:block;height:16px;border-radius:8px;align-self:flex-start}
+.rt-calc{font-size:44px;position:relative;opacity:.8}.rt-calc::after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:5px;background:#B8323A;transform:rotate(-35deg)}
 .rc{background:#fff;border:1.5px solid #F2B97A;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .rc-t{display:flex;align-items:center;gap:6px}.rc-t b:first-child{color:#9a4a00}.rc-t .sp{flex:1}
 .rc-l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-weight:700;padding:4px 0;border-top:1px solid #f3e3d0}.rc-l .rc-ty{flex:1 1 calc(100% - 60px)}.rc-t{flex-wrap:wrap}.rc-n{width:24px;height:24px;border-radius:50%;background:#F28C28;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
 .rc-ty{flex:1;min-width:0;font-size:13px;color:#555;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc-b{border:0;background:#F1F4F2;border-radius:50%;width:32px;height:32px;font:800 18px/1 Nunito,sans-serif;cursor:pointer;flex:none}
+.rc-in{width:64px!important;flex:none;min-height:38px;border:2px solid #2F5597;border-radius:10px;text-align:center;font:800 18px Nunito,sans-serif}.rc-in.ok{color:#1F6F3D}.rc-in.ko{color:#B8323A}.rc-p{font-weight:800;color:#666}
 .rc-v{min-width:30px;text-align:center;font-size:17px}.rc-v.ok{color:#1F6F3D}.rc-v.ko{color:#B8323A}
 .rc-son{border:0;background:none;font-size:16px;cursor:pointer;padding:2px}.rc-ok{color:#1F6F3D!important;margin:0}
 .bq-t{border-collapse:collapse;font-size:13px;margin-top:6px}.bq-t th,.bq-t td{border:1px solid #2F5597;padding:4px 8px;text-align:left}.bq-t td+td,.bq-t th+th{text-align:center;font-weight:800}
@@ -3613,7 +3622,7 @@ function indexDe(model){
 /* ---- Affichage ---- */
 const MODELES = {};
 function modeleDe(d){
-  if (d.rj) return MODELES[d.id] ??= modeleDe({id:d.base}).then(m => { const sl = d.ord.map(i => m.slides[i]); let c = 0; return {...m, slides:sl, debuts:sl.map(x => { const v = c; c += x.n; return v; })}; }).catch(e => { delete MODELES[d.id]; throw e; });
+  if (d.rj) return MODELES[d.id] ??= modeleDe({id:d.base}).then(m => { const sl = d.ord.map(i => i < 0 ? {n:1, shapes:[], bg:'#ffffff', virt:i === -1 ? 'T' : 'C'} : m.slides[i]); let c = 0; return {...m, slides:sl, debuts:sl.map(x => { const v = c; c += x.n; return v; })}; }).catch(e => { delete MODELES[d.id]; throw e; });
   return MODELES[d.id] ??= (async () => {
     let txt;
     if (window.__blobData) txt = new TextDecoder().decode(await window.__blobData(d.id));
@@ -3805,6 +3814,8 @@ function viderLecteur(host){ const L = LECT.get(host); if (L) { L.timers.forEach
 async function afficherPptx(host, boite, d, page, opt = {}){
   const m = await modeleDe(d);
   const [i, k] = pageVersDiapo(m, page);
+  if (m.slides[i].virt) return tableauRap(host, boite, d, m, m.slides[i].virt);
+  if (host.dataset.rt) { delete host.dataset.rt; host.innerHTML = ''; }
   const cle = d.id + '|' + (d.ev || 0) + '|' + i + '|' + !!opt.edit;
   let L = LECT.get(host);
   // échelle
@@ -4379,9 +4390,9 @@ async function preparerRap(c){
 }
 function deckRj(c){ const r = D.live?.rj; if (!c || !r || r.cls !== c.id) return null;
   const B = banqueDe(c).find(d => d.id === r.bank); if (!B) return null;
-  const ord = [...r.it.map(x => x.e), ...r.it.flatMap(x => x.c)], ns = ord.map(i => B.ns[i] || 1), index = []; let p = 1;
-  r.it.forEach((x, k) => { index.push({l:'Rapido – Question ' + (k + 1), p}); p += B.ns[x.e] || 1; });
+  const ord = [-1, ...r.it.flatMap(x => x.c), -2], ns = ord.map(i => i < 0 ? 1 : B.ns[i] || 1), index = [{l:'Rapido – Les 5 questions', p:1}]; let p = 2;
   const fins = []; r.it.forEach((x, k) => { index.push({l:'Rapido – Correction ' + (k + 1), p}); x.c.forEach(i => p += B.ns[i] || 1); fins.push(p - 1); });
+  index.push({l:'Rapido – Correction complète', p}); p++;
   return {id:r.id, kind:'pptx', name:'Rapido du jour', pages:p - 1, ns, index, rj:true, base:B.id, ord, fins};
 }
 function enregistrerRap(){ const r = D.live.rj, c = D.cls[r?.cls]; if (!r || !c) return;
@@ -4389,6 +4400,23 @@ function enregistrerRap(){ const r = D.live.rj, c = D.cls[r?.cls]; if (!r || !c)
   r.it.forEach((x, k) => { const v = r.res[k]; if (v == null) return; const s = S[x.t] ||= {ok:0, tot:0, b:1, n:0};
     s.ok += v; s.tot += r.sur; s.n = (s.n || 0) + 1; s.last = r.jour; s.b = v / r.sur >= 0.5 ? Math.min(5, (s.b || 1) + 1) : 1; });
   r.fait = true; save('app/prog', D.prog); save('app/live', D.live); rendre(); }
+const CHRONO = {};
+async function tableauRap(host, boite, d, m, v){
+  const r = D.live.rj, cle = d.id + v; if (!r) return;
+  const sc = Math.min((boite.clientWidth - 4) / (m.W / EMU), (boite.clientHeight - 4) / (m.H / EMU)); if (!(sc > 0)) return;
+  host.style.width = (m.W / EMU * sc) + 'px'; host.style.height = (m.H / EMU * sc) + 'px';
+  if (host.dataset.rt === cle) { host.firstChild.style.transform = `scale(${sc})`; return; }
+  viderLecteur(host); host.dataset.rt = cle;
+  const root = document.createElement('div'); root.className = 'slroot rt'; Object.assign(root.style, {width:pxE(m.W), height:pxE(m.H), transform:`scale(${sc})`});
+  const B = {id:d.base, kind:'pptx'}, mb = await modeleDe(B);
+  root.innerHTML = `<div class="rt-titre">${v === 'T' ? 'Rapido du jour' : 'Correction complète'}</div><div class="rt-g">${r.it.map((x, k) => `<div class="rt-c"><b>${k + 1}.</b><div class="rt-m"></div></div>`).join('')}<div class="rt-c rt-x">${v === 'T' ? '<div class="rt-chr"><span>6:00</span><i></i></div><div class="rt-calc">🖩</div>' : '<p>Compte tes points :<br><b>… / 5</b><br><small>Note-le pour suivre ta progression.</small></p>'}</div></div>`;
+  host.append(root);
+  root.querySelectorAll('.rt-m').forEach((el, k) => { const x = r.it[k], j = v === 'T' ? x.e : x.c[x.c.length - 1]; afficherPptx(el, el, B, mb.debuts[j] + mb.slides[j].n, {}).catch(() => {}); });
+  if (v === 'T') { const t0 = CHRONO[d.id] ??= Date.now(), sp = root.querySelector('.rt-chr span'), bar = root.querySelector('.rt-chr i');
+    const tic = () => { if (!root.isConnected) return; const rest = Math.max(0, 360 - (Date.now() - t0) / 1000); sp.textContent = Math.floor(rest / 60) + ':' + String(Math.floor(rest % 60)).padStart(2, '0');
+      bar.style.width = (rest / 360 * 100) + '%'; bar.style.background = rest > 120 ? '#2E8B57' : rest > 30 ? '#F28C28' : '#B8323A'; if (rest > 0) setTimeout(tic, 500); };
+    tic(); }
+}
 let parleVu = '';
 function parlerRap(d, page){ // sur l'écran de classe : à la fin de chaque correction, on demande de lever la main
   const r = D.live.rj; if (!d?.rj || !r) return;
@@ -4411,12 +4439,17 @@ function htmlBanque(n){
     <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter la banque (PowerPoint)<input type="file" id="pBanque" data-n="${n}" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"></span>
     ${types.length ? `<table class="bq-t"><tr><th>Notion</th>${cls.map(c => `<th>${esc(c.name)}</th>`).join('')}</tr>${types.map(t => `<tr><td>${esc(t)}</td>${cls.map(c => { const x = tauxRap(rst(c.id), t); return `<td style="color:${col(x)}">${x == null ? '–' : Math.round(x * 100) + ' %'}</td>`; }).join('')}</tr>`).join('')}</table>` : ''}</div>`;
 }
+function saisieRap(e){ const t = e.target, r = D.live.rj; if (!r) return;
+  if (t.dataset.rcin !== undefined) { const v = t.value === '' ? null : Math.max(0, Math.min(r.sur, Math.round(+t.value))); if (v == null) delete r.res[+t.dataset.rcin]; else r.res[+t.dataset.rcin] = v; }
+  else if (t.dataset.rcsurin) r.sur = Math.max(1, Math.round(+t.value) || r.sur); else return;
+  r.fait = false; save('app/live', D.live);
+  if (e.type === 'change') { const k = t.dataset.rcin; if (k !== undefined && e.key !== 'Tab') { const nx = $(`#tRapC [data-rcin="${+k + 1}"]`); if (nx) { nx.focus(); return; } } t.blur(); rendre(); } }
 function rendreCompteRap(){
   const el = $('#tRapC'), c = cc(), d = deckCourant(), r = D.live.rj; if (!el) return;
   if (!c || !enRapido() || !d?.rj || !r) { el.innerHTML = ''; el.hidden = true; return; }
-  el.hidden = false;
-  el.innerHTML = `<div class="rc-t"><b>✋ Bonnes réponses</b><span class="sp"></span><span class="aide">sur</span><button class="rc-b" data-rcsur="-1" type="button">−</button><b>${r.sur}</b><button class="rc-b" data-rcsur="1" type="button">+</button><span class="aide">élèves</span></div>
-    ${r.it.map((x, k) => { const v = r.res[k], tx = v == null ? '' : Math.round(v / r.sur * 100); return `<div class="rc-l"><span class="rc-n">${k + 1}</span><span class="rc-ty">${esc(x.t)}</span><button class="rc-son" data-rcson="${k}" type="button" title="Redemander de lever la main">🔊</button><button class="rc-b" data-rcq="${k}" data-d="-1" type="button">−</button><b class="rc-v ${v == null ? '' : tx >= 50 ? 'ok' : 'ko'}">${v ?? '–'}</b><button class="rc-b" data-rcq="${k}" data-d="1" type="button">+</button></div>`; }).join('')}
+  el.hidden = false; if (el.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  el.innerHTML = `<div class="rc-t"><b>✋ Bonnes réponses</b><span class="sp"></span><span class="aide">sur</span><input class="rc-in" data-rcsurin="1" type="number" inputmode="numeric" min="1" value="${r.sur}"><span class="aide">élèves</span></div>
+    ${r.it.map((x, k) => { const v = r.res[k], tx = v == null ? '' : Math.round(v / r.sur * 100); return `<div class="rc-l"><span class="rc-n">${k + 1}</span><span class="rc-ty">${esc(x.t)}</span><button class="rc-son" data-rcson="${k}" type="button" title="Redemander de lever la main">🔊</button><input class="rc-in ${v == null ? '' : tx >= 50 ? 'ok' : 'ko'}" data-rcin="${k}" type="number" inputmode="numeric" min="0" max="${r.sur}" value="${v ?? ''}" placeholder="…">${v == null ? '' : `<small class="rc-p">${tx} %</small>`}</div>`; }).join('')}
     ${r.fait ? '<p class="aide rc-ok">✓ Enregistré : les notions sous 50 % reviendront au prochain Rapido.</p>' : `<button class="btn plein" data-rcok="1" type="button" ${r.it.some((x, k) => r.res[k] != null) ? '' : 'disabled'}>Enregistrer les résultats</button>`}`;
 }
 
@@ -6107,6 +6140,7 @@ $('.onglets').addEventListener('click', e => { const b = e.target.closest('[data
   if (onglet === 'reglages') { editId = D.cls[editId] ? editId : (D.live.cls || classes()[0]?.id || null); editRendu = false; }
   if (onglet === 'classe') $('#tCv').dataset.cle = '';
   rendre(); });
+$('#tRapC').addEventListener('change', saisieRap); $('#tRapC').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); saisieRap({target:e.target, type:'change'}); } });
 $('#tel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (onglet === 'bulletin' && clicBulletin(b)) return;
@@ -6253,7 +6287,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796416367',t0=Date.now(),vue=false;
+<script>(function(){var V='1796417348',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
