@@ -351,21 +351,26 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .chap-ligne.cours{border:2px solid var(--vert);background:var(--vert-pale)}
 .chap-ligne.sel{box-shadow:0 0 0 3px var(--orange)}
 .pg-haut{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pg-haut .sp{flex:1}
-.pg-liste{display:flex;flex-direction:column;gap:6px}
-.pg-per{font-size:13px;font-weight:900;margin:10px 0 0;color:var(--pc);display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.06em}
+.pg-page{max-width:1080px;margin-inline:auto;width:100%}
+.pg-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;align-items:stretch}
+.pg-liste>.acc,#pEnCours>.acc{display:flex;flex-direction:column}.pg-liste>.acc>.acc-t,#pEnCours>.acc>.acc-t{flex:1}
+.pg-liste>p,.pg-liste>.acc.ouvert,.pg-liste>.orga-l,.pg-liste>div:not(.acc){grid-column:1/-1}
+#pEnCours{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;align-items:start}#pEnCours>p,#pEnCours>.acc.ouvert{grid-column:1/-1}
+.pg-per{font-size:12px;font-weight:900;margin:12px 0 0;color:var(--pc);display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.06em}
 .pg-per::after{content:"";flex:1;height:2px;background:var(--pc);opacity:.35;border-radius:2px}
 .acc{--pc:var(--vert)}
-.acc.acc{border-left:6px solid var(--pc)}
+.acc.acc{border-left:4px solid var(--pc)}
 .acc-t .num{background:var(--pc)!important;color:#fff!important}
 .acc.ouvert{background:linear-gradient(var(--pf),var(--pf))}
-.acc.acc.cours{border:2px solid var(--pc);border-left-width:6px}
+.acc.acc.cours{border:1.5px solid var(--pc);border-left-width:4px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
 .acc-s>b{color:var(--pc)}
 .pc1{--pc:#1F6F3D;--pf:#F1F8F3}.pc2{--pc:#C76A0E;--pf:#FFF7EE}.pc3{--pc:#3A6FB0;--pf:#F1F6FC}.pc4{--pc:#8A4FA3;--pf:#F8F2FB}.pc5{--pc:#B8323A;--pf:#FDF2F3}.pcR{--pc:#E07B00;--pf:#FFF7EE}
-.acc{background:#fff;border:1px solid var(--ligne);border-radius:14px;overflow:hidden}
+.acc{background:#fff;border:1px solid var(--ligne);border-radius:12px;overflow:hidden;transition:box-shadow .15s}.acc:hover{box-shadow:0 2px 10px rgba(0,0,0,.07)}
 .acc.cours{border:2px solid var(--vert)}.acc.ouvert{box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.acc-t{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:12px 14px;font:800 16px inherit;font-family:inherit;color:var(--encre);text-align:left;cursor:pointer}
-.acc-t .num{min-width:28px;height:28px;border-radius:999px;background:var(--vert-clair);color:var(--vert);display:flex;align-items:center;justify-content:center;font-size:13px}
-.acc-t .t{flex:1;min-width:0}.acc-t .fl{color:var(--gris);transition:transform .2s}.acc.ouvert .acc-t .fl{transform:rotate(90deg)}
+.acc-t{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:9px 12px;font-family:inherit;font-size:15px;font-weight:700;line-height:1.25;color:var(--encre);text-align:left;cursor:pointer}
+.acc-t .num{min-width:26px;height:26px;flex:none;border-radius:999px;background:var(--vert-clair);color:var(--vert);display:flex;align-items:center;justify-content:center;font-size:13px}
+.acc-t .t{flex:1;min-width:0}.acc-t .t small{font-weight:600}.acc-fl{color:var(--gris);font-size:20px;line-height:1;transition:transform .2s}.acc.ouvert .acc-fl{transform:rotate(90deg)}
+.acc-nb{background:var(--pf,#F1F4F2);color:var(--pc)!important;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .acc-t small{font-weight:700;color:var(--gris);font-size:12px}
 .acc-c{padding:4px 14px 14px;display:flex;flex-direction:column;gap:12px}
 .acc-s{display:flex;flex-direction:column;gap:6px}.acc-s>b{color:var(--vert);font-size:14px}
@@ -678,7 +683,7 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
   </div>
 
   <!-- Progression -->
-  <div class="panneau" data-p="progression" hidden>
+  <div class="panneau pg-page" data-p="progression" hidden>
     <div class="pg-haut"><div class="puces" id="pClasses"></div><span class="sp"></span><button class="btn mini" id="pOrga" type="button">⇅ Organisation des séances</button></div>
     <div id="pEnCours"></div>
     <div id="pDetail" hidden></div>
@@ -4647,7 +4652,7 @@ function lienDe(ch){ return [...(ch?.liens || []), ...(ch?.lien ? [{t:'Lien', u:
 function accordeon(id, titre, num, sous, opt = {}){
   const ch = D.chap[id] || {}, d = ch.decks || [], ouvert = progSel === id, P = pdfPronote(id), Ls = lienDe(ch);
   const info = [d.length ? d.length + ' séance' + (d.length > 1 ? 's' : '') : '', P.length ? P.length + ' PDF' : '', Ls.length ? Ls.length + ' lien' + (Ls.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
-  let h = `<div class="acc ${opt.pc || 'pc1'}${ouvert ? ' ouvert' : ''}${opt.cours ? ' cours' : ''}"><button class="acc-t" data-chap="${esc(id)}" type="button"><span class="num"${opt.couleur ? ` style="${opt.couleur}"` : ''}>${num}</span><span class="t">${esc(titre)}${sous ? `<br><small>${esc(sous)}</small>` : ''}</span><small>${info}</small><span class="fl">▶</span></button>`;
+  let h = `<div class="acc ${opt.pc || 'pc1'}${ouvert ? ' ouvert' : ''}${opt.cours ? ' cours' : ''}"><button class="acc-t" data-chap="${esc(id)}" type="button"><span class="num"${opt.couleur ? ` style="${opt.couleur}"` : ''}>${num}</span><span class="t">${esc(titre)}${sous ? `<br><small>${esc(sous)}</small>` : ''}</span>${info ? `<small class="acc-nb">${info}</small>` : ''}<span class="acc-fl" aria-hidden="true">›</span></button>`;
   if (ouvert) {
     h += `<div class="acc-c">
       <div class="acc-s"><b>${opt.rapido ? '⚡ Diapos Rapido' : '📘 Séances (PowerPoint)'}</b><ul>${d.map((x, i) => `<li><span>${esc(x.name)}</span><small>${nbDiapos(x)} diapos</small>
@@ -4686,7 +4691,7 @@ function rendreProgression(){
   const rid = 'rapido-' + n, ci = L.findIndex(x => x.id === cur);
   if (progSel && !(L.some(x => x.id === progSel) || progSel === rid)) progSel = null;
   let h = '';
-  if (ci >= 0) h += `<p class="en-haut">${progAP ? 'Chapitre d’AP en cours' : 'Chapitre en cours'} · ${n} ${esc(noms)}</p>` + accordeon(L[ci].id, L[ci].t, ci + 1, 'Période ' + (L[ci].p || 1), {cours:true, ap:progAP, pc:'pc' + (L[ci].p || 1)});
+  if (ci >= 0) h += `<p class="en-haut">${progAP ? 'Chapitre d’AP en cours' : 'Chapitre en cours'} · ${n} ${esc(noms)}</p>` + accordeon(L[ci].id, L[ci].t, ci + 1, '', {cours:true, ap:progAP, pc:'pc' + (L[ci].p || 1)});
   else if (progAP) h += `<p class="aide">Aucun chapitre d’AP pour l’instant : ajoute-en un ci-dessous.</p>`;
   if (!progAP) h += accordeon(rid, 'Rapidos', '⚡', 'Diapos Rapido de toute l’année', {rapido:true, pc:'pcR'});
   $('#pEnCours').innerHTML = h;
@@ -4695,7 +4700,7 @@ function rendreProgression(){
     const pp = x.p || 1;
     if (pp !== per) { per = pp; h += `<p class="pg-per pc${per}">Période ${per}</p>`; }
     if (i !== ci) h += accordeon(x.id, x.t, i + 1, '', {ap:progAP, pc:'pc' + pp});
-    else h += `<div class="acc pc${pp}" style="opacity:.6"><button class="acc-t" data-chap="${esc(x.id)}" type="button"><span class="num">${i + 1}</span><span class="t">${esc(x.t)} <small>(en cours, voir en haut)</small></span></button></div>`;
+    else h += `<div class="acc pc${pp}" style="opacity:.6"><button class="acc-t" data-chap="${esc(x.id)}" type="button"><span class="num">${i + 1}</span><span class="t">${esc(x.t)} <small>· en cours</small></span></button></div>`;
   });
   $('#pListe').innerHTML = h;
   if (progAP) $('#pListe').insertAdjacentHTML('afterbegin', `<div class="ap-ajout"><b>+ Ajouter un chapitre d’AP</b><div class="ligne-flex" style="flex-wrap:wrap"><input type="text" id="pApNom" placeholder="Nom du chapitre (ex. Méthodologie du brevet)" style="flex:1;min-width:220px;min-height:40px"><label class="ligne-flex" style="gap:6px;font-weight:800">Période <select id="pApPer" style="width:auto;min-height:38px">${[1, 2, 3, 4, 5].map(k => `<option>${k}</option>`).join('')}</select></label><button class="btn plein" id="pApAj" type="button">Ajouter</button></div></div>`);
@@ -6125,7 +6130,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1795369589',t0=Date.now(),vue=false;
+<script>(function(){var V='1796414815',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
