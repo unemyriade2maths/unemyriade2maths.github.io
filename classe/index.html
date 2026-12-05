@@ -508,6 +508,31 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fl-corps{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;position:relative}
 .fl-barre{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .fl-b{border:2px solid #d6e5da;background:#fff;border-radius:9px;min-width:34px;min-height:32px;font:800 14px Nunito,'Segoe UI',sans-serif;cursor:pointer;padding:0 8px}.fl-b.on{background:#1F6F3D;border-color:#1F6F3D;color:#fff}
+.ou-g{grid-column:1/-1;margin:8px 0 -4px;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
+.fl-in-c{width:4.5em!important}.fl-in-q{width:16em!important;text-align:left!important}.fl-aide{margin:0;font-size:2.6cqmin;color:#888;text-align:center}
+.fl.fl-nu .fl-corps{overflow:visible}.fl-instr{flex:1;display:flex;align-items:center;justify-content:center;transform:rotate(var(--a));transition:transform .2s}.fl-instr .instr{width:100%;height:100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.fl-grille{flex:1;position:relative;background-image:linear-gradient(#3A6FB055 1px,transparent 1px),linear-gradient(90deg,#3A6FB055 1px,transparent 1px);background-size:var(--p) var(--p);background-position:center;border:1.5px solid #3A6FB0}
+.fl-grille .ax,.fl-grille .ay{position:absolute;background:#C76A0E}.fl-grille .ax{left:0;right:0;top:50%;height:2.5px;transform:translateY(-50%)}.fl-grille .ay{top:0;bottom:0;left:50%;width:2.5px;transform:translateX(-50%)}.fl-grille .o{position:absolute;left:50%;top:50%;transform:translate(-140%,10%);color:#C76A0E;font:800 3.5cqmin Arial}
+.fl-dr{flex:1;width:100%;min-height:0}
+.fl-cadres{flex:1;display:flex;flex-direction:column;gap:3cqmin;justify-content:center;align-items:center}.fl-cadre{display:grid;grid-template-columns:repeat(5,1fr);border:3px solid #1F3A5F;width:90%;aspect-ratio:5/2}
+.fl-cadre button{border:1.5px solid #1F3A5F;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.fl-cadre i{width:70%;aspect-ratio:1;border-radius:50%;background:#C00000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.2)}
+.fl-tot{text-align:center;font:800 5cqmin Arial;color:#1F3A5F}
+.fl-calc{flex:1;display:flex;flex-direction:column;gap:2cqmin;background:#2C3440;border-radius:14px;padding:3cqmin}.fl-ecr{background:#DDEFE2;border-radius:8px;font:700 8cqmin 'Courier New',monospace;text-align:right;padding:1cqmin 2cqmin;min-height:11cqmin;overflow:hidden;white-space:nowrap}
+.fl-tou{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5cqmin}.fl-tou button{border:0;border-radius:8px;background:#fff;font:800 6cqmin Arial;cursor:pointer}.fl-tou .op{background:#F28C28;color:#fff}.fl-tou .c{background:#B8323A;color:#fff}
+.fl-voix{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqmin;background:color-mix(in srgb,var(--c) 12%,#fff);border:4px solid var(--c);border-radius:20px}.fl-voix span{font-size:26cqmin;line-height:1}.fl-voix b{font:900 11cqmin Nunito,sans-serif;color:var(--c)}
+.fl-niv{display:flex;gap:2cqmin}.fl-niv i{width:8cqmin;height:4cqmin;border-radius:3px;background:#0002}.fl-niv i.on{background:var(--c)}
+.fl-feu{flex:1;border:0;background:#2C3440;border-radius:9cqmin;display:flex;flex-direction:column;align-items:center;justify-content:space-around;padding:4cqmin;cursor:pointer}.fl-feu i{width:70%;aspect-ratio:1;border-radius:50%;opacity:.18}.fl-feu .r{background:#E0463E}.fl-feu .o{background:#F2A33A}.fl-feu .v{background:#3FB56B}.fl-feu i.on{opacity:1;box-shadow:0 0 6cqmin currentColor}
+.fl-tir{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid #2E8B57;border-radius:18px}.fl-tir b{font:900 min(11cqw,50cqh) Nunito,sans-serif;color:#1F6F3D;animation:tir .6s ease-out}
+@keyframes tir{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}
+.fl-des{flex:1;display:flex;align-items:center;justify-content:center;gap:4cqmin;animation:tir .5s ease-out}.fl-des svg{height:70%;max-width:30%}.fl-des b{font:900 14cqmin Arial;color:#1F3A5F}
+.fl-sond{flex:1;display:flex;flex-direction:column;gap:2cqmin;background:#fff;border-radius:16px;padding:3cqmin}.fl-sond p{margin:0;font:800 5.5cqmin Nunito,sans-serif;text-align:center}.fl-sond small{text-align:center;color:#888;font-size:2.8cqmin}
+.fl-bars{flex:1;display:flex;gap:4cqmin;align-items:stretch;min-height:0}.fl-bars button{flex:1;border:0;background:#F4F6F8;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;padding:1cqmin}
+.fl-bars .bar{width:80%;border-radius:8px 8px 0 0;min-height:2px;display:flex;align-items:flex-start;justify-content:center;transition:height .3s}.fl-bars em{font:800 5cqmin Arial;color:#fff;font-style:normal}.fl-bars b{font:900 7cqmin Arial}
+.fl-date{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;border:3px solid #1F6F3D;border-radius:16px;font:900 min(6.5cqw,45cqh) Nunito,sans-serif;color:#1F6F3D;text-align:center}
+.fl-pastille{width:30px;min-width:30px;border-radius:50%!important;background:var(--c)!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #ccc}.fl-pastille.on{box-shadow:0 0 0 3px #1F6F3D}
+.fl-tb{flex:1;min-height:0;position:relative;border-radius:10px;border:2px solid #cdd8d0}.fl-tb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.fl-tb.fond-vide{background:#fff}.fl-tb.fond-quad{background-color:#fff;background-image:linear-gradient(#3A6FB033 1px,transparent 1px),linear-gradient(90deg,#3A6FB033 1px,transparent 1px);background-size:4cqmin 4cqmin}.fl-tb.fond-lig{background:#fff repeating-linear-gradient(#fff 0 6cqmin,#7A9CCF 6cqmin calc(6cqmin + 1px));}.fl-tb.fond-trans{background:transparent;border-style:dashed}
+.fl-fo{padding:2px!important}.fl-fo svg{width:24px;height:24px}.fl-formes .fo{width:24cqmin;height:24cqmin;border:0;transform:rotate(var(--r)) scale(var(--s))}.fl-formes .fo svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .fl-sep{width:8px}.fl-nb{font-size:15px;min-width:64px;text-align:center}
 .fl-frac{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px}
 .fl-svg{height:100%;max-height:100%;width:auto;max-width:72%;flex:0 1 auto;min-height:0}
@@ -4008,7 +4033,7 @@ function rendreTriTel(){
 }
 function rendreOutilsTel(){
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
-  $('#oFlot').innerHTML = [...Object.entries(FLOT).map(([k, d]) => `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${d.t}</button>`), `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>`].join('');
+  $('#oFlot').innerHTML = GROUPES.map(([g, t, L]) => `<p class="ou-g">${t}</p>` + L.map(k => k === 'cmp' ? `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>` : `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${FLOT[k].t}</button>`).join('')).join('');
   const L = flots();
   const ouv = $('#oOuverts'), sigO = JSON.stringify(L);
   if (ouv.dataset.sig !== sigO && !(ouv.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { ouv.dataset.sig = sigO;
@@ -4038,6 +4063,22 @@ const ICO = (() => { const V = '#1F6F3D', O = '#F28C28', B = '#3A6FB0', w = c =>
     num:w(`<rect x="4" y="12" width="40" height="24" rx="3" stroke="${V}"/><path d="M4 20h40M14 12v24M24 12v24M34 12v24" stroke="${V}" stroke-width="2"/><path d="M29 20v16" stroke="#B8323A" stroke-width="4"/><rect x="4" y="12" width="10" height="8" fill="#8A4FA3"/><rect x="14" y="12" width="10" height="8" fill="${B}"/><rect x="24" y="12" width="10" height="8" fill="#2E8B57"/><rect x="34" y="12" width="10" height="8" fill="${O}"/>`),
     conv:w(`<rect x="4" y="16" width="40" height="16" rx="3" fill="#FFF1E2" stroke="${O}"/><path d="M10 16v7M16 16v4M22 16v7M28 16v4M34 16v7M40 16v4" stroke="${O}" stroke-width="2"/><path d="M8 40l6-4M8 40l6 4M40 40l-6-4M40 40l-6 4M8 40h32" stroke="${V}" stroke-width="2"/>`),
     briq:w(`<rect x="5" y="18" width="20" height="20" fill="${O}" stroke="${V}" stroke-width="2"/><path d="M10 18v20M15 18v20M20 18v20M5 23h20M5 28h20M5 33h20" stroke="${V}" stroke-width="1"/><rect x="29" y="8" width="5" height="30" fill="${B}" stroke="${V}" stroke-width="2"/><rect x="38" y="33" width="5" height="5" fill="#2E8B57" stroke="${V}" stroke-width="2"/>`),
+    droite:w(`<path d="M4 28h40" stroke="${V}"/><path d="M8 22v12M24 22v12M40 22v12" stroke="${V}"/><path d="M16 25v6M32 25v6" stroke="${V}" stroke-width="2"/><circle cx="29" cy="28" r="4" fill="${O}" stroke="${O}"/>`),
+    cadre:w(`<rect x="4" y="14" width="40" height="20" rx="2" stroke="${V}"/><path d="M12 14v20M20 14v20M28 14v20M36 14v20M4 24h40" stroke="${V}" stroke-width="2"/><circle cx="8" cy="19" r="2.5" fill="#B8323A" stroke="none"/><circle cx="16" cy="19" r="2.5" fill="#B8323A" stroke="none"/><circle cx="24" cy="19" r="2.5" fill="#B8323A" stroke="none"/>`),
+    calc:w(`<rect x="10" y="4" width="28" height="40" rx="4" stroke="${V}"/><rect x="15" y="9" width="18" height="8" fill="#DDEFE2" stroke="${V}" stroke-width="2"/><path d="M16 24h2M23 24h2M30 24h2M16 31h2M23 31h2M30 31h2M16 38h2M23 38h2" stroke="${V}"/><path d="M30 38h2" stroke="${O}"/>`),
+    regle:w(`<rect x="3" y="16" width="42" height="16" rx="2" fill="#FFF7D6" stroke="${O}"/><path d="M8 16v7M13 16v4M18 16v7M23 16v4M28 16v7M33 16v4M38 16v7" stroke="${O}" stroke-width="2"/>`),
+    equerre:w(`<path d="M8 6v36h32Z" fill="#E6F0FA" stroke="${B}"/><path d="M14 22v14h14Z" stroke="${B}" stroke-width="2"/><path d="M8 36h6v6" stroke="${B}" stroke-width="2"/>`),
+    rapp:w(`<path d="M4 36a20 20 0 0 1 40 0Z" fill="#FFF1E2" stroke="${O}"/><path d="M24 36L36 22" stroke="${V}"/><path d="M24 16v4M10 22l3 3M38 22l-3 3" stroke="${O}" stroke-width="2"/>`),
+    compas:w(`<circle cx="24" cy="7" r="3" stroke="${V}"/><path d="M22 10L12 42M26 10l10 32" stroke="${V}"/><path d="M36 42l2-6" stroke="${O}"/>`),
+    grille:w(`<rect x="5" y="5" width="38" height="38" stroke="${B}" stroke-width="2"/><path d="M14 5v38M24 5v38M33 5v38M5 14h38M5 24h38M5 33h38" stroke="${B}" stroke-width="1"/><path d="M24 5v38M5 24h38" stroke="${O}" stroke-width="2.5"/>`),
+    voix:w(`<path d="M8 18h6l8-7v26l-8-7H8Z" fill="#DDEFE2" stroke="${V}"/><path d="M28 17a8 8 0 0 1 0 14M32 12a14 14 0 0 1 0 24" stroke="${O}"/>`),
+    feu:w(`<rect x="15" y="3" width="18" height="42" rx="6" fill="#2C3440" stroke="#2C3440"/><circle cx="24" cy="12" r="4.5" fill="#E0463E" stroke="none"/><circle cx="24" cy="24" r="4.5" fill="#F2A33A" stroke="none"/><circle cx="24" cy="36" r="4.5" fill="#3FB56B" stroke="none"/>`),
+    tirage:w(`<path d="M6 14h8l16 20h10M6 34h8l16-20h10" stroke="${V}"/><path d="M36 10l4 4-4 4M36 30l4 4-4 4" stroke="${O}"/>`),
+    des:w(`<rect x="5" y="14" width="20" height="20" rx="4" stroke="${V}"/><rect x="23" y="6" width="20" height="20" rx="4" fill="#fff" stroke="${O}"/><circle cx="11" cy="20" r="1.8" fill="${V}"/><circle cx="19" cy="28" r="1.8" fill="${V}"/><circle cx="33" cy="16" r="1.8" fill="${O}"/>`),
+    sondage:w(`<path d="M6 42h36" stroke="${V}"/><rect x="9" y="24" width="7" height="18" fill="${O}" stroke="none"/><rect x="20" y="12" width="7" height="30" fill="${V}" stroke="none"/><rect x="31" y="30" width="7" height="12" fill="${B}" stroke="none"/>`),
+    date:w(`<rect x="6" y="9" width="36" height="33" rx="4" stroke="${V}"/><path d="M6 18h36" stroke="#B8323A" stroke-width="5"/><path d="M15 5v8M33 5v8" stroke="${V}"/><text x="24" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="${V}" stroke="none">5</text>`),
+    dessin:w(`<rect x="4" y="8" width="40" height="30" rx="3" stroke="${V}"/><path d="M10 30c6-12 10 4 16-8s8 2 12-2" stroke="${B}"/><path d="M32 42l10-10" stroke="${O}" stroke-width="4"/>`),
+    formes:w(`<path d="M12 6l9 15H3Z" fill="${O}" stroke="${O}"/><rect x="26" y="7" width="15" height="15" fill="${B}" stroke="${B}"/><circle cx="14" cy="35" r="8" fill="#2E8B57" stroke="none"/><path d="M33 26l9 6-3 11h-12l-3-11Z" fill="#8A4FA3" stroke="none"/>`),
   }; })();
 const FLOT = {
   frac:{t:'Fraction', ic:'½', w:30, h:52, o:() => ({forme:'cercle', n:4, k:[], voir:true})},
@@ -4047,7 +4088,24 @@ const FLOT = {
   num:{t:'Tableau de numération', ic:'🔢', w:72, h:32, o:() => ({c:{}})},
   conv:{t:'Tableau de conversion', ic:'📏', w:56, h:36, o:() => ({u:'m', c:{}})},
   briq:{t:'Briques de numération', ic:'🧱', w:46, h:60, o:() => ({mode:'ent', p:[]})},
+  droite:{t:'Droite graduée', g:'n', w:70, h:24, o:() => ({min:'0', max:'2', sub:10, pts:[], lab:true})},
+  cadre:{t:'Cadre de dix', g:'n', w:44, h:34, o:() => ({k:[], deux:false})},
+  calc:{t:'Calculatrice', g:'n', w:26, h:58, o:() => ({e:''})},
+  regle:{t:'Règle', g:'g', w:56, h:16, o:() => ({a:0}), nu:true},
+  equerre:{t:'Équerre', g:'g', w:34, h:52, o:() => ({a:0}), nu:true},
+  rapp:{t:'Rapporteur', g:'g', w:44, h:42, o:() => ({a:0}), nu:true},
+  compas:{t:'Compas', g:'g', w:30, h:48, o:() => ({a:0, r:4, cer:false}), nu:true},
+  grille:{t:'Quadrillage / repère', g:'g', w:50, h:60, o:() => ({rep:false, pas:2})},
+  voix:{t:'Niveau de voix', g:'v', w:30, h:34, o:() => ({n:1})},
+  feu:{t:'Feu tricolore', g:'v', w:14, h:44, o:() => ({c:'v'})},
+  tirage:{t:'Tirage au sort', g:'v', w:40, h:28, o:() => ({nom:'', deja:[], t:0})},
+  des:{t:'Dés', g:'v', w:30, h:26, o:() => ({n:2, v:[3, 5], t:0})},
+  sondage:{t:'Sondage', g:'v', w:44, h:44, o:() => ({q:'', v:{A:0, B:0, C:0, D:0}})},
+  date:{t:'Date du jour', g:'v', w:40, h:14, o:() => ({})},
+  dessin:{t:'Tableau blanc', g:'t', w:60, h:62, o:() => ({fond:'quad', tr:[], s:'n'})},
+  formes:{t:'Formes', g:'t', w:50, h:50, o:() => ({p:[]})},
 };
+const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['voix', 'feu', 'tirage', 'des', 'sondage', 'date']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
 const flots = () => (D.live.flot || []).filter(f => FLOT[f.type]);
 function majFlot(id, fn){ const L = (D.live.flot ||= []), x = L.find(y => y.id === id); if (!x) return; fn(x); save('app/live', D.live); }
 function ajouterFlot(type, extra = {}){
@@ -4137,8 +4195,72 @@ function htmlOp(o){
   const ph = o.phr && R.phr && e >= R.N;
   return `<div class="fl-opw"><table class="fl-op2" style="--nc:${R.nc};--nr:${R.rows.length + (ph ? 2 : 0)}">${R.rows.map(r => `<tr class="${[r.cls, r.trait ? 'op-trait' : ''].join(' ')}">${Array.from({length:R.nc}, (_, c) => `<td>${c === 0 ? `<span class="${r.sg === '=' ? 'eg' : 'sg'}">${r.sg}</span>` : cell(r, c)}</td>`).join('')}</tr>`).join('')}</table>${ph ? `<p class="fl-phr">${R.phr}</p>` : ''}</div>`;
 }
+
+const PIPS = {1:[[50, 50]], 2:[[25, 25], [75, 75]], 3:[[25, 25], [50, 50], [75, 75]], 4:[[25, 25], [75, 25], [25, 75], [75, 75]], 5:[[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]], 6:[[25, 22], [75, 22], [25, 50], [75, 50], [25, 78], [75, 78]]};
+const VOIX = [['🤫', 'Silence', '#B8323A'], ['🤐', 'Chuchoter', '#E07B1F'], ['🙂', 'Voix basse', '#2E8B57'], ['🗣️', 'Voix normale', '#3A6FB0']];
+const FORMES = {tri:'<polygon points="50,6 96,92 4,92" fill="#F28C28"/>', car:'<rect x="8" y="8" width="84" height="84" fill="#3A6FB0"/>', rect:'<rect x="4" y="26" width="92" height="48" fill="#2E8B57"/>', los:'<polygon points="50,4 92,50 50,96 8,50" fill="#D64F8A"/>', hex:'<polygon points="27,8 73,8 96,50 73,92 27,92 4,50" fill="#20A39E"/>', cer:'<circle cx="50" cy="50" r="46" fill="#8A4FA3"/>', trr:'<polygon points="8,8 8,92 92,92" fill="#E0B020"/>', par:'<polygon points="30,20 96,20 70,80 4,80" fill="#7FB800"/>'};
+const nbFr = x => { const r = Math.round(x * 1000) / 1000; return String(r).replace('.', ','); };
+function svgInstrument(t, o){
+  if (t === 'regle') { let g = ''; for (let i = 0; i <= 150; i++) { const x = 10 + i * 2, h = i % 10 ? (i % 5 ? 7 : 11) : 16; g += `<path d="M${x} 0v${h}" stroke="#333" stroke-width="${i % 10 ? .6 : 1}"/>`; if (!(i % 10)) g += `<text x="${x}" y="27" font-size="8" text-anchor="middle" fill="#333">${i / 10}</text>`; }
+    return `<svg viewBox="0 0 320 44" class="instr"><rect x="0.5" y="0.5" width="319" height="43" rx="3" fill="rgba(255,236,170,.88)" stroke="#C9A227"/>${g}<text x="300" y="38" font-size="7" fill="#7a6a2a">cm</text></svg>`; }
+  if (t === 'equerre') { let g = ''; for (let i = 0; i <= 100; i++) { const y = 196 - i * 1.8, h = i % 10 ? (i % 5 ? 5 : 8) : 12; g += `<path d="M4 ${y}h${h}" stroke="#1F3A5F" stroke-width="${i % 10 ? .5 : .9}"/>`; if (!(i % 10) && i) g += `<text x="20" y="${y + 3}" font-size="7" fill="#1F3A5F">${i / 10}</text>`; }
+    return `<svg viewBox="0 0 130 200" class="instr"><path d="M2 2V198H128Z" fill="rgba(200,225,250,.8)" stroke="#3A6FB0" stroke-width="1.5"/><path d="M34 78V170H95Z" fill="#fff" stroke="#3A6FB0"/><path d="M2 186h12v12" fill="none" stroke="#B8323A" stroke-width="1.5"/>${g}</svg>`; }
+  if (t === 'rapp') { let g = ''; for (let d = 0; d <= 180; d++) { const a = Math.PI * d / 180, c = Math.cos(a), s2 = Math.sin(a), r1 = 96, r2 = d % 10 ? (d % 5 ? 91 : 88) : 84;
+      g += `<path d="M${100 + c * r1} ${102 - s2 * r1}L${100 + c * r2} ${102 - s2 * r2}" stroke="#333" stroke-width="${d % 10 ? .4 : .8}"/>`;
+      if (!(d % 10)) g += `<text x="${100 + c * 77}" y="${104 - s2 * 77}" font-size="6.5" text-anchor="middle" fill="#B8323A">${d}</text><text x="${100 + c * 66}" y="${104 - s2 * 66}" font-size="6" text-anchor="middle" fill="#3A6FB0">${180 - d}</text>`; }
+    return `<svg viewBox="0 0 200 108" class="instr"><path d="M2 102A98 98 0 0 1 198 102Z" fill="rgba(255,241,226,.85)" stroke="#C76A0E"/><path d="M40 102A60 60 0 0 1 160 102" fill="none" stroke="#C76A0E" stroke-width=".6"/>${g}<path d="M2 102H198" stroke="#333"/><path d="M100 102v-8M96 102h8" stroke="#B8323A" stroke-width="1.2"/></svg>`; }
+  if (t === 'compas') { const r = Math.max(1, Math.min(8, +o.r || 4)), dx = r * 9, ht = Math.sqrt(Math.max(0, 150 * 150 - dx * dx));
+    return `<svg viewBox="-90 -20 180 200" class="instr">${o.cer ? `<circle cx="${-dx}" cy="${ht}" r="${2 * dx}" fill="none" stroke="#3A6FB0" stroke-dasharray="4 3"/>` : ''}<circle cx="0" cy="-8" r="7" fill="#555"/><path d="M0 0L${-dx} ${ht}" stroke="#777" stroke-width="7" stroke-linecap="round"/><path d="M0 0L${dx} ${ht - 12}" stroke="#999" stroke-width="7" stroke-linecap="round"/><path d="M${dx} ${ht - 12}l2 12" stroke="#B8323A" stroke-width="3"/><circle cx="${-dx}" cy="${ht}" r="2" fill="#333"/><text x="0" y="${ht + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3A5F">écartement ${r} cm</text></svg>`; }
+  return '';
+}
+function corpsFlot2(f){
+  const o = f.o, tourne = `<button class="fl-b" data-frot="-15" type="button" title="Tourner">↺ 15°</button><button class="fl-b" data-frot="-1" type="button">↺ 1°</button><b class="fl-nb">${((o.a % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button">↻ 1°</button><button class="fl-b" data-frot="15" type="button">↻ 15°</button>`;
+  if (['regle', 'equerre', 'rapp'].includes(f.type)) return `<div class="fl-barre">${tourne}</div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument(f.type, o)}</div>`;
+  if (f.type === 'compas') return `<div class="fl-barre">${tourne}<span class="fl-sep"></span><button class="fl-b" data-fcr="-0.5" type="button">−</button><b class="fl-nb">${o.r} cm</b><button class="fl-b" data-fcr="0.5" type="button">+</button><button class="fl-b${o.cer ? ' on' : ''}" data-fcer="1" type="button">Cercle</button></div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument('compas', o)}</div>`;
+  if (f.type === 'grille') return `<div class="fl-barre"><button class="fl-b${o.rep ? '' : ' on'}" data-fgr="0" type="button">Quadrillage</button><button class="fl-b${o.rep ? ' on' : ''}" data-fgr="1" type="button">Repère</button><span class="fl-sep"></span><button class="fl-b" data-fpas="-1" type="button">−</button><b class="fl-nb">carreaux</b><button class="fl-b" data-fpas="1" type="button">+</button></div>
+    <div class="fl-grille" style="--p:${[3, 4.5, 6, 8][o.pas] || 6}cqmin">${o.rep ? '<i class="ax"></i><i class="ay"></i><b class="o">O</b>' : ''}</div>`;
+  if (f.type === 'droite') { const a = parseFloat(String(o.min).replace(',', '.')) || 0, b0 = parseFloat(String(o.max).replace(',', '.')), b = isFinite(b0) && b0 > a ? b0 : a + 1, sub = o.sub, n = Math.min(200, Math.round((b - a) * sub));
+    const X = i => 4 + i / n * 192, pts = new Set(o.pts);
+    let g = `<path d="M1 30H199" stroke="#1F3A5F" stroke-width=".6" marker-end="url(#fl)"/>`;
+    for (let i = 0; i <= n; i++) { const v = a + i / sub, entier = Math.abs(v - Math.round(v)) < 1e-9; g += `<path d="M${X(i)} ${entier ? 25 : 27.5}V${entier ? 35 : 32.5}" stroke="#1F3A5F" stroke-width="${entier ? .5 : .3}"/>`;
+      if (entier) g += `<text x="${X(i)}" y="41" font-size="3.6" text-anchor="middle" fill="#1F3A5F">${nbFr(v)}</text>`;
+      g += `<rect x="${X(i) - 96 / n}" y="18" width="${192 / n}" height="18" fill="transparent" data-dpt="${i}" style="cursor:pointer"/>`; }
+    [...pts].sort((x, y) => x - y).forEach((i, j) => { g += `<circle cx="${X(i)}" cy="30" r="1.4" fill="#F28C28" pointer-events="none"/><text x="${X(i)}" y="20" font-size="3.6" font-weight="700" text-anchor="middle" fill="#C76A0E" pointer-events="none">${String.fromCharCode(65 + j)}${o.lab ? ' ' + nbFr(a + i / sub) : ''}</text>`; });
+    return `<div class="fl-barre"><span class="fl-nb">de</span><input class="fl-in fl-in-c" data-fv="min" value="${esc(o.min)}" inputmode="decimal"><span class="fl-nb">à</span><input class="fl-in fl-in-c" data-fv="max" value="${esc(o.max)}" inputmode="decimal"><span class="fl-sep"></span>${[1, 2, 4, 5, 10].map(k => `<button class="fl-b${sub === k ? ' on' : ''}" data-fsub="${k}" type="button">${k === 1 ? 'unités' : '1/' + k}</button>`).join('')}<span class="fl-sep"></span><button class="fl-b${o.lab ? ' on' : ''}" data-flab="1" type="button">Valeurs</button><button class="fl-b" data-fvide="1" type="button">Effacer</button></div>
+      <svg class="fl-dr" viewBox="0 0 200 46"><defs><marker id="fl" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#1F3A5F"/></marker></defs>${g}</svg>`; }
+  if (f.type === 'cadre') { const k = new Set(o.k), N = o.deux ? 20 : 10;
+    return `<div class="fl-barre"><button class="fl-b${o.deux ? '' : ' on'}" data-fdeux="0" type="button">1 cadre</button><button class="fl-b${o.deux ? ' on' : ''}" data-fdeux="1" type="button">2 cadres</button><button class="fl-b" data-fvide="1" type="button">Vider</button></div>
+      <div class="fl-cadres">${Array.from({length:N / 10}, (_, c) => `<div class="fl-cadre">${Array.from({length:10}, (_, j) => `<button type="button" data-fcad="${c * 10 + j}">${k.has(c * 10 + j) ? '<i></i>' : ''}</button>`).join('')}</div>`).join('')}</div><div class="fl-tot"><b>${k.size}</b></div>`; }
+  if (f.type === 'calc') { const T = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', '=', '+', 'C', '(', ')', '⌫'];
+    return `<div class="fl-calc"><div class="fl-ecr">${esc(o.e || '0')}</div><div class="fl-tou">${T.map(x => `<button type="button" data-fcal="${x}" class="${/[÷×−+=]/.test(x) ? 'op' : x === 'C' ? 'c' : ''}">${x}</button>`).join('')}</div></div>`; }
+  if (f.type === 'voix') { const [e, l, c] = VOIX[o.n] || VOIX[1];
+    return `<div class="fl-barre">${VOIX.map(([e2, l2], i) => `<button class="fl-b${o.n === i ? ' on' : ''}" data-fvx="${i}" type="button">${e2} ${l2}</button>`).join('')}</div><div class="fl-voix" style="--c:${c}"><span>${e}</span><b>${l}</b><div class="fl-niv">${[0, 1, 2, 3].map(i => `<i class="${i <= o.n ? 'on' : ''}"></i>`).join('')}</div></div>`; }
+  if (f.type === 'feu') return `<button class="fl-feu" data-ffeu="1" type="button" aria-label="Changer la couleur">${['r', 'o', 'v'].map(c => `<i class="${c}${o.c === c ? ' on' : ''}"></i>`).join('')}</button>`;
+  if (f.type === 'tirage') { const L = eleves(cc()).map(n => (n || '').trim()).filter(n => n && !estAesh(n)), reste = L.filter(n => !o.deja.includes(n));
+    return `<div class="fl-barre"><button class="fl-b on" data-ftir="1" type="button">🎲 Tirer au sort</button><button class="fl-b" data-ftirz="1" type="button">Recommencer</button><span class="fl-nb">${reste.length} / ${L.length}</span></div><div class="fl-tir"><b data-k="${o.t}">${esc(o.nom || (L.length ? '?' : 'Choisis une classe'))}</b></div>`; }
+  if (f.type === 'des') return `<div class="fl-barre">${[1, 2, 3].map(n => `<button class="fl-b${o.n === n ? ' on' : ''}" data-fdn="${n}" type="button">${n} dé${n > 1 ? 's' : ''}</button>`).join('')}<button class="fl-b on" data-fde="1" type="button">Lancer</button></div><div class="fl-des" data-k="${o.t}">${o.v.slice(0, o.n).map(v => `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#1F3A5F" stroke-width="5"/>${PIPS[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#1F3A5F"/>`).join('')}</svg>`).join('')}${o.n > 1 ? `<b>= ${o.v.slice(0, o.n).reduce((a, b) => a + b, 0)}</b>` : ''}</div>`;
+  if (f.type === 'sondage') { const L = Object.entries(o.v), mx = Math.max(1, ...L.map(x => x[1])), tot = L.reduce((a, x) => a + x[1], 0), C = {A:'#3A6FB0', B:'#2E8B57', C:'#F28C28', D:'#8A4FA3'};
+    return `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="q" value="${esc(o.q)}" placeholder="La question…"><button class="fl-b" data-fvide="1" type="button">Remettre à 0</button></div>
+      <div class="fl-sond">${o.q ? `<p>${esc(o.q)}</p>` : ''}<div class="fl-bars">${L.map(([l, n]) => `<button type="button" data-fvote="${l}"><span class="bar" style="height:${n / mx * 100}%;background:${C[l]}"><em>${n}</em></span><b style="color:${C[l]}">${l}</b></button>`).join('')}</div><small>${tot} vote${tot > 1 ? 's' : ''} · touche une lettre pour ajouter un vote</small></div>`; }
+  if (f.type === 'date') { const d = new Date(); const t2 = d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}); return `<div class="fl-date">${t2[0].toUpperCase() + t2.slice(1)}</div>`; }
+  if (f.type === 'dessin') return `<div class="fl-barre">${[['n', '#111'], ['b', '#0070C0'], ['r', '#C00000'], ['v', '#00A04F']].map(([k, c]) => `<button class="fl-b fl-pastille${o.s === k ? ' on' : ''}" data-fst="${k}" type="button" style="--c:${c}" aria-label="Stylo"></button>`).join('')}<button class="fl-b${o.s === 'h' ? ' on' : ''}" data-fst="h" type="button">🖍 Surligneur</button><button class="fl-b${o.s === 'g' ? ' on' : ''}" data-fst="g" type="button">Gomme</button><span class="fl-sep"></span>${[['vide', 'Blanc'], ['quad', 'Quadrillé'], ['lig', 'Lignes'], ['trans', 'Sur la diapo']].map(([k, l]) => `<button class="fl-b${o.fond === k ? ' on' : ''}" data-ffond="${k}" type="button">${l}</button>`).join('')}<span class="fl-sep"></span><button class="fl-b" data-fann="1" type="button">↶</button><button class="fl-b" data-fvide="1" type="button">Effacer</button></div>
+    <div class="fl-tb fond-${o.fond}"><canvas data-tb="${f.id}"></canvas></div>`;
+  if (f.type === 'formes') return `<div class="fl-barre">${Object.entries(FORMES).map(([k, g]) => `<button class="fl-b fl-fo" data-fform="${k}" type="button"><svg viewBox="0 0 100 100">${g}</svg></button>`).join('')}<button class="fl-b" data-fvide="1" type="button">Vider</button></div>
+    <div class="fl-briq fl-formes">${o.p.map((x, i) => `<div class="br fo" data-br="${i}" style="left:${x.x}%;top:${x.y}%;--r:${x.r || 0}deg;--s:${x.s || 1}" title="double-clic : retirer"><svg viewBox="0 0 100 100">${FORMES[x.t]}</svg></div>`).join('')}</div><p class="fl-aide">Glisse les formes · double-clic pour retirer</p>`;
+  return '';
+}
+function peindreTB(){ document.querySelectorAll('canvas[data-tb]').forEach(cv => { const f = flots().find(x => x.id === cv.dataset.tb); if (!f) return;
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1, W = Math.max(1, Math.round(r.width * dpr)), H = Math.max(1, Math.round(r.height * dpr));
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'); g.clearRect(0, 0, W, H); for (const t of [...f.o.tr, ...(cv._cur ? [cv._cur] : [])]) traitTB(g, t, W, H); }); }
+function traitTB(g, t, W, H){ if (!t.p.length) return; g.save(); g.globalCompositeOperation = t.k === 'g' ? 'destination-out' : 'source-over';
+  const C = {n:'#111', b:'#0070C0', r:'#C00000', v:'#00A04F', h:'rgba(255,230,0,.45)', g:'#000'}; g.strokeStyle = C[t.k] || '#111'; g.lineWidth = (t.k === 'h' ? 22 : t.k === 'g' ? 30 : 4) * W / 1000; g.lineCap = g.lineJoin = 'round';
+  g.beginPath(); t.p.forEach(([x, y], i) => i ? g.lineTo(x * W / 1000, y * H / 1000) : g.moveTo(x * W / 1000, y * H / 1000)); if (t.p.length === 1) g.lineTo(t.p[0][0] * W / 1000 + .1, t.p[0][1] * H / 1000); g.stroke(); g.restore(); }
+function calculer(e){ const x = e.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.'); if (!/^[0-9+\-*/(). ]+$/.test(x)) return 'Erreur';
+  try { const v = Function('return (' + x + ')')(); if (!isFinite(v)) return 'Erreur'; return (Math.round(v * 1e9) / 1e9).toLocaleString('fr-FR', {maximumFractionDigits:9}); } catch (er) { return 'Erreur'; } }
 function corpsFlot(f){
   const o = f.o;
+  if (FLOT[f.type]?.g) return corpsFlot2(f);
   if (f.type === 'frac') { const N = o.forme === 'hex' ? NHEX : null;
     return `<div class="fl-barre">${[['cercle', '◯'], ['rect', '▭'], ['hex', '⬡']].map(([v, l]) => `<button class="fl-b${o.forme === v ? ' on' : ''}" data-fforme="${v}" type="button" title="${v}">${l}</button>`).join('')}
       <span class="fl-sep"></span><button class="fl-b" data-fn="-1" type="button">−</button><b class="fl-nb">${o.n} parts</b><button class="fl-b" data-fn="1" type="button">+</button>
@@ -4184,7 +4306,9 @@ function rendreFlotsEcran(){
     const sig = JSON.stringify(f.o);
     const ae = document.activeElement, dedans = w.contains(ae) && ae.tagName === 'INPUT';
     if (w.dataset.sig !== sig && !(dedans && !ae.dataset.fv)) { w.dataset.sig = sig; const P = partsFlot(f); if (!dedans) w.querySelector('.fl-reg').innerHTML = P.barre; w.querySelector('.fl-corps').innerHTML = P.objet; }
+    w.classList.toggle('fl-nu', !!FLOT[f.type].nu); w.dataset.type = f.type;
   }
+  requestAnimationFrame(peindreTB);
 }
 function saisieFlot(e){ const c = e.target.closest('[data-fv]'); if (!c) return; const box = c.closest('[data-fid],.fl'), id = box.dataset.fid || box.dataset.id;
   clearTimeout(c._t); c._t = setTimeout(() => { majFlot(id, f => { f.o[c.dataset.fv] = c.value; f.o.e = 0; }); const f = flots().find(x => x.id === id); rendre();
@@ -4197,6 +4321,7 @@ function actionFlot(id, t){
   const go = fn => { majFlot(id, fn); rendre(); };
   if (part) return go(f => { const i = +part.dataset.part, k = f.o.k; f.o.k = k.includes(i) ? k.filter(x => x !== i) : [...k, i]; });
   const cel = t.closest('[data-pyt]'); if (cel) { const [r, c] = cel.dataset.pyt.split('-').map(Number); return go(f => { f.o.sel = f.o.sel && f.o.sel[0] === r && f.o.sel[1] === c ? null : [r, c]; }); }
+  const dp = t.closest('[data-dpt]'); if (dp) return go(f => { const i = +dp.dataset.dpt; f.o.pts = f.o.pts.includes(i) ? f.o.pts.filter(x => x !== i) : [...f.o.pts, i]; });
   const cb = t.closest('[data-fphr]'); if (cb && cb.tagName === 'INPUT') return go(f => { f.o.phr = cb.checked; });
   if (!b) return;
   if (b.dataset.ftaille) return go(f => { const k = b.dataset.ftaille > 0 ? 1.15 : 1 / 1.15; f.w = Math.max(10, Math.min(95, f.w * k)); f.h = Math.max(12, Math.min(95, f.h * k)); f.x = Math.min(f.x, 99 - f.w); f.y = Math.min(f.y, 99 - f.h); });
@@ -4209,8 +4334,29 @@ function actionFlot(id, t){
   if (b.dataset.fet) return go(f => { const N = calcOp(f.o).N || 0, v = b.dataset.fet; f.o.e = v === 'all' ? N : v === '0' ? 0 : Math.max(0, Math.min(N, Math.min(f.o.e ?? 0, N) + +v)); });
   if (b.dataset.fphr) return go(f => { f.o.phr = !f.o.phr; });
   if (b.dataset.pcache) return go(f => { f.o.cache = !f.o.cache; });
-  if (b.dataset.fvide) return go(f => { if (f.o.c) f.o.c = {}; if (f.o.p) f.o.p = []; });
+  if (b.dataset.fvide) return go(f => { if (f.o.c) f.o.c = {}; if (f.o.p) f.o.p = []; if (f.o.pts) f.o.pts = []; if (f.o.k && f.type === 'cadre') f.o.k = []; if (f.o.tr) f.o.tr = []; if (f.o.v && f.type === 'sondage') f.o.v = {A:0, B:0, C:0, D:0}; });
   if (b.dataset.fu) return go(f => { f.o.u = b.dataset.fu; });
+  if (b.dataset.frot) return go(f => { f.o.a = (f.o.a || 0) + +b.dataset.frot; });
+  if (b.dataset.fcr) return go(f => { f.o.r = Math.max(1, Math.min(8, (+f.o.r || 4) + +b.dataset.fcr)); });
+  if (b.dataset.fcer) return go(f => { f.o.cer = !f.o.cer; });
+  if (b.dataset.fgr) return go(f => { f.o.rep = b.dataset.fgr === '1'; });
+  if (b.dataset.fpas) return go(f => { f.o.pas = Math.max(0, Math.min(3, (f.o.pas ?? 2) + +b.dataset.fpas)); });
+  if (b.dataset.fsub) return go(f => { f.o.sub = +b.dataset.fsub; f.o.pts = []; });
+  if (b.dataset.flab) return go(f => { f.o.lab = !f.o.lab; });
+  if (b.dataset.fdeux) return go(f => { f.o.deux = b.dataset.fdeux === '1'; f.o.k = f.o.k.filter(i => f.o.deux || i < 10); });
+  if (b.dataset.fcad) return go(f => { const i = +b.dataset.fcad; f.o.k = f.o.k.includes(i) ? f.o.k.filter(x => x !== i) : [...f.o.k, i]; });
+  if (b.dataset.fcal) return go(f => { const x = b.dataset.fcal, e = f.o.e || ''; f.o.e = x === 'C' ? '' : x === '⌫' ? e.slice(0, -1) : x === '=' ? calculer(e) : (e === 'Erreur' ? '' : e) + x; });
+  if (b.dataset.fvx) return go(f => { f.o.n = +b.dataset.fvx; });
+  if (b.dataset.ffeu) return go(f => { f.o.c = {v:'o', o:'r', r:'v'}[f.o.c] || 'v'; });
+  if (b.dataset.ftir) return go(f => { const L = eleves(cc()).map(n => (n || '').trim()).filter(n => n && !estAesh(n)); let R = L.filter(n => !f.o.deja.includes(n)); if (!R.length) { f.o.deja = []; R = L; } if (!R.length) return; f.o.nom = R[Math.floor(Math.random() * R.length)]; f.o.deja.push(f.o.nom); f.o.t = Date.now(); });
+  if (b.dataset.ftirz) return go(f => { f.o.deja = []; f.o.nom = ''; });
+  if (b.dataset.fdn) return go(f => { f.o.n = +b.dataset.fdn; });
+  if (b.dataset.fde) return go(f => { f.o.v = [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6)); f.o.t = Date.now(); });
+  if (b.dataset.fvote) return go(f => { f.o.v[b.dataset.fvote]++; });
+  if (b.dataset.fst) return go(f => { f.o.s = b.dataset.fst; });
+  if (b.dataset.ffond) return go(f => { f.o.fond = b.dataset.ffond; });
+  if (b.dataset.fann) return go(f => { f.o.tr.pop(); });
+  if (b.dataset.fform) return go(f => { const n = f.o.p.length; f.o.p.push({t:b.dataset.fform, x:4 + (n % 6) * 15, y:6 + Math.floor(n / 6) * 30 % 60}); });
   if (b.dataset.bmode) return go(f => { f.o.mode = b.dataset.bmode; f.o.p = []; });
   if (b.dataset.badd) return go(f => { const n = f.o.p.filter(x => x.t === b.dataset.badd).length, j = BRIQ[f.o.mode].findIndex(x => x[0] === b.dataset.badd); f.o.p.push({t:b.dataset.badd, x:4 + j * 34 + (n % 6) * 4, y:6 + (n % 6) * 8 + Math.floor(n / 6) * 4}); });
   }
@@ -4221,6 +4367,12 @@ function actionFlot(id, t){
     const w = e.target.closest('.fl'); if (!w) return; w.style.zIndex = ++zMax; // au premier plan
     w._souris = true; clearTimeout(w._s); w._s = setTimeout(() => { w._souris = false; }, 3000);
     const st = $('#stage').getBoundingClientRect();
+    const cv = e.target.closest('canvas[data-tb]'); if (cv) { const f = flots().find(x => x.id === cv.dataset.tb); if (!f) return; const r = cv.getBoundingClientRect();
+      const pt = ev => [Math.round((ev.clientX - r.left) / r.width * 1000), Math.round((ev.clientY - r.top) / r.height * 1000)];
+      cv._cur = {k:f.o.s || 'n', p:[pt(e)]}; cv.setPointerCapture(e.pointerId); e.preventDefault();
+      const mv = ev => { cv._cur.p.push(pt(ev)); peindreTB(); };
+      const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); const t2 = cv._cur; cv._cur = null; if (t2) { majFlot(f.id, g => { g.o.tr.push(t2); }); rendre(); } };
+      cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); peindreTB(); return; }
     if (e.target.closest('.fl-t') && !e.target.closest('button') && !e.target.closest('.fl-reg')) { const r = w.getBoundingClientRect(); drag = {w, k:'fen', dx:e.clientX - r.left, dy:e.clientY - r.top, st}; w.setPointerCapture(e.pointerId); return; }
     const b = e.target.closest('.br'); if (b) { const box = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); drag = {w, k:'br', b, i:+b.dataset.br, box, dx:e.clientX - r.left, dy:e.clientY - r.top}; b.setPointerCapture(e.pointerId); e.preventDefault(); }
   });
@@ -6325,7 +6477,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796481360',t0=Date.now(),vue=false;
+<script>(function(){var V='1796500282',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
