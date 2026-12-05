@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#2E8B57">
 <style>
 .tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tuiles .tuile:last-child:nth-child(odd){grid-column:1/-1}
 .tuile{display:flex;flex-direction:column;gap:2px;padding:14px;border:2px solid var(--bord);border-radius:16px;background:#fff;text-decoration:none;color:var(--encre)}
 .tuile .ti{font-size:26px}.tuile strong{font-family:'Baloo 2',sans-serif;font-size:19px;color:var(--vert);line-height:1.1}.tuile small{color:var(--gris);font-weight:700;font-size:13px}
 details.tous summary{font-weight:800;color:var(--vert);cursor:pointer;padding:4px 0}
@@ -43,8 +44,9 @@ let h = '';
 if (cur) h += `<a class="carte-chap" href="chapitre.html?c=${n.enCours}"><span class="pastille">Chapitre en cours</span><h2>${cur.titre}</h2><p class="go">Ouvrir le chapitre →</p></a>`;
 const tuile = (href, ico, t, st) => `<a class="tuile" href="${href}"><span class="ti">${ico}</span><strong>${t}</strong>${st ? `<small>${st}</small>` : ''}</a>`;
 h += '<div class="tuiles">';
-if (cur) h += tuile(cur.pronote || `chapitre.html?c=${n.enCours}`, '📘', 'Le cours', 'les diapos du chapitre');
-if (cur) h += tuile(`chapitre.html?c=${n.enCours}`, '✏️', 'Exercices', 'pas à pas');
+if (cur) h += tuile(cur.pronote || `chapitre.html?c=${n.enCours}`, '📘', 'Cours classe', 'les diapos vues en classe');
+if (cur) h += tuile(`exercices.html?c=${n.enCours}&p=1#lecon`, '💡', 'Cours interactif', 'la leçon pas à pas');
+if (cur) h += tuile(`chapitre.html?c=${n.enCours}`, '✏️', 'Exercices interactifs', 'corrigés pas à pas');
 h += tuile(`topchrono.html?n=${k}`, '⏱', 'Top Chrono', '5 questions · 6 min');
 if (typeof AUTO_FICHES !== 'undefined' && AUTO_FICHES[k]) h += tuile(`automatismes.html?n=${k}`, '📄', 'Automatisme', 'de la semaine');
 h += '</div>';
