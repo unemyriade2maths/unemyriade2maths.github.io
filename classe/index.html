@@ -510,7 +510,7 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fl-b{border:2px solid #d6e5da;background:#fff;border-radius:9px;min-width:34px;min-height:32px;font:800 14px Nunito,'Segoe UI',sans-serif;cursor:pointer;padding:0 8px}.fl-b.on{background:#1F6F3D;border-color:#1F6F3D;color:#fff}
 .ou-g{grid-column:1/-1;margin:8px 0 -4px;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
 .fl-in-c{width:4.5em!important}.fl-in-q{width:16em!important;text-align:left!important}.fl-aide{margin:0;font-size:2.6cqmin;color:#888;text-align:center}
-.fl.fl-nu .fl-corps{overflow:visible}.fl-instr{flex:1;display:flex;align-items:center;justify-content:center;transform:rotate(var(--a));transition:transform .2s}.fl-instr .instr{width:100%;height:100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.25))}
+.fl.fl-nu .fl-corps{overflow:visible}.fl.fl-nu:hover{border-color:transparent}.fl-instr{flex:1;display:flex;align-items:center;justify-content:center;transform:rotate(var(--a));transition:transform .15s}.fl-instr .instr{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(20,36,58,.28))}.rotk{cursor:grab;opacity:0;transition:opacity .2s}.fl:hover .rotk{opacity:1}.rotk:active{cursor:grabbing}
 .fl-grille{flex:1;position:relative;background-image:linear-gradient(#3A6FB055 1px,transparent 1px),linear-gradient(90deg,#3A6FB055 1px,transparent 1px);background-size:var(--p) var(--p);background-position:center;border:1.5px solid #3A6FB0}
 .fl-grille .ax,.fl-grille .ay{position:absolute;background:#C76A0E}.fl-grille .ax{left:0;right:0;top:50%;height:2.5px;transform:translateY(-50%)}.fl-grille .ay{top:0;bottom:0;left:50%;width:2.5px;transform:translateX(-50%)}.fl-grille .o{position:absolute;left:50%;top:50%;transform:translate(-140%,10%);color:#C76A0E;font:800 3.5cqmin Arial}
 .fl-dr{flex:1;width:100%;min-height:0}
@@ -4091,9 +4091,9 @@ const FLOT = {
   droite:{t:'Droite graduée', g:'n', w:70, h:24, o:() => ({min:'0', max:'2', sub:10, pts:[], lab:true})},
   cadre:{t:'Cadre de dix', g:'n', w:44, h:34, o:() => ({k:[], deux:false})},
   calc:{t:'Calculatrice', g:'n', w:26, h:58, o:() => ({e:''})},
-  regle:{t:'Règle', g:'g', w:56, h:16, o:() => ({a:0}), nu:true},
-  equerre:{t:'Équerre', g:'g', w:34, h:52, o:() => ({a:0}), nu:true},
-  rapp:{t:'Rapporteur', g:'g', w:44, h:42, o:() => ({a:0}), nu:true},
+  regle:{t:'Règle', g:'g', w:62, h:16, o:() => ({a:0}), nu:true},
+  equerre:{t:'Équerre', g:'g', w:24, h:56, o:() => ({a:0}), nu:true},
+  rapp:{t:'Rapporteur', g:'g', w:46, h:42, o:() => ({a:0}), nu:true},
   compas:{t:'Compas', g:'g', w:30, h:48, o:() => ({a:0, r:4, cer:false}), nu:true},
   grille:{t:'Quadrillage / repère', g:'g', w:50, h:60, o:() => ({rep:false, pas:2})},
   voix:{t:'Niveau de voix', g:'v', w:30, h:34, o:() => ({n:1})},
@@ -4200,21 +4200,56 @@ const PIPS = {1:[[50, 50]], 2:[[25, 25], [75, 75]], 3:[[25, 25], [50, 50], [75, 
 const VOIX = [['🤫', 'Silence', '#B8323A'], ['🤐', 'Chuchoter', '#E07B1F'], ['🙂', 'Voix basse', '#2E8B57'], ['🗣️', 'Voix normale', '#3A6FB0']];
 const FORMES = {tri:'<polygon points="50,6 96,92 4,92" fill="#F28C28"/>', car:'<rect x="8" y="8" width="84" height="84" fill="#3A6FB0"/>', rect:'<rect x="4" y="26" width="92" height="48" fill="#2E8B57"/>', los:'<polygon points="50,4 92,50 50,96 8,50" fill="#D64F8A"/>', hex:'<polygon points="27,8 73,8 96,50 73,92 27,92 4,50" fill="#20A39E"/>', cer:'<circle cx="50" cy="50" r="46" fill="#8A4FA3"/>', trr:'<polygon points="8,8 8,92 92,92" fill="#E0B020"/>', par:'<polygon points="30,20 96,20 70,80 4,80" fill="#7FB800"/>'};
 const nbFr = x => { const r = Math.round(x * 1000) / 1000; return String(r).replace('.', ','); };
+// poignée pour tourner l'instrument à la souris / au doigt
+const ROTK = (x, y) => `<g class="rotk" data-rot="1" transform="translate(${x} ${y})"><circle r="15" fill="#fff" stroke="#1F6F3D" stroke-width="2.5"/><path d="M-6 -3a7 7 0 1 1 1 8" fill="none" stroke="#1F6F3D" stroke-width="2.6" stroke-linecap="round"/><path d="M-10 -4l4 2 1-5" fill="none" stroke="#1F6F3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 function svgInstrument(t, o){
-  if (t === 'regle') { let g = ''; for (let i = 0; i <= 150; i++) { const x = 10 + i * 2, h = i % 10 ? (i % 5 ? 7 : 11) : 16; g += `<path d="M${x} 0v${h}" stroke="#333" stroke-width="${i % 10 ? .6 : 1}"/>`; if (!(i % 10)) g += `<text x="${x}" y="27" font-size="8" text-anchor="middle" fill="#333">${i / 10}</text>`; }
-    return `<svg viewBox="0 0 320 44" class="instr"><rect x="0.5" y="0.5" width="319" height="43" rx="3" fill="rgba(255,236,170,.88)" stroke="#C9A227"/>${g}<text x="300" y="38" font-size="7" fill="#7a6a2a">cm</text></svg>`; }
-  if (t === 'equerre') { let g = ''; for (let i = 0; i <= 100; i++) { const y = 196 - i * 1.8, h = i % 10 ? (i % 5 ? 5 : 8) : 12; g += `<path d="M4 ${y}h${h}" stroke="#1F3A5F" stroke-width="${i % 10 ? .5 : .9}"/>`; if (!(i % 10) && i) g += `<text x="20" y="${y + 3}" font-size="7" fill="#1F3A5F">${i / 10}</text>`; }
-    return `<svg viewBox="0 0 130 200" class="instr"><path d="M2 2V198H128Z" fill="rgba(200,225,250,.8)" stroke="#3A6FB0" stroke-width="1.5"/><path d="M34 78V170H95Z" fill="#fff" stroke="#3A6FB0"/><path d="M2 186h12v12" fill="none" stroke="#B8323A" stroke-width="1.5"/>${g}</svg>`; }
-  if (t === 'rapp') { let g = ''; for (let d = 0; d <= 180; d++) { const a = Math.PI * d / 180, c = Math.cos(a), s2 = Math.sin(a), r1 = 96, r2 = d % 10 ? (d % 5 ? 91 : 88) : 84;
-      g += `<path d="M${100 + c * r1} ${102 - s2 * r1}L${100 + c * r2} ${102 - s2 * r2}" stroke="#333" stroke-width="${d % 10 ? .4 : .8}"/>`;
-      if (!(d % 10)) g += `<text x="${100 + c * 77}" y="${104 - s2 * 77}" font-size="6.5" text-anchor="middle" fill="#B8323A">${d}</text><text x="${100 + c * 66}" y="${104 - s2 * 66}" font-size="6" text-anchor="middle" fill="#3A6FB0">${180 - d}</text>`; }
-    return `<svg viewBox="0 0 200 108" class="instr"><path d="M2 102A98 98 0 0 1 198 102Z" fill="rgba(255,241,226,.85)" stroke="#C76A0E"/><path d="M40 102A60 60 0 0 1 160 102" fill="none" stroke="#C76A0E" stroke-width=".6"/>${g}<path d="M2 102H198" stroke="#333"/><path d="M100 102v-8M96 102h8" stroke="#B8323A" stroke-width="1.2"/></svg>`; }
-  if (t === 'compas') { const r = Math.max(1, Math.min(8, +o.r || 4)), dx = r * 9, ht = Math.sqrt(Math.max(0, 150 * 150 - dx * dx));
-    return `<svg viewBox="-90 -20 180 200" class="instr">${o.cer ? `<circle cx="${-dx}" cy="${ht}" r="${2 * dx}" fill="none" stroke="#3A6FB0" stroke-dasharray="4 3"/>` : ''}<circle cx="0" cy="-8" r="7" fill="#555"/><path d="M0 0L${-dx} ${ht}" stroke="#777" stroke-width="7" stroke-linecap="round"/><path d="M0 0L${dx} ${ht - 12}" stroke="#999" stroke-width="7" stroke-linecap="round"/><path d="M${dx} ${ht - 12}l2 12" stroke="#B8323A" stroke-width="3"/><circle cx="${-dx}" cy="${ht}" r="2" fill="#333"/><text x="0" y="${ht + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#1F3A5F">écartement ${r} cm</text></svg>`; }
+  const plast = (id, c1, c2) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity=".62"/><stop offset=".5" stop-color="${c2}" stop-opacity=".42"/><stop offset="1" stop-color="${c1}" stop-opacity=".6"/></linearGradient>`;
+  if (t === 'regle') { // 15 cm, 4 px par mm
+    let g = ''; for (let i = 0; i <= 150; i++) { const x = 24 + i * 4, cm = !(i % 10), demi = !(i % 5), h = cm ? 26 : demi ? 18 : 11;
+      g += `<path d="M${x} 4v${h}" stroke="#14243A" stroke-width="${cm ? 1.6 : demi ? 1.2 : .9}"/>`;
+      if (cm) g += `<text x="${x}" y="50" font-size="17" font-weight="700" text-anchor="middle" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
+    return `<svg viewBox="0 0 680 96" class="instr"><defs>${plast('rg', '#EAF4FF', '#FFFFFF')}</defs>
+      <rect x="2" y="2" width="676" height="92" rx="8" fill="url(#rg)" stroke="#7FA6C9" stroke-width="2"/>
+      <rect x="6" y="66" width="668" height="10" rx="5" fill="#fff" opacity=".55"/>
+      <path d="M2 4H678" stroke="#5C86AD" stroke-width="2"/>${g}
+      <text x="644" y="50" font-size="14" font-weight="700" fill="#5C86AD" font-family="Arial">cm</text>${ROTK(662, 80)}</svg>`; }
+  if (t === 'equerre') { // angle droit en bas à gauche, 10 cm et 6 cm, 30 px par cm
+    let g = ''; const ox = 26, oy = 334;
+    for (let i = 0; i <= 100; i++) { const y = oy - i * 3, cm = !(i % 10), demi = !(i % 5), h = cm ? 18 : demi ? 12 : 7;
+      g += `<path d="M${ox} ${y}h${h}" stroke="#14243A" stroke-width="${cm ? 1.4 : .8}"/>`; if (cm && i) g += `<text x="${ox + 21}" y="${y - 3}" font-size="13" font-weight="700" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
+    for (let i = 0; i <= 60; i++) { const x = ox + i * 3, cm = !(i % 10), demi = !(i % 5), h = cm ? 18 : demi ? 12 : 7;
+      g += `<path d="M${x} ${oy}v${-h}" stroke="#14243A" stroke-width="${cm ? 1.4 : .8}"/>`; if (cm && i) g += `<text x="${x + 4}" y="${oy - 22}" font-size="13" font-weight="700" text-anchor="start" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
+    return `<svg viewBox="0 0 240 350" class="instr"><defs>${plast('eg', '#DCEBFF', '#F4F9FF')}</defs>
+      <path d="M${ox - 4} 14V${oy + 4}H226Z" fill="url(#eg)" stroke="#5C86AD" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M78 150V286H150Z" fill="#fff" fill-opacity=".55" stroke="#7FA6C9" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M${ox} ${oy - 22}h22v22" fill="none" stroke="#C00000" stroke-width="2.5"/>${g}${ROTK(206, 318)}</svg>`; }
+  if (t === 'rapp') { // rayon 190, centre (210,214)
+    const cx = 210, cy = 214; let g = '';
+    for (let d = 0; d <= 180; d++) { const a = Math.PI * d / 180, c = Math.cos(a), s2 = Math.sin(a), dix = !(d % 10), cinq = !(d % 5), r1 = 190, r2 = dix ? 168 : cinq ? 175 : 181;
+      g += `<path d="M${cx + c * r1} ${cy - s2 * r1}L${cx + c * r2} ${cy - s2 * r2}" stroke="#14243A" stroke-width="${dix ? 1.5 : .8}"/>`;
+      if (dix) g += `<text x="${cx + c * 155}" y="${cy - s2 * 155 + 5}" font-size="13" font-weight="700" text-anchor="middle" fill="#14243A" font-family="Arial">${180 - d}</text><text x="${cx + c * 135}" y="${cy - s2 * 135 + 4}" font-size="11" font-weight="700" text-anchor="middle" fill="#C00000" font-family="Arial">${d}</text>`;
+      if (dix) g += `<path d="M${cx + c * 120} ${cy - s2 * 120}L${cx + c * 60} ${cy - s2 * 60}" stroke="#7FA6C9" stroke-width=".7" opacity=".7"/>`; }
+    return `<svg viewBox="0 0 420 232" class="instr"><defs>${plast('rp', '#DCEBFF', '#F7FBFF')}</defs>
+      <path d="M${cx - 200} ${cy}A200 200 0 0 1 ${cx + 200} ${cy}V${cy + 14}H${cx - 200}Z" fill="url(#rp)" stroke="#5C86AD" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M${cx - 56} ${cy}A56 56 0 0 1 ${cx + 56} ${cy}Z" fill="#fff" fill-opacity=".6" stroke="#7FA6C9" stroke-width="1.5"/>${g}
+      <path d="M${cx - 200} ${cy}H${cx + 200}" stroke="#14243A" stroke-width="1.6"/><path d="M${cx} ${cy - 14}V${cy + 12}M${cx - 12} ${cy}H${cx + 12}" stroke="#C00000" stroke-width="2.2"/><circle cx="${cx}" cy="${cy}" r="3" fill="none" stroke="#C00000" stroke-width="1.5"/>${ROTK(cx + 186, cy - 6)}</svg>`; }
+  if (t === 'compas') { // pointe à gauche, mine à droite ; 30 px par cm d'écartement
+    const r = Math.max(1, Math.min(8, +o.r || 4)), e = r * 30, L = 230, hx = 0, hy = 0, ang = Math.asin(Math.min(.98, e / 2 / L)), dy = L * Math.cos(ang);
+    const P = [-e / 2, dy], M = [e / 2, dy];
+    const jambe = (x, y, c1, c2) => `<path d="M${hx - 7} ${hy + 6}L${x - 3} ${y - 30}L${x + 3} ${y - 30}L${hx + 7} ${hy + 6}Z" fill="url(#${c1})" stroke="${c2}" stroke-width="1.2" transform="rotate(0)"/>`;
+    const vx0 = o.cer ? Math.min(-150, -e * 1.5 - 12) : -150, vx1 = o.cer ? Math.max(150, e / 2 + 12) : 150, vy1 = o.cer ? Math.max(dy + 40, dy + e + 36) : dy + 40;
+    return `<svg viewBox="${vx0} -70 ${vx1 - vx0} ${vy1 + 70}" class="instr"><defs><linearGradient id="cm1" x1="0" x2="1"><stop offset="0" stop-color="#8E99A6"/><stop offset=".45" stop-color="#EEF2F6"/><stop offset="1" stop-color="#7A8592"/></linearGradient><linearGradient id="cm2" x1="0" x2="1"><stop offset="0" stop-color="#9AA4B0"/><stop offset=".5" stop-color="#F7F9FB"/><stop offset="1" stop-color="#8691A0"/></linearGradient></defs>
+      ${o.cer ? `<circle cx="${P[0]}" cy="${P[1]}" r="${e}" fill="none" stroke="#3A6FB0" stroke-width="2" stroke-dasharray="7 6"/><path d="M${P[0]} ${P[1]}H${M[0]}" stroke="#C76A0E" stroke-width="2" stroke-dasharray="4 4"/>` : ''}
+      ${jambe(P[0], P[1], 'cm1', '#5D6773')}<path d="M${P[0] - 3} ${P[1] - 30}L${P[0]} ${P[1]}L${P[0] + 3} ${P[1] - 30}Z" fill="#3C4450"/>
+      ${jambe(M[0], M[1], 'cm2', '#5D6773')}<rect x="${M[0] - 7}" y="${M[1] - 46}" width="14" height="22" rx="3" fill="#2C3440"/><path d="M${M[0] - 5} ${M[1] - 24}L${M[0]} ${M[1]}L${M[0] + 5} ${M[1] - 24}Z" fill="#E9C58A" stroke="#B08A4A"/><path d="M${M[0] - 1.6} ${M[1] - 7}L${M[0]} ${M[1]}L${M[0] + 1.6} ${M[1] - 7}Z" fill="#333"/>
+      <rect x="-16" y="-12" width="32" height="26" rx="7" fill="url(#cm1)" stroke="#5D6773" stroke-width="1.5"/><circle cx="0" cy="1" r="5" fill="#C8CFD7" stroke="#5D6773"/>
+      <rect x="-6" y="-58" width="12" height="48" rx="5" fill="#2E8B57" stroke="#1F6F3D" stroke-width="1.5"/><path d="M-6 -50h12M-6 -44h12M-6 -38h12M-6 -32h12M-6 -26h12" stroke="#1F6F3D" stroke-width="1"/>
+      <circle cx="${P[0]}" cy="${P[1]}" r="3" fill="#C00000"/>
+      <text x="${o.cer ? P[0] : 0}" y="${o.cer ? dy + e + 28 : dy + 30}" text-anchor="middle" font-size="16" font-weight="800" fill="#1F3A5F" font-family="Arial">écartement : ${String(r).replace('.', ',')} cm</text>${ROTK(-110, -40)}</svg>`; }
   return '';
 }
 function corpsFlot2(f){
-  const o = f.o, tourne = `<button class="fl-b" data-frot="-15" type="button" title="Tourner">↺ 15°</button><button class="fl-b" data-frot="-1" type="button">↺ 1°</button><b class="fl-nb">${((o.a % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button">↻ 1°</button><button class="fl-b" data-frot="15" type="button">↻ 15°</button>`;
+  const o = f.o, tourne = `<button class="fl-b" data-frot="-1" type="button" title="Tourner de 1°">↺</button><b class="fl-nb">${((Math.round(o.a) % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button" title="Tourner de 1°">↻</button><button class="fl-b" data-frot0="1" type="button">0°</button>`;
   if (['regle', 'equerre', 'rapp'].includes(f.type)) return `<div class="fl-barre">${tourne}</div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument(f.type, o)}</div>`;
   if (f.type === 'compas') return `<div class="fl-barre">${tourne}<span class="fl-sep"></span><button class="fl-b" data-fcr="-0.5" type="button">−</button><b class="fl-nb">${o.r} cm</b><button class="fl-b" data-fcr="0.5" type="button">+</button><button class="fl-b${o.cer ? ' on' : ''}" data-fcer="1" type="button">Cercle</button></div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument('compas', o)}</div>`;
   if (f.type === 'grille') return `<div class="fl-barre"><button class="fl-b${o.rep ? '' : ' on'}" data-fgr="0" type="button">Quadrillage</button><button class="fl-b${o.rep ? ' on' : ''}" data-fgr="1" type="button">Repère</button><span class="fl-sep"></span><button class="fl-b" data-fpas="-1" type="button">−</button><b class="fl-nb">carreaux</b><button class="fl-b" data-fpas="1" type="button">+</button></div>
@@ -4337,6 +4372,7 @@ function actionFlot(id, t){
   if (b.dataset.fvide) return go(f => { if (f.o.c) f.o.c = {}; if (f.o.p) f.o.p = []; if (f.o.pts) f.o.pts = []; if (f.o.k && f.type === 'cadre') f.o.k = []; if (f.o.tr) f.o.tr = []; if (f.o.v && f.type === 'sondage') f.o.v = {A:0, B:0, C:0, D:0}; });
   if (b.dataset.fu) return go(f => { f.o.u = b.dataset.fu; });
   if (b.dataset.frot) return go(f => { f.o.a = (f.o.a || 0) + +b.dataset.frot; });
+  if (b.dataset.frot0) return go(f => { f.o.a = 0; });
   if (b.dataset.fcr) return go(f => { f.o.r = Math.max(1, Math.min(8, (+f.o.r || 4) + +b.dataset.fcr)); });
   if (b.dataset.fcer) return go(f => { f.o.cer = !f.o.cer; });
   if (b.dataset.fgr) return go(f => { f.o.rep = b.dataset.fgr === '1'; });
@@ -4367,6 +4403,11 @@ function actionFlot(id, t){
     const w = e.target.closest('.fl'); if (!w) return; w.style.zIndex = ++zMax; // au premier plan
     w._souris = true; clearTimeout(w._s); w._s = setTimeout(() => { w._souris = false; }, 3000);
     const st = $('#stage').getBoundingClientRect();
+    const rk = e.target.closest('[data-rot]'); if (rk) { const ins = rk.closest('.fl-instr'), f = flots().find(x => x.id === w.dataset.id); if (!ins || !f) return; const r = ins.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const a0 = Math.atan2(e.clientY - cy, e.clientX - cx), base = f.o.a || 0; let a1 = base; rk.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation();
+      const mv = ev => { a1 = base + (Math.atan2(ev.clientY - cy, ev.clientX - cx) - a0) * 180 / Math.PI; if (ev.shiftKey) a1 = Math.round(a1 / 15) * 15; ins.style.setProperty('--a', a1 + 'deg'); ins.style.transition = 'none'; };
+      const up = () => { rk.removeEventListener('pointermove', mv); rk.removeEventListener('pointerup', up); ins.style.transition = ''; majFlot(f.id, g => { g.o.a = Math.round(a1); }); rendre(); };
+      rk.addEventListener('pointermove', mv); rk.addEventListener('pointerup', up); return; }
     const cv = e.target.closest('canvas[data-tb]'); if (cv) { const f = flots().find(x => x.id === cv.dataset.tb); if (!f) return; const r = cv.getBoundingClientRect();
       const pt = ev => [Math.round((ev.clientX - r.left) / r.width * 1000), Math.round((ev.clientY - r.top) / r.height * 1000)];
       cv._cur = {k:f.o.s || 'n', p:[pt(e)]}; cv.setPointerCapture(e.pointerId); e.preventDefault();
@@ -6477,7 +6518,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796500282',t0=Date.now(),vue=false;
+<script>(function(){var V='1796501419',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
