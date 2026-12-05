@@ -545,6 +545,8 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .riv .riv-c{animation:courant 3s linear infinite}@keyframes courant{to{stroke-dashoffset:-20}}
 .riv .pag{animation:pagaie .9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}.riv .pag.p2{animation-delay:.45s}@keyframes pagaie{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(22deg)}}
 .fete-riv{padding:0!important;overflow:hidden}.fete-riv svg{display:block;border-radius:20px 20px 0 0}.fete-riv p{padding:8px 10px 10px}
+.riv .drap{animation:drap 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}@keyframes drap{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-8deg) scaleX(.85)}}
+.riv .vent path{opacity:0;animation:vent 1.8s ease-in-out infinite}@keyframes vent{0%{opacity:0;transform:translateX(20px)}30%{opacity:.95}100%{opacity:0;transform:translateX(-30px)}}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -4701,14 +4703,16 @@ const rec = cid => ((D.prog ||= {})['rec_' + cid] ||= {cm:0, pir:0, voy:0, best:
 const carteSuivante = R => CARTES.findIndex((c, i) => !R.cartes.includes(i));
 function gagnerCarte(R){ const i = carteSuivante(R); if (i >= 0) R.cartes.push(i); return i; }
 function fetePirogue(c, pct){ // appelé quand les résultats du Rapido sont enregistrés
-  const R = rec(c.id), avant = R.pir, pas = pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
-  let a = avant + pas, arrive = false; if (a >= VILLAGES.length - 1) { arrive = a >= VILLAGES.length - 1 && avant < VILLAGES.length - 1; a = Math.min(a, VILLAGES.length - 1); }
+  const R = rec(c.id), avant = R.pir, dif = R.last == null ? null : pct - R.last;
+  // le pourcentage monte : la pirogue avance (2 villages si gros progrès) ; il baisse : le vent la fait reculer d'un village
+  const pas = dif == null ? (pct >= 50 ? 1 : 0) : dif >= 20 ? 2 : dif > 0 ? 1 : dif < 0 ? -1 : 0;
+  let a = Math.max(0, avant + pas), arrive = false; if (a >= VILLAGES.length - 1) { arrive = a >= VILLAGES.length - 1 && avant < VILLAGES.length - 1; a = Math.min(a, VILLAGES.length - 1); }
   const record = R.best == null || pct > R.best, progres = R.last != null && pct - R.last >= 20;
   let jet = (record && R.best != null ? 1 : 0) + (progres ? 1 : 0) + (arrive ? 1 : 0);
-  const carte = pas > 0 ? gagnerCarte(R) : -1;
+  const nouveau = a > (R.max ?? 0), carte = nouveau ? gagnerCarte(R) : -1; if (nouveau) R.max = a;
   R.pir = a; if (arrive) R.voy++; if (record) R.best = pct; R.last = pct; R.jet += jet;
-  if (arrive && R.pir >= VILLAGES.length - 1) R.pir = 0; // nouveau voyage la fois suivante
-  D.live.fete = {t:Date.now(), cls:c.id, pct, de:avant, a, arrive, record:record && avant !== undefined, progres, jet, carte, best:R.best};
+  if (arrive && R.pir >= VILLAGES.length - 1) { R.pir = 0; R.max = 0; } // nouveau voyage la fois suivante
+  D.live.fete = {t:Date.now(), cls:c.id, pct, avant:dif == null ? null : pct - dif, de:avant, a, arrive, record:record && avant !== undefined, progres, jet, carte, best:R.best};
   save('app/prog', D.prog); save('app/live', D.live);
 }
 /* ---------- Le voyage en pirogue sur le Maroni (dessin) ---------- */
@@ -4721,7 +4725,7 @@ const PIROGUE = `<g class="pir-c"><ellipse cx="0" cy="2.2" rx="9" ry="1.3" fill=
   <path d="M-10 -.5 Q0 3.6 10 -.5 L8.6 1.4 Q0 4.2 -8.6 1.4Z" fill="#6B3A17"/><path d="M-10 -.5 Q0 2.2 10 -.5 Q0 1 -10 -.5Z" fill="#A0602A"/><path d="M-8 .4 Q0 2.4 8 .4" stroke="#E9B44C" stroke-width=".5" fill="none"/>
   <g class="pag"><path d="M-5 -1.2 L-7.5 4" stroke="#5A3414" stroke-width=".6"/><ellipse cx="-7.7" cy="4.3" rx=".7" ry="1.4" fill="#5A3414"/></g><path d="M-5.8 -.6 q.8 -3.6 1.8 0Z" fill="#F28C28"/><circle cx="-4.9" cy="-4.2" r="1.25" fill="#5B3A22"/>
   <g class="pag p2"><path d="M4 -1.2 L6.5 4" stroke="#5A3414" stroke-width=".6"/><ellipse cx="6.7" cy="4.3" rx=".7" ry="1.4" fill="#5A3414"/></g><path d="M3.2 -.6 q.8 -3.6 1.8 0Z" fill="#0070C0"/><circle cx="4.1" cy="-4.2" r="1.25" fill="#5B3A22"/><path d="M2.8 -4.8 q1.3 -1.6 2.6 0Z" fill="#F2C200"/></g>`;
-function htmlRiviere(de, a, anim){ const d = rivChemin(); let r = 7;
+function htmlRiviere(de, a, anim, f){ const d = rivChemin(); let r = 7;
   const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
   const loin = (x, y) => { for (let t = 0; t < 1; t += .01) { const k = t * (RIV_P.length + 1), i = Math.floor(k), P = [[-6, 96], ...RIV_P, [166, 12]], A = P[i], B = P[i + 1] || A, u = k - i; if (Math.hypot(A[0] + (B[0] - A[0]) * u - x, A[1] + (B[1] - A[1]) * u - y) < 10) return false; } return RIV_P.every((p, i) => Math.hypot(p[0] - x, p[1] - 4 - y) > 11 && !(Math.abs(p[0] + RIV_L[i][0] - x) < 18 && y > p[1] + RIV_L[i][1] - 3 && y < p[1] + RIV_L[i][1] + 12)); };
   const A = []; for (let n = 0; n < 420 && A.length < 60; n++) { const x = rnd() * 168 - 4, y = 46 + rnd() * 58; if (loin(x, y)) A.push([x, y, .75 + rnd() * .6, rnd()]); }
@@ -4729,7 +4733,7 @@ function htmlRiviere(de, a, anim){ const d = rivChemin(); let r = 7;
   const VERTS = ['#1F6F3D', '#2E8B57', '#3A9D5D', '#267A47', '#4FAE6A'];
   const arbre = ([x, y, k, v]) => v < .18 ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M0 0 Q.6 -6 0 -12" stroke="#7A5230" stroke-width=".9" fill="none"/>${[-60, -20, 20, 60, 110, -110].map(t => `<path d="M0 -12 q${(Math.sin(t * Math.PI / 180) * 5).toFixed(1)} ${(-2 - Math.cos(t * Math.PI / 180) * 2).toFixed(1)} ${(Math.sin(t * Math.PI / 180) * 7).toFixed(1)} ${(Math.cos(t * Math.PI / 180) * -1 + 2).toFixed(1)}" stroke="#2E8B57" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('')}</g>`
     : `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><rect x="-.6" y="-3" width="1.2" height="3" fill="#6B4A2B"/><circle cx="-2.6" cy="-4.4" r="3.2" fill="${VERTS[Math.floor(v * 5)]}"/><circle cx="2.6" cy="-4.6" r="3.3" fill="${VERTS[(Math.floor(v * 5) + 2) % 5]}"/><circle cx="0" cy="-7.2" r="3.6" fill="${VERTS[(Math.floor(v * 5) + 1) % 5]}"/><circle cx="-1.1" cy="-8.3" r="1.3" fill="#fff" opacity=".18"/></g>`;
-  const carbet = (p, i) => { const ok = i <= a, x = p[0], y = p[1] - 4.5; return `<g transform="translate(${x} ${y})"><rect x="-3.4" y="-2.4" width=".7" height="3.2" fill="#6B4A2B"/><rect x="2.7" y="-2.4" width=".7" height="3.2" fill="#6B4A2B"/><path d="M-5.2 -2.2 L0 -7 L5.2 -2.2Z" fill="${ok ? '#D9A55B' : '#C7B79C'}"/><path d="M-3.6 -3.6 h7.2 M-2 -5 h4" stroke="#A8783A" stroke-width=".4"/>${ok ? '<path d="M0 -7 v-4.2" stroke="#4A3A2A" stroke-width=".35"/><path d="M0 -11.2 l3 1 -3 1Z" fill="#F28C28"/>' : ''}</g>`; };
+  const carbet = (p, i) => { const ok = i <= a, x = p[0], y = p[1] - 4.5; return `<g transform="translate(${x} ${y})"><rect x="-3.4" y="-2.4" width=".7" height="3.2" fill="#6B4A2B"/><rect x="2.7" y="-2.4" width=".7" height="3.2" fill="#6B4A2B"/><path d="M-5.2 -2.2 L0 -7 L5.2 -2.2Z" fill="${ok ? '#D9A55B' : '#C7B79C'}"/><path d="M-3.6 -3.6 h7.2 M-2 -5 h4" stroke="#A8783A" stroke-width=".4"/><path d="M0 -7 v-7.5" stroke="#4A3A2A" stroke-width=".5"/><path class="drap" style="animation-delay:-${i * .23}s" d="M0 -14.5 q2.8 -1.1 5.8 0 v3.8 q-3 -1.1 -5.8 0Z" fill="${['#C00000', '#F28C28', '#F2C200', '#2E8B57', '#0070C0', '#8A4FA3', '#E2557A'][i]}" stroke="#fff" stroke-width=".25"/>${ok ? '<circle cx="-2.3" cy="-12.4" r="1.4" fill="#2E8B57" stroke="#fff" stroke-width=".3"/><path d="M-3 -12.4 l.6 .6 1.2 -1.2" stroke="#fff" stroke-width=".4" fill="none"/>' : ''}</g>`; };
   const L = RIV_P.map((p, i) => { const [dx, dy, an] = RIV_L[i], t = VILLAGES[i], w = t.length * 2.2 + 4, x = p[0] + dx, y = p[1] + dy, bx = an === 'start' ? x - 1.5 : an === 'end' ? x - w + 1.5 : x - w / 2;
     return `<rect x="${bx.toFixed(1)}" y="${y - 4.2}" width="${w.toFixed(1)}" height="6" rx="3" fill="${i <= a ? '#fff' : '#ffffffcc'}" stroke="${i <= a ? '#2E8B57' : '#c9d6cd'}" stroke-width=".4"/><text x="${x}" y="${y}" font-size="4" font-weight="800" text-anchor="${an}" fill="${i <= a ? '#1F6F3D' : '#6b7a72'}" font-family="Nunito,Arial">${t}</text>`; }).join('');
   const pos = RIV_P[anim ? de : a];
@@ -4745,12 +4749,15 @@ function htmlRiviere(de, a, anim){ const d = rivChemin(); let r = 7;
     <path class="riv-c" d="${d}" fill="none" stroke="#DFF3FB" stroke-width=".7" stroke-dasharray="3 7" stroke-linecap="round" opacity=".9"/><path d="${d}" fill="none" stroke="#2C86B8" stroke-width=".6" stroke-dasharray="1.5 9" stroke-dashoffset="4" opacity=".6"/>
     <path id="rvTrace" d="${d}" fill="none" stroke="none"/>
     ${A.map(arbre).join('')}${RIV_P.map(carbet).join('')}${L}
+    ${anim && a < de ? `<g class="vent">${[[30, 52], [70, 44], [110, 32], [50, 66], [95, 54]].map(([x, y], k) => `<path style="animation-delay:${k * .35}s" d="M${x} ${y} q8 -3 16 0 t16 0" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>`).join('')}</g>` : ''}
+    ${anim && f && f.avant != null ? `<g class="pct-b"><rect x="4" y="4" width="34" height="11" rx="5.5" fill="#fff" stroke="${a < de ? '#B8323A' : '#2E8B57'}" stroke-width=".6"/><text x="21" y="12" font-size="6.5" font-weight="900" text-anchor="middle" fill="${a < de ? '#B8323A' : '#1F6F3D'}" font-family="Nunito,Arial" data-de="${f.avant}" data-a="${f.pct}">${f.avant} %</text></g>` : ''}
     <g class="pirogue" data-de="${de}" data-a="${a}" transform="translate(${pos[0]} ${pos[1] + 1})"><g transform="scale(1.45)">${PIROGUE}</g></g></svg>`; }
-function animerPirogue(root){ const g = root.querySelector('.pirogue'), tr = root.querySelector('#rvTrace'); if (!g || !tr) return; const de = +g.dataset.de, a = +g.dataset.a; if (a <= de) return;
+function animerPirogue(root){ const g = root.querySelector('.pirogue'), tr = root.querySelector('#rvTrace'); if (!g || !tr) return; const de = +g.dataset.de, a = +g.dataset.a, pc = root.querySelector('.pct-b text'); if (a === de) return;
   const tot = tr.getTotalLength(), Ls = RIV_P.map(p => { let best = 0, bd = 1e9; for (let l = 0; l <= tot; l += .5) { const q = tr.getPointAtLength(l), dd = Math.hypot(q.x - p[0], q.y - p[1]); if (dd < bd) { bd = dd; best = l; } } return best; });
-  const l0 = Ls[de], l1 = Ls[a], t0 = performance.now() + 500, dur = 1600 * (a - de);
+  const l0 = Ls[de], l1 = Ls[a], t0 = performance.now() + 500, dur = 1600 * Math.abs(a - de) * (a < de ? 1.4 : 1);
   const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, l = l0 + (l1 - l0) * e, q = tr.getPointAtLength(l), q2 = tr.getPointAtLength(Math.min(tot, l + 1));
-    const ang = Math.atan2(q2.y - q.y, q2.x - q.x) * 180 / Math.PI * .45;
+    const ang = Math.atan2(q2.y - q.y, q2.x - q.x) * 180 / Math.PI * .45 + (a < de ? Math.sin(t / 90) * 6 : 0);
+    if (pc) pc.textContent = Math.round(+pc.dataset.de + (+pc.dataset.a - +pc.dataset.de) * e) + ' %';
     g.setAttribute('transform', `translate(${q.x.toFixed(2)} ${(q.y + 1 + Math.sin(t / 140) * .4).toFixed(2)}) rotate(${ang.toFixed(1)})`); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 const htmlCarte = (i, grand) => { const c = CARTES[i]; if (!c) return ''; return `<div class="carte-a${grand ? ' grand' : ''}" style="--h:${(i * 47) % 360}"><span class="ca-e">${c[2]}</span><b>${c[1]}</b>${grand ? `<p>${c[3]}</p>` : ''}</div>`; };
 function confettis(el){ const C2 = ['#F28C28', '#2E8B57', '#0070C0', '#C00000', '#F2C200', '#8A4FA3']; let h = ''; for (let i = 0; i < 80; i++) h += `<i style="left:${Math.random() * 100}%;background:${C2[i % 6]};animation-delay:${Math.random() * .8}s;animation-duration:${2 + Math.random() * 1.5}s;transform:rotate(${Math.random() * 360}deg)"></i>`; const d = document.createElement('div'); d.className = 'confettis'; d.innerHTML = h; el.append(d); setTimeout(() => d.remove(), 4500); }
@@ -4761,7 +4768,7 @@ function rendreFete(){ const el = $('#eFete'), f = D.live.fete; if (!el) return;
   const R = rec(f.cls);
   if (f.bilan) { el.innerHTML = `<div class="fete-in"><h2>Notre classe</h2><div class="fete-g"><div class="fete-riv">${htmlRiviere(R.pir, R.pir, false)}<p>La pirogue est à <b>${VILLAGES[R.pir]}</b>${R.voy ? ` · ${R.voy} voyage${R.voy > 1 ? 's' : ''} terminé${R.voy > 1 ? 's' : ''}` : ''}</p></div>
       <div class="fete-d"><p class="fete-l">🌳 Forêt : <b>${Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL))} / ${ANIMAUX.length}</b> animaux installés · ${R.cm} min de calme</p><p class="fete-l">🏆 Record au Rapido : <b>${R.best ?? '–'} %</b></p><p class="fete-l">🎟 Jeux gagnés : <b>${R.jet}</b></p><div class="album">${R.cartes.map(i => htmlCarte(i)).join('') || '<p class="fete-l">Pas encore de carte : elles se gagnent en faisant avancer la pirogue.</p>'}</div></div></div><p class="fete-x">Touche l’écran pour revenir à la diapo</p></div>`; return; }
-  el.innerHTML = `<div class="fete-in"><h2>Rapido : ${f.pct} % de bonnes réponses</h2><div class="fete-g"><div class="fete-riv">${htmlRiviere(f.de, f.a, true)}<p>${f.a > f.de ? `La pirogue avance jusqu’à <b>${VILLAGES[f.a]}</b> !` : 'La pirogue reste à quai : au prochain Rapido, on avance !'}${f.arrive ? ' <b>Arrivée à Antecume-Pata : voyage terminé !</b>' : ''}</p></div>
+  el.innerHTML = `<div class="fete-in"><h2>Rapido : ${f.pct} % de bonnes réponses</h2><div class="fete-g"><div class="fete-riv">${htmlRiviere(f.de, f.a, true, f)}<p>${f.a > f.de ? `Le score monte : la pirogue avance jusqu’à <b>${VILLAGES[f.a]}</b> !` : f.a < f.de ? `💨 Le vent s’est levé : la pirogue recule jusqu’à <b>${VILLAGES[f.a]}</b>. On se rattrape au prochain Rapido !` : f.de === 0 && f.avant == null ? 'Départ de Saint-Laurent : au prochain Rapido, faites mieux pour avancer !' : 'Même score : la pirogue reste à quai.'}${f.arrive ? ' <b>Arrivée à Antecume-Pata : voyage terminé !</b>' : ''}</p></div>
     <div class="fete-d">${f.record ? `<div class="fete-rec">🏆 Nouveau record : ${f.pct} %</div>` : f.best != null ? `<p class="fete-l">Record à battre : <b>${f.best} %</b></p>` : ''}${f.progres ? '<div class="fete-rec pro">📈 Gros progrès depuis le dernier Rapido !</div>' : ''}
     ${f.carte >= 0 ? `<p class="fete-l">Nouvelle carte pour l’album :</p>${htmlCarte(f.carte, true)}` : ''}${f.jet ? `<div class="fete-jet">🎟 ${f.jet} jeu${f.jet > 1 ? 'x' : ''} gagné${f.jet > 1 ? 's' : ''} : vous choisirez un jeu en classe !</div>` : ''}</div></div><p class="fete-x">Touche l’écran pour revenir à la diapo</p></div>`;
   animerPirogue(el); if (f.record || f.arrive || f.jet) confettis(el);
@@ -6730,7 +6737,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796510188',t0=Date.now(),vue=false;
+<script>(function(){var V='1796510544',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
