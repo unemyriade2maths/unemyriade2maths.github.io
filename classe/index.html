@@ -499,8 +499,12 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .ou-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
 .ou-carte{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:14px 16px;display:flex;flex-direction:column;gap:10px}.ou-carte h4{margin:0;color:var(--vert);font-size:16px}
 #eFlots{position:absolute;inset:0;z-index:4;pointer-events:none}
-.fl{position:absolute;pointer-events:auto;background:transparent;display:flex;flex-direction:column;overflow:visible;resize:both;min-width:120px;min-height:90px;container-type:size;border:2px dashed transparent;border-radius:10px}
-.fl:hover{border-color:rgba(31,111,61,.45)}
+.fl{position:absolute;pointer-events:auto;background:transparent;display:flex;flex-direction:column;overflow:visible;min-width:60px;min-height:40px;container-type:size;border:2px solid transparent;border-radius:12px;cursor:grab;touch-action:none;transition:box-shadow .15s}
+.fl.tire{cursor:grabbing;opacity:.92}.fl.sel{border-color:#2E8B57;box-shadow:0 0 0 4px rgba(46,139,87,.15)}.fl.sel .fl-t{opacity:1;pointer-events:auto}
+.fl-res{position:absolute;right:-11px;bottom:-11px;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #2E8B57;cursor:nwse-resize;opacity:0;transition:opacity .15s;z-index:3;touch-action:none}.fl:hover .fl-res,.fl.sel .fl-res{opacity:1}
+.fl.bas .fl-t{bottom:auto;top:100%;margin:6px 0 0}
+.fl button,.fl input,.fl [data-part],.fl [data-pyt],.fl [data-dpt],.fl [data-mur]{cursor:pointer}.fl canvas{cursor:crosshair}
+.fl:hover{border-color:rgba(31,111,61,.35)}
 .fl::-webkit-resizer{background:transparent}
 .fl-t{position:absolute;left:-2px;bottom:100%;margin-bottom:6px;display:flex;align-items:center;gap:4px;background:#fff;color:#1F6F3D;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:4px 6px;cursor:grab;user-select:none;touch-action:none;opacity:0;pointer-events:none;transition:opacity .15s;z-index:2;white-space:nowrap}
 .fl:hover .fl-t,.fl-t:hover{opacity:1;pointer-events:auto}.fl-grip{font-size:18px;padding:0 6px}.fl-reg{display:flex;gap:4px;align-items:center}.fl-reg .fl-b{border:0;background:#F1F4F2;border-radius:999px;min-height:28px;min-width:30px;font-size:13px}.fl-reg .fl-b.on{background:#1F6F3D;color:#fff}
@@ -513,7 +517,7 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 body.mini #eMascotte{display:none}
 .ou-g{grid-column:1/-1;margin:8px 0 -4px;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
 .fl-in-c{width:4.5em!important}.fl-in-q{width:16em!important;text-align:left!important}.fl-aide{margin:0;font-size:2.6cqmin;color:#888;text-align:center}
-.fl.fl-nu .fl-corps{overflow:visible}.fl.fl-nu:hover{border-color:transparent}.fl-instr{flex:1;display:flex;align-items:center;justify-content:center;transform:rotate(var(--a));transition:transform .15s}.fl-instr .instr{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(20,36,58,.28))}.rotk{cursor:grab;opacity:0;transition:opacity .2s}.fl:hover .rotk{opacity:1}.rotk:active{cursor:grabbing}
+.fl.fl-nu .fl-corps{overflow:visible}.fl.fl-nu.sel{border-color:rgba(46,139,87,.35);border-style:dashed;box-shadow:none}.fl.fl-nu:hover{border-color:transparent}.fl-instr{flex:1;display:flex;align-items:center;justify-content:center;transform:rotate(var(--a));transition:transform .15s}.fl-instr .instr{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(20,36,58,.28))}.rotk{cursor:grab;opacity:0;transition:opacity .2s}.fl:hover .rotk{opacity:1}.rotk:active{cursor:grabbing}
 .fl-grille{flex:1;position:relative;background-image:linear-gradient(#3A6FB055 1px,transparent 1px),linear-gradient(90deg,#3A6FB055 1px,transparent 1px);background-size:var(--p) var(--p);background-position:center;border:1.5px solid #3A6FB0}
 .fl-grille .ax,.fl-grille .ay{position:absolute;background:#C76A0E}.fl-grille .ax{left:0;right:0;top:50%;height:2.5px;transform:translateY(-50%)}.fl-grille .ay{top:0;bottom:0;left:50%;width:2.5px;transform:translateX(-50%)}.fl-grille .o{position:absolute;left:50%;top:50%;transform:translate(-140%,10%);color:#C76A0E;font:800 3.5cqmin Arial}
 .fl-dr{flex:1;width:100%;min-height:0}
@@ -536,7 +540,12 @@ body.mini #eMascotte{display:none}
 .fl-tb{flex:1;min-height:0;position:relative;border-radius:10px;border:2px solid #cdd8d0}.fl-tb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .fl-tb.fond-vide{background:#fff}.fl-tb.fond-quad{background-color:#fff;background-image:linear-gradient(#3A6FB033 1px,transparent 1px),linear-gradient(90deg,#3A6FB033 1px,transparent 1px);background-size:4cqmin 4cqmin}.fl-tb.fond-lig{background:#fff repeating-linear-gradient(#fff 0 6cqmin,#7A9CCF 6cqmin calc(6cqmin + 1px));}.fl-tb.fond-trans{background:transparent;border-style:dashed}
 .fl-fo{padding:2px!important}.fl-fo svg{width:24px;height:24px}.fl-formes .fo{width:24cqmin;height:24cqmin;border:0;transform:rotate(var(--r)) scale(var(--s))}.fl-formes .fo svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.fl-sep{width:8px}.fl-nb{font-size:15px;min-width:64px;text-align:center}
+.fl-sep{width:8px}
+.fl-t{background:#1F2A37!important;color:#fff!important;box-shadow:0 6px 20px rgba(0,0,0,.28)!important;border-radius:14px!important;padding:5px 6px!important}
+.fl-t .fl-grip{color:#9FB3C8}.fl-reg .fl-b{background:rgba(255,255,255,.1)!important;color:#fff!important;border:0!important;border-radius:9px!important;min-height:32px!important;font-weight:700}
+.fl-reg .fl-b:hover{background:rgba(255,255,255,.2)!important}.fl-reg .fl-b.on{background:#2E8B57!important}.fl-reg .fl-nb{color:#fff;min-width:44px;font-size:14px}.fl-reg .fl-sep{width:1px;height:22px;background:rgba(255,255,255,.2);margin:0 4px}
+.fl-reg .fl-in{background:#fff;color:#111;border:0}.fl-t .fl-x{background:rgba(255,255,255,.1);color:#fff}.fl-t .fl-x:hover{background:#B8323A}
+.fl-nb{font-size:15px;min-width:64px;text-align:center}
 .fl-frac{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px}
 .fl-svg{height:100%;max-height:100%;width:auto;max-width:72%;flex:0 1 auto;min-height:0}
 .fl-f{display:flex;flex-direction:column;align-items:center;font:900 16cqmin/1.1 Nunito,'Segoe UI',sans-serif;color:var(--c-den)}.fl-f span:first-child{color:var(--c-num);border-bottom:4px solid #1F3A5F;padding:0 8px}
@@ -4260,7 +4269,7 @@ function svgInstrument(t, o){
   return '';
 }
 function corpsFlot2(f){
-  const o = f.o, tourne = `<button class="fl-b" data-frot="-1" type="button" title="Tourner de 1°">↺</button><b class="fl-nb">${((Math.round(o.a) % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button" title="Tourner de 1°">↻</button><button class="fl-b" data-frot0="1" type="button">0°</button>`;
+  const o = f.o, tourne = `<button class="fl-b" data-frot="-1" type="button" title="Tourner de 1°">↺</button><b class="fl-nb">${((Math.round(o.a) % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button" title="Tourner de 1°">↻</button><button class="fl-b" data-frot0="1" type="button">Droit</button>`;
   if (['regle', 'equerre', 'rapp'].includes(f.type)) return `<div class="fl-barre">${tourne}</div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument(f.type, o)}</div>`;
   if (f.type === 'compas') return `<div class="fl-barre">${tourne}<span class="fl-sep"></span><button class="fl-b" data-fcr="-0.5" type="button">−</button><b class="fl-nb">${o.r} cm</b><button class="fl-b" data-fcr="0.5" type="button">+</button><button class="fl-b${o.cer ? ' on' : ''}" data-fcer="1" type="button">Cercle</button></div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument('compas', o)}</div>`;
   if (f.type === 'grille') return `<div class="fl-barre"><button class="fl-b${o.rep ? '' : ' on'}" data-fgr="0" type="button">Quadrillage</button><button class="fl-b${o.rep ? ' on' : ''}" data-fgr="1" type="button">Repère</button><span class="fl-sep"></span><button class="fl-b" data-fpas="-1" type="button">−</button><b class="fl-nb">carreaux</b><button class="fl-b" data-fpas="1" type="button">+</button></div>
@@ -4346,9 +4355,10 @@ function rendreFlotsEcran(){
   for (const f of L) {
     let w = zone.querySelector(`.fl[data-id="${f.id}"]`);
     if (!w) { w = document.createElement('div'); w.className = 'fl'; w.dataset.id = f.id;
-      w.innerHTML = `<div class="fl-t"><span class="fl-grip" title="Déplacer">✥</span><div class="fl-reg"></div><button class="fl-x" data-fx="1" type="button" aria-label="Retirer">✕</button></div><div class="fl-corps"></div>`; zone.append(w); }
+      w.innerHTML = `<div class="fl-t"><span class="fl-grip" title="Déplacer">✥</span><div class="fl-reg"></div><button class="fl-x" data-fx="1" type="button" aria-label="Retirer">✕</button></div><div class="fl-corps"></div><i class="fl-res" title="Agrandir / réduire"></i>`; zone.append(w); }
+    w.classList.toggle('bas', f.y < 9);
     w.style.left = f.x + '%'; w.style.top = f.y + '%';
-    if (!w._redim) { w.style.width = f.w + '%'; w.style.height = f.h + '%'; }
+    w.style.width = f.w + '%'; w.style.height = f.h + '%';
     const sig = JSON.stringify(f.o);
     const ae = document.activeElement, dedans = w.contains(ae) && ae.tagName === 'INPUT';
     if (w.dataset.sig !== sig && !(dedans && !ae.dataset.fv)) { w.dataset.sig = sig; const P = partsFlot(f); if (!dedans) w.querySelector('.fl-reg').innerHTML = P.barre; w.querySelector('.fl-corps').innerHTML = P.objet; }
@@ -4426,19 +4436,27 @@ function actionFlot(id, t){
       const mv = ev => { cv._cur.p.push(pt(ev)); peindreTB(); };
       const up = () => { cv.removeEventListener('pointermove', mv); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); const t2 = cv._cur; cv._cur = null; if (t2) { majFlot(f.id, g => { g.o.tr.push(t2); }); rendre(); } };
       cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); peindreTB(); return; }
-    if (e.target.closest('.fl-t') && !e.target.closest('button') && !e.target.closest('.fl-reg')) { const r = w.getBoundingClientRect(); drag = {w, k:'fen', dx:e.clientX - r.left, dy:e.clientY - r.top, st}; w.setPointerCapture(e.pointerId); return; }
+    zone.querySelectorAll('.fl.sel').forEach(x => x !== w && x.classList.remove('sel')); w.classList.add('sel');
+    if (e.target.closest('.fl-res')) { const f = flots().find(x => x.id === w.dataset.id); if (!f) return; drag = {w, k:'res', sx:e.clientX, sy:e.clientY, w0:f.w, h0:f.h, st}; w.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+    const INTER = 'button,input,select,textarea,label,a,[data-part],[data-pyt],[data-dpt],[data-mur],.fl-reg';
+    if ((e.target.closest('.fl-t') && !e.target.closest('button') && !e.target.closest('.fl-reg')) || (!e.target.closest(INTER) && !e.target.closest('.br'))) { const r = w.getBoundingClientRect(); drag = {w, k:'fen', dx:e.clientX - r.left, dy:e.clientY - r.top, st, sx:e.clientX, sy:e.clientY, attente:!e.target.closest('.fl-t'), pid:e.pointerId}; if (!drag.attente) w.setPointerCapture(e.pointerId); return; }
     const b = e.target.closest('.br'); if (b) { const box = b.parentElement.getBoundingClientRect(), r = b.getBoundingClientRect(); drag = {w, k:'br', b, i:+b.dataset.br, box, dx:e.clientX - r.left, dy:e.clientY - r.top}; b.setPointerCapture(e.pointerId); e.preventDefault(); }
   });
   zone.addEventListener('pointermove', e => { if (!drag) return;
+    if (drag.attente) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 5) return; drag.attente = false; try { drag.w.setPointerCapture(drag.pid); } catch (x) {} drag.w.classList.add('tire'); }
+    if (drag.k === 'res') { const dw = (e.clientX - drag.sx) / drag.st.width * 100, dh = (e.clientY - drag.sy) / drag.st.height * 100; drag.nw = Math.max(8, Math.min(98, drag.w0 + dw)); drag.nh = Math.max(8, Math.min(98, drag.h0 + dh)); drag.w.style.width = drag.nw + '%'; drag.w.style.height = drag.nh + '%'; return; }
     if (drag.k === 'fen') { const x = (e.clientX - drag.dx - drag.st.left) / drag.st.width * 100, y = (e.clientY - drag.dy - drag.st.top) / drag.st.height * 100; drag.x = Math.max(-5, Math.min(95, x)); drag.y = Math.max(0, Math.min(92, y)); drag.w.style.left = drag.x + '%'; drag.w.style.top = drag.y + '%'; }
     else { drag.x = Math.max(0, Math.min(92, (e.clientX - drag.dx - drag.box.left) / drag.box.width * 100)); drag.y = Math.max(0, Math.min(90, (e.clientY - drag.dy - drag.box.top) / drag.box.height * 100)); drag.b.style.left = drag.x + '%'; drag.b.style.top = drag.y + '%'; } });
-  const fin = () => { if (!drag) return; const d = drag; drag = null; if (d.x == null) return;
+  const fin = () => { if (!drag) return; const d = drag; drag = null; d.w.classList.remove('tire');
+    if (d.k === 'res') { if (d.nw) { majFlot(d.w.dataset.id, f => { f.w = d.nw; f.h = d.nh; }); rendre(); } return; }
+    if (d.x == null) return;
     if (d.k === 'fen') majFlot(d.w.dataset.id, f => { f.x = d.x; f.y = d.y; });
     else majFlot(d.w.dataset.id, f => { const p = f.o.p[d.i]; if (p) { p.x = d.x; p.y = d.y; } }); };
   zone.addEventListener('pointerup', fin); zone.addEventListener('pointercancel', fin);
+  $('#stage').addEventListener('pointerdown', e => { if (!e.target.closest('.fl')) zone.querySelectorAll('.fl.sel').forEach(x => x.classList.remove('sel')); }, true);
   zone.addEventListener('dblclick', e => { const b = e.target.closest('.br'); if (!b) return; const id = b.closest('.fl').dataset.id; majFlot(id, f => { f.o.p.splice(+b.dataset.br, 1); }); rendre(); });
   // la taille choisie à la souris (coin en bas à droite) est gardée
-  new MutationObserver(() => zone.querySelectorAll('.fl:not([data-obs])').forEach(w => { w.dataset.obs = '1'; new ResizeObserver(es => { if (!w.dataset.pret) { w.dataset.pret = '1'; return; } if (!w._souris) return; w._redim = true; clearTimeout(w._t); w._t = setTimeout(() => { const st = $('#stage').getBoundingClientRect(); majFlot(w.dataset.id, f => { f.w = w.offsetWidth / st.width * 100; f.h = w.offsetHeight / st.height * 100; }); w._redim = false; }, 500); }).observe(w); })).observe(zone, {childList:true});
+  // (la taille se règle avec la poignée ronde en bas à droite)
   zone.addEventListener('click', e => { const w = e.target.closest('.fl'); if (w) actionFlot(w.dataset.id, e.target); });
   zone.addEventListener('input', e => { const c = e.target.closest('[data-fc]'); if (!c) return; const id = c.closest('.fl').dataset.id;
     clearTimeout(c._t); c._t = setTimeout(() => majFlot(id, f => { f.o.c[c.dataset.fc] = c.value; }), 300); });
@@ -6532,7 +6550,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796505940',t0=Date.now(),vue=false;
+<script>(function(){var V='1796506489',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
