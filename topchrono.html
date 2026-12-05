@@ -23,6 +23,7 @@
   <div id="contenu"></div>
 </div>
 <script src="assets/data.js"></script>
+<script src="assets/cartes.js"></script>
 <script src="assets/lecons.js"></script>
 <script src="assets/topchrono.js"></script>
 <script src="assets/audio.js"></script>
@@ -98,6 +99,7 @@ if (T) {
         ? `<iframe src="https://www.youtube-nocookie.com/embed/${T.video}?rel=0" title="Correction du Top Chrono" allow="encrypted-media; fullscreen" allowfullscreen></iframe>`
         : '<p class="sous" style="text-align:left;margin:8px 4px">La vidéo arrive bientôt sur la chaîne.</p>'}</div></details>` : ''}
       <button class="btn essai" onclick="location.reload()">Recommencer</button>`;
+    if (s >= 4 && typeof gagnerCarteTC === 'function') { const ci = gagnerCarteTC(T.num, T.theme); if (ci != null) $('resultat').insertAdjacentHTML('afterbegin', `<div class="nouvelle-carte"><p class="verdict ok">Compétence validée : tu gagnes une carte !</p>${htmlCarteSite(ci, T.theme, true)}<p style="text-align:center"><a href="cartes.html">Voir mon album</a></p></div>`); }
     window.scrollTo({ top: 0 });
   };
   const tic = () => {

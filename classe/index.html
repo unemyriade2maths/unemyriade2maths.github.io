@@ -512,6 +512,36 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fl-corps{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;position:relative}
 .fl-barre{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .fl-b{border:2px solid #d6e5da;background:#fff;border-radius:9px;min-width:34px;min-height:32px;font:800 14px Nunito,'Segoe UI',sans-serif;cursor:pointer;padding:0 8px}.fl-b.on{background:#1F6F3D;border-color:#1F6F3D;color:#fff}
+
+#eFete,#eJeu{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(15,40,30,.55);backdrop-filter:blur(3px);overflow:hidden}#eJeu{z-index:25;background:#F4F8F5}
+#eFete[hidden],#eJeu[hidden]{display:none}
+.fete-in,.jeu-in{background:#fff;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:28px 34px;width:min(92%,1150px);max-height:92%;display:flex;flex-direction:column;gap:14px;animation:feteIn .5s cubic-bezier(.2,1.3,.4,1)}
+.jeu-in{box-shadow:none;background:transparent;align-items:center;text-align:center}
+@keyframes feteIn{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.fete-in h2,.jeu-in h2{margin:0;font:900 clamp(24px,3.4vw,46px) Nunito,sans-serif;color:#1F6F3D}.jeu-in h2 small{font-size:.5em;color:#557;font-weight:800}
+.fete-g{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:center;min-height:0}.fete-riv{background:linear-gradient(#E9F6EC,#D3EBDA);border-radius:20px;padding:10px}.fete-riv svg{width:100%;height:auto;max-height:46vh}.fete-riv p{margin:4px 0 0;font:700 clamp(15px,1.6vw,22px) Nunito,sans-serif;text-align:center}
+.fete-d{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.fete-l{margin:0;font:700 clamp(15px,1.5vw,21px) Nunito,sans-serif;color:#2C3440}
+.fete-rec{font:900 clamp(20px,2.4vw,34px) Nunito,sans-serif;color:#B8860B;background:#FFF6D6;border:3px solid #F2C200;border-radius:16px;padding:8px 16px;animation:feteIn .6s .4s both}.fete-rec.pro{color:#1F6F3D;background:#E7F6EC;border-color:#2E8B57}
+.fete-jet{font:900 clamp(17px,1.9vw,26px) Nunito,sans-serif;color:#fff;background:#F28C28;border-radius:16px;padding:8px 16px}
+.fete-x{margin:0;text-align:center;color:#889;font:700 13px Nunito,sans-serif}
+.album{display:flex;flex-wrap:wrap;gap:8px}
+.carte-a{width:92px;aspect-ratio:3/4;border-radius:12px;background:linear-gradient(160deg,hsl(var(--h) 70% 92%),hsl(var(--h) 60% 80%));border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center}.carte-a .ca-e{font-size:34px}.carte-a b{font:800 11px Nunito,sans-serif;color:#1F2A37;line-height:1.1}
+.carte-a.grand{width:min(300px,90%);aspect-ratio:auto;padding:16px;animation:retourne .9s .3s both}.carte-a.grand .ca-e{font-size:64px}.carte-a.grand b{font-size:22px}.carte-a.grand p{margin:0;font:600 16px/1.3 Nunito,sans-serif;color:#2C3440}
+@keyframes retourne{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}
+.confettis{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confettis i{position:absolute;top:-4%;width:10px;height:16px;border-radius:2px;animation:tombe linear both}@keyframes tombe{to{top:104%;transform:rotate(720deg) translateX(40px)}}
+#eMascotte.coucou .masc-img{animation:coucou 1.6s ease-in-out infinite;transform-origin:50% 10%}@keyframes coucou{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+#eMascotte.danse .masc-img{animation:danse .5s ease-in-out infinite}@keyframes danse{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-12deg)}75%{transform:translateY(-14px) rotate(12deg)}}
+.animal.chez{filter:drop-shadow(0 0 6px #fff8)}
+.ceb-cible{font:900 clamp(70px,12vw,170px)/1 Nunito,sans-serif;color:#C00000;background:#fff;border-radius:24px;padding:6px 40px;box-shadow:0 8px 0 #9A1F1F,0 14px 30px rgba(0,0,0,.2)}
+.ceb-pl{display:flex;gap:clamp(8px,1.4vw,20px);flex-wrap:wrap;justify-content:center}.ceb-pl span{font:900 clamp(34px,5vw,72px) Nunito,sans-serif;color:#1F2A37;background:#FFF7D6;border:4px solid #E0B020;border-radius:18px;min-width:1.6em;padding:4px 12px;box-shadow:0 6px 0 #B88C0F}
+.ceb-chr{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(420px,80%)}.ceb-chr b{font:900 clamp(30px,4vw,56px) Nunito,sans-serif;color:#1F3A5F}.ceb-chr i{display:block;height:14px;border-radius:8px;align-self:flex-start}
+.mys-gros{font:900 clamp(90px,16vw,230px)/1 Nunito,sans-serif;color:#8A4FA3;width:1.6em;aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;box-shadow:0 10px 0 #5E3270,0 16px 30px rgba(0,0,0,.2)}.mys-gros.ok{color:#2E8B57;box-shadow:0 10px 0 #1F6F3D}
+.mys-ind{font:900 clamp(26px,3.6vw,52px) Nunito,sans-serif;color:#1F2A37}.mys-h{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:90%}.mys-h span{font:800 22px Nunito,sans-serif;padding:4px 12px;border-radius:999px;background:#eee}.mys-h .pg{background:#DCEBFF;color:#0B4F9C}.mys-h .pp{background:#FFE3D6;color:#A3460F}.mys-h .ok{background:#2E8B57;color:#fff}
+.ecl-c{font:900 clamp(80px,13vw,200px)/1.1 Nunito,sans-serif;color:#1F2A37}.ecl-c i{color:#F28C28;font-style:normal}.ecl-c b{color:#0070C0}
+.rec-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}.rec-b{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:12px;display:flex;flex-direction:column;gap:2px}.rec-b span{font-size:26px}.rec-b b{font:900 18px Nunito,sans-serif;color:var(--vert)}.rec-b small{color:var(--gris);font-weight:700}
+#oRec .album{margin:6px 0 10px}#oRec .carte-a{width:72px}#oRec .carte-a .ca-e{font-size:26px}#oRec .carte-a b{font-size:9.5px}
+.jeux-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.jeu-t{background:#fff;border:2px solid transparent;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;font-family:inherit}.jeu-t.on{border-color:var(--vert)}.jeu-t span{font-size:28px}.jeu-t b{font:900 16px Nunito,sans-serif;color:var(--vert)}.jeu-t small{color:var(--gris);font-weight:600;line-height:1.3}
+.jeu-reg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;background:#fff;border-radius:14px;padding:10px 12px}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -652,7 +682,7 @@ body.mini #eMascotte{display:none}
       <canvas id="eCv" hidden></canvas><div id="eSl" class="slhost" hidden></div><div id="eVid"></div>
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
-      <div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
+      <div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
       <div id="eFin" hidden>Temps écoulé !</div>
@@ -739,6 +769,8 @@ body.mini #eMascotte{display:none}
         <div class="ou-carte"><h4>🌿 Calme de la classe</h4><div id="oCalme" class="panneau" style="gap:10px"></div></div>
         <div class="ou-carte"><h4>🏆 Score d’équipes</h4><div id="oScore" class="panneau" style="gap:8px"></div></div>
       </div></section>
+    <section class="ou-sec"><div class="ou-tete"><h3>Récompenses de la classe</h3><span class="aide">Le calme fait pousser la forêt, le Rapido fait avancer la pirogue. Toute la classe gagne ensemble.</span></div><div id="oRec"></div></section>
+    <section class="ou-sec"><div class="ou-tete"><h3>Jeux</h3><span class="aide">Pour l’AP, ou quand la classe a gagné un jeu.</span></div><div id="oJeux"></div></section>
   </div>
 
   <!-- Progression -->
@@ -3906,7 +3938,7 @@ const ANIMAUX = [
   {id:'jaguar', nom:'Jaguar', x:60, y:50, w:20, svg:`<svg viewBox="0 0 120 90"><path d="M100 70c14-2 18-16 10-24" stroke="#e0a43a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="66" cy="62" rx="40" ry="22" fill="#e9ae45"/><rect x="34" y="66" width="10" height="20" rx="5" fill="#e9ae45"/><rect x="84" y="66" width="10" height="20" rx="5" fill="#e9ae45"/><circle cx="30" cy="40" r="22" fill="#f0b850"/><path d="M14 24l2-10 10 6zM46 24l-2-10-10 6z" fill="#e0a43a"/><ellipse cx="30" cy="48" rx="11" ry="8" fill="#fbe3b0"/><circle cx="22" cy="36" r="3.4" fill="#2a2a2a"/><circle cx="38" cy="36" r="3.4" fill="#2a2a2a"/><path d="M27 45h6l-3 3z" fill="#3a2a1a"/><g fill="none" stroke="#3a2a14" stroke-width="2.4"><circle cx="58" cy="54" r="4"/><circle cx="72" cy="60" r="4"/><circle cx="86" cy="52" r="4"/><circle cx="64" cy="70" r="3.5"/><circle cx="80" cy="72" r="3.5"/><circle cx="96" cy="62" r="3.5"/></g><circle cx="16" cy="44" r="1.4" fill="#3a2a14"/><circle cx="44" cy="44" r="1.4" fill="#3a2a14"/></svg>`},
   {id:'tortue', nom:'Tortue luth', x:38, y:64, w:17, svg:`<svg viewBox="0 0 120 70"><path d="M30 40C14 30 4 34 2 42c10 2 20 2 30 0M84 38c16-12 30-8 34 0-12 4-24 6-34 4" fill="#3c4a5c"/><ellipse cx="58" cy="40" rx="34" ry="20" fill="#465a70"/><path d="M28 38c10-4 50-4 62 0M30 46c12 4 46 4 58 0M58 20v40" stroke="#2c394a" stroke-width="2.4" fill="none"/><g fill="#dfe8f2"><circle cx="44" cy="34" r="1.6"/><circle cx="66" cy="30" r="1.6"/><circle cx="74" cy="44" r="1.6"/><circle cx="48" cy="48" r="1.6"/></g><ellipse cx="98" cy="40" rx="12" ry="9" fill="#3c4a5c"/><circle cx="104" cy="37" r="2.4" fill="#111"/><path d="M40 56c-6 8-14 10-18 8M74 56c6 8 12 10 16 8" stroke="#3c4a5c" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`},
 ];
-const MASCOTTE = dort => `<svg viewBox="0 0 160 160"><defs><radialGradient id="msf" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#B08C60"/><stop offset="1" stop-color="#7E5D3C"/></radialGradient><radialGradient id="msh" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#BE9A6C"/><stop offset="1" stop-color="#8E6C47"/></radialGradient></defs>
+const MASCOTTE = etat => { const dort = etat === true || etat === 'dort', content = etat === 'content'; return `<svg viewBox="0 0 160 160"><defs><radialGradient id="msf" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#B08C60"/><stop offset="1" stop-color="#7E5D3C"/></radialGradient><radialGradient id="msh" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#BE9A6C"/><stop offset="1" stop-color="#8E6C47"/></radialGradient></defs>
   <path d="M6 22C40 16 120 16 154 22" stroke="#6B4A2B" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M20 18c8-2 14-1 22 1M112 17c10-2 18-1 26 2" stroke="#8A6239" stroke-width="2.5" stroke-linecap="round"/>
   <path d="M8 22c-6-8-2-16 8-16 0 8-2 12-8 16ZM150 22c8-6 6-15-4-17-2 8 0 13 4 17ZM140 24c4 8 12 10 16 4-6-4-10-5-16-4Z" fill="#4C9A5B"/>
   <path d="M60 116C44 90 38 50 42 24" stroke="#6E5034" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M100 116c16-26 22-66 18-92" stroke="#6E5034" stroke-width="15" stroke-linecap="round" fill="none"/>
@@ -3918,8 +3950,8 @@ const MASCOTTE = dort => `<svg viewBox="0 0 160 160"><defs><radialGradient id="m
   <ellipse cx="80" cy="85" rx="22" ry="18" fill="#EEDDBB"/>
   <path d="M58 82c4-9 12-11 18-6M102 82c-4-9-12-11-18-6" stroke="#3E2A1A" stroke-width="9" stroke-linecap="round" fill="none"/>
   ${dort ? '<path d="M64 80c3 3 7 3 10 0M86 80c3 3 7 3 10 0" stroke="#F4E8D0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M74 96c4 3 8 3 12 0" stroke="#3E2A1A" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    : '<circle cx="69" cy="79" r="5.2" fill="#fff"/><circle cx="91" cy="79" r="5.2" fill="#fff"/><circle cx="70" cy="80" r="3.4" fill="#1B1B1B"/><circle cx="90" cy="80" r="3.4" fill="#1B1B1B"/><circle cx="71.2" cy="78.6" r="1.2" fill="#fff"/><circle cx="91.2" cy="78.6" r="1.2" fill="#fff"/><ellipse cx="80" cy="99" rx="4.5" ry="5.5" fill="#3E2A1A"/>'}
-  <ellipse cx="80" cy="89" rx="5" ry="3.6" fill="#3E2A1A"/><circle cx="62" cy="93" r="4" fill="#F2A3A3" opacity=".55"/><circle cx="98" cy="93" r="4" fill="#F2A3A3" opacity=".55"/></svg>`;
+    : '<circle cx="69" cy="79" r="5.2" fill="#fff"/><circle cx="91" cy="79" r="5.2" fill="#fff"/><circle cx="70" cy="80" r="3.4" fill="#1B1B1B"/><circle cx="90" cy="80" r="3.4" fill="#1B1B1B"/><circle cx="71.2" cy="78.6" r="1.2" fill="#fff"/><circle cx="91.2" cy="78.6" r="1.2" fill="#fff"/>' + (content ? '<path d="M71 95c5 6 13 6 18 0" stroke="#3E2A1A" stroke-width="3" fill="#C0504D" stroke-linecap="round"/>' : '<ellipse cx="80" cy="99" rx="4.5" ry="5.5" fill="#3E2A1A"/>')}
+  <ellipse cx="80" cy="89" rx="5" ry="3.6" fill="#3E2A1A"/><circle cx="62" cy="93" r="4" fill="#F2A3A3" opacity=".55"/><circle cx="98" cy="93" r="4" fill="#F2A3A3" opacity=".55"/></svg>`; };
 const FORET_FOND = `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9d6"/><stop offset="1" stop-color="#8fc79c"/></linearGradient></defs><rect width="160" height="90" fill="url(#fciel)"/><g fill="#5f9c69"><circle cx="10" cy="40" r="22"/><circle cx="40" cy="34" r="20"/><circle cx="75" cy="38" r="24"/><circle cx="110" cy="32" r="22"/><circle cx="145" cy="38" r="24"/></g><g fill="#3f7a4b"><circle cx="-4" cy="58" r="22"/><circle cx="30" cy="56" r="18"/><circle cx="62" cy="60" r="20"/><circle cx="96" cy="56" r="18"/><circle cx="130" cy="60" r="22"/><circle cx="164" cy="56" r="18"/></g><g stroke="#6b4a2b" stroke-width="3"><path d="M24 90V40M82 90V44M138 90V42"/></g><path d="M0 18c30 6 60 2 90 6s50 0 70-4" stroke="#6b4a2b" stroke-width="2.6" fill="none"/><path d="M0 74c40-6 80 4 160-2v18H0z" fill="#2d6140"/><path d="M0 82c40-4 90 6 160 0v8H0z" fill="#4f8fb0"/><g fill="#2d6140"><path d="M8 74c2-10 6-14 10-16-2 6-2 12 0 16zM150 74c-2-10-6-14-10-16 2 6 2 12 0 16zM100 72c2-8 6-12 9-13-2 5-2 10 0 13z"/></g></svg>`;
 
 /* ---- Mesure du bruit (sur l'écran de classe) ---- */
@@ -3951,7 +3983,8 @@ function boucleCalme(now){
       CALME.calme = 0; CALME.acc = 0; CALME.reveil = now; CALME.nb = Math.max(0, CALME.nb - 2); CALME.fuite = now + 3000;
     }
   } else {
-    CALME.depuis = 0; CALME.calme += dt; CALME.acc = (CALME.acc || 0) + dt;
+    CALME.depuis = 0; CALME.calme += dt; CALME.acc = (CALME.acc || 0) + dt; CALME.tot = (CALME.tot || 0) + dt;
+    if (CALME.tot >= 60000 && !MINI && cc()) { CALME.tot -= 60000; const R = rec(cc().id), avant = Math.floor(R.cm / MIN_ANIMAL); R.cm++; if (Math.floor(R.cm / MIN_ANIMAL) > avant && avant < ANIMAUX.length) gagnerCarte(R); save('app/prog', D.prog); }
     if (CALME.acc >= pas && CALME.nb < ANIMAUX.length) { CALME.nb++; CALME.acc = 0; } // un animal de plus
   }
   peindreCalme(seuil);
@@ -3964,14 +3997,19 @@ function peindreCalme(seuil){
   const reveille = performance.now() - CALME.reveil < 4000;
   const m = $('#eMascotte');
   if (!m.hidden) {
-    const etat = reveille ? 'eveil' : 'dort';
-    if (m.dataset.etat !== etat) { m.dataset.etat = etat; m.querySelector('.masc-img').innerHTML = MASCOTTE(!reveille); m.querySelector('.masc-zz').hidden = reveille; m.querySelector('.masc-oh').hidden = !reveille; }
+    const min = CALME.calme / 60000, danse = !reveille && min >= 20 && performance.now() - (CALME.danse || 0) < 3500;
+    if (!reveille && min >= 20 && !CALME.dansee) { CALME.dansee = true; CALME.danse = performance.now(); }
+    if (min < 1) CALME.dansee = false;
+    const etat = reveille ? 'eveil' : danse ? 'danse' : min >= 10 ? 'coucou' : 'dort';
+    m.classList.toggle('coucou', etat === 'coucou'); m.classList.toggle('danse', etat === 'danse');
+    if (m.dataset.etat !== etat) { m.dataset.etat = etat; m.querySelector('.masc-img').innerHTML = MASCOTTE(reveille ? 'eveil' : etat === 'dort' ? 'dort' : 'content'); m.querySelector('.masc-zz').hidden = etat !== 'dort'; m.querySelector('.masc-oh').hidden = !reveille; }
     m.querySelector('.masc-temps').textContent = fmt(CALME.calme / 1000);
   }
   const f = $('#eForet');
   if (!f.hidden) {
-    f.querySelectorAll('.animal').forEach((a, i) => a.classList.toggle('la', i < CALME.nb));
-    f.querySelector('.foret-compte').textContent = `${CALME.nb} / ${ANIMAUX.length} animaux · calme ${fmt(CALME.calme / 1000)}`;
+    const base = cc() ? Math.min(ANIMAUX.length, Math.floor(rec(cc().id).cm / MIN_ANIMAL)) : 0, n = Math.min(ANIMAUX.length, base + CALME.nb);
+    f.querySelectorAll('.animal').forEach((a, i) => { a.classList.toggle('la', i < n); a.classList.toggle('chez', i < base); });
+    f.querySelector('.foret-compte').textContent = `${n} / ${ANIMAUX.length} animaux · calme ${fmt(CALME.calme / 1000)}`;
     f.classList.toggle('bruit', reveille);
   }
 }
@@ -4056,7 +4094,52 @@ function rendreTriTel(){
     <div class="ligne-flex">${[4, 7, 8].map(x => `<button class="btn mini" data-tripre="${x}" type="button">BC = 10 · AB = 3 · AC = ${x}</button>`).join('')}</div>
     <p class="aide">Les curseurs marchent aussi directement à l’écran, à la souris.</p>`;
 }
+
+/* ---------- Jeux projetés (AP ou récompense) ---------- */
+const JEUX = {
+  ceb:{t:'Le compte est bon', ico:'🎯', r:'6 nombres, une cible : on calcule avec + − × ÷ pour trouver la cible, ou le plus proche. 3 minutes.'},
+  mys:{t:'Le nombre mystère', ico:'❓', r:'Les élèves proposent un nombre, l’écran dit « plus grand » ou « plus petit ». Qui trouve en moins de coups ?'},
+  ecl:{t:'Calcul éclair', ico:'⚡', r:'Un calcul apparaît en grand : la première équipe qui répond juste marque un point.'},
+};
+function nouveauJeu(type, opt = {}){ const r = n => Math.floor(Math.random() * n);
+  if (type === 'ceb') { const P = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50, 75, 100], n = []; while (n.length < 6) n.push(P.splice(r(P.length), 1)[0]); return {type, n, cible:101 + r(899), t0:Date.now(), dur:180}; }
+  if (type === 'mys') { const max = opt.max || 100; return {type, max, x:1 + r(max), essais:[]}; }
+  if (type === 'ecl') { const op = opt.op || '×', a = op === '×' ? 2 + r(9) : 10 + r(90), b = op === '×' ? 2 + r(9) : 2 + r(40); return {type, op, a, b, voir:false, k:(opt.k || 0) + 1}; }
+}
+const resEcl = j => j.op === '×' ? j.a * j.b : j.op === '+' ? j.a + j.b : j.a - j.b;
+function rendreJeuEcran(){ const el = $('#eJeu'), j = D.live.jeu; if (!el) return; el.hidden = !j; if (!j) { el.dataset.k = ''; return; }
+  const cle = JSON.stringify(j); if (el.dataset.k === cle) return; el.dataset.k = cle;
+  if (j.type === 'ceb') { el.innerHTML = `<div class="jeu-in"><h2>🎯 Le compte est bon</h2><div class="ceb-cible">${j.cible}</div><div class="ceb-pl">${j.n.map(x => `<span>${x}</span>`).join('')}</div><div class="ceb-chr"><b data-t0="${j.t0}" data-dur="${j.dur}">3:00</b><i></i></div></div>`;
+    const b = el.querySelector('.ceb-chr b'), bar = el.querySelector('.ceb-chr i'); const tic = () => { if (!b.isConnected) return; const rest = Math.max(0, j.dur - (Date.now() - j.t0) / 1000); b.textContent = Math.floor(rest / 60) + ':' + String(Math.floor(rest % 60)).padStart(2, '0'); bar.style.width = rest / j.dur * 100 + '%'; bar.style.background = rest > 60 ? '#2E8B57' : rest > 20 ? '#F28C28' : '#B8323A'; if (rest > 0) setTimeout(tic, 500); else b.textContent = 'Stop !'; }; tic(); }
+  if (j.type === 'mys') { const der = j.essais[j.essais.length - 1], ok = der === j.x;
+    el.innerHTML = `<div class="jeu-in"><h2>❓ Le nombre mystère <small>entre 1 et ${j.max}</small></h2><div class="mys-gros ${ok ? 'ok' : ''}">${ok ? j.x : '?'}</div>${der != null ? `<div class="mys-ind">${ok ? `Trouvé en ${j.essais.length} essai${j.essais.length > 1 ? 's' : ''} !` : der < j.x ? `${der} : c’est plus grand ⬆` : `${der} : c’est plus petit ⬇`}</div>` : '<div class="mys-ind">Proposez un nombre !</div>'}
+      <div class="mys-h">${j.essais.map(e => `<span class="${e === j.x ? 'ok' : e < j.x ? 'pg' : 'pp'}">${e}</span>`).join('')}</div></div>`; if (ok) confettis(el); }
+  if (j.type === 'ecl') el.innerHTML = `<div class="jeu-in"><h2>⚡ Calcul éclair <small>n° ${j.k}</small></h2><div class="ecl-c">${j.a} <i>${j.op}</i> ${j.b} = <b>${j.voir ? resEcl(j) : '?'}</b></div></div>`;
+}
+function rendreRecTel(){ const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (!el) return;
+  if (!c) { el.innerHTML = '<p class="aide">Choisis une classe.</p>'; ej.innerHTML = ''; return; }
+  const R = rec(c.id), nA = Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL));
+  el.innerHTML = `<div class="rec-g"><div class="rec-b"><span>🌳</span><b>${nA} / ${ANIMAUX.length}</b><small>animaux dans la forêt · ${R.cm} min de calme</small></div><div class="rec-b"><span>🛶</span><b>${VILLAGES[R.pir]}</b><small>${R.voy ? R.voy + ' voyage' + (R.voy > 1 ? 's' : '') + ' terminé' + (R.voy > 1 ? 's' : '') : 'la pirogue remonte le Maroni'}</small></div><div class="rec-b"><span>🏆</span><b>${R.best ?? '–'} %</b><small>record au Rapido</small></div><div class="rec-b"><span>🎟</span><b>${R.jet}</b><small>jeu${R.jet > 1 ? 'x' : ''} à choisir</small></div></div>
+    <div class="album">${R.cartes.map(i => htmlCarte(i)).join('') || '<p class="aide">L’album se remplit : une carte à chaque village atteint et à chaque animal installé dans la forêt.</p>'}</div>
+    <div class="ligne-flex"><button class="btn mini plein" id="recMontrer" type="button">Montrer au tableau</button>${R.jet ? '<button class="btn mini orange" id="recJeton" type="button">Utiliser un jeton 🎟</button>' : ''}</div>`;
+  const j = D.live.jeu;
+  ej.innerHTML = `<div class="jeux-g">${Object.entries(JEUX).map(([k, x]) => `<button class="jeu-t${j?.type === k ? ' on' : ''}" data-jeu="${k}" type="button"><span>${x.ico}</span><b>${x.t}</b><small>${x.r}</small></button>`).join('')}</div>
+    ${j ? `<div class="jeu-reg">${j.type === 'ceb' ? `<b>Cible ${j.cible}</b> · ${j.n.join(' · ')} <button class="btn mini" data-jeu="ceb" type="button">Nouveau tirage</button>`
+      : j.type === 'mys' ? `<input type="number" id="mysP" placeholder="Nombre proposé" style="width:150px"><button class="btn mini plein" id="mysOk" type="button">Proposer</button>${[100, 1000].map(m => `<button class="btn mini${j.max === m ? ' plein' : ''}" data-jeu="mys" data-max="${m}" type="button">1 à ${m}</button>`).join('')}<span class="aide">(réponse : ${j.x})</span>`
+      : `<button class="btn mini plein" id="eclVoir" type="button">${j.voir ? 'Calcul suivant' : 'Voir la réponse'}</button>${['×', '+', '−'].map(o => `<button class="btn mini${j.op === o ? ' plein' : ''}" data-jeu="ecl" data-op="${o}" type="button">${o}</button>`).join('')}`}
+      <button class="btn mini danger" id="jeuFin" type="button">Fermer le jeu</button></div>` : ''}`;
+}
+document.addEventListener('click', e => { const b = e.target.closest('#recMontrer,#recJeton,[data-jeu],#mysOk,#eclVoir,#jeuFin'); if (!b || !$('#tel')?.contains(b)) return; const c = cc(); if (!c) return;
+  if (b.id === 'recMontrer') { D.live.fete = {t:Date.now(), cls:c.id, bilan:true}; }
+  else if (b.id === 'recJeton') { const R = rec(c.id); if (R.jet > 0) { R.jet--; save('app/prog', D.prog); } $('#oJeux').scrollIntoView({behavior:'smooth'}); }
+  else if (b.dataset.jeu) D.live.jeu = nouveauJeu(b.dataset.jeu, {max:+b.dataset.max || undefined, op:b.dataset.op || D.live.jeu?.op, k:D.live.jeu?.k});
+  else if (b.id === 'mysOk') { const v = parseInt($('#mysP').value, 10), j = D.live.jeu; if (!j || !(v > 0)) return; j.essais.push(v); }
+  else if (b.id === 'eclVoir') { const j = D.live.jeu; if (j.voir) D.live.jeu = nouveauJeu('ecl', {op:j.op, k:j.k}); else j.voir = true; }
+  else if (b.id === 'jeuFin') D.live.jeu = null;
+  save('app/live', D.live); rendre(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mysP') { e.preventDefault(); $('#mysOk').click(); } }, true);
 function rendreOutilsTel(){
+  rendreRecTel();
   const fr = $('#oEcran'); if (fr && !fr.src && !MINI && $('#oEcranBox').open) fr.src = location.pathname + '?mini=1#ecran';
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
   $('#oFlot').innerHTML = GROUPES.map(([g, t, L]) => `<p class="ou-g">${t}</p>` + L.map(k => k === 'cmp' ? `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>` : `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${FLOT[k].t}</button>`).join('')).join('');
@@ -4606,6 +4689,47 @@ function auto(){
   const cle = p.c.id + p.mode + '@' + p.debut; if (cle === dernierAuto) return; dernierAuto = cle;
   if ((D.live.cls !== p.c.id || modeDe() !== p.mode) && (D.live.at || 0) < p.debut) choisirClasse(p.c.id, p.mode, rapidosDe(p.c).length > 0 || banqueDe(p.c).length > 0); // le cours commence par le Rapido
 }
+
+/* ---------- Récompenses de la classe : forêt qui pousse, pirogue du Rapido, record, cartes, jetons de jeux ---------- */
+const CARTES = [["morpho", "Morpho bleu", "🦋", "Ses ailes n’ont pas de pigment bleu : c’est la lumière qui fait briller ce bleu."], ["toucan", "Toucan toco", "🐦", "Son énorme bec est très léger : il est creux, comme une éponge rigide."], ["paresseux", "Paresseux à trois doigts", "🦥", "Il ne descend de son arbre qu’environ une fois par semaine."], ["jaguar", "Jaguar", "🐆", "C’est le plus grand félin d’Amérique, et il nage très bien."], ["hurleur", "Singe hurleur roux", "🐒", "Son cri s’entend à plusieurs kilomètres dans la forêt."], ["ibis", "Ibis rouge", "🐦", "Sa couleur rouge vient des petits crabes et crevettes qu’il mange."], ["luth", "Tortue luth", "🐢", "La plus grande tortue marine du monde vient pondre sur les plages d’Awala-Yalimapo."], ["caiman", "Caïman noir", "🐊", "Le plus grand caïman : il peut dépasser 4 mètres."], ["tamanoir", "Tamanoir", "🐾", "Ce fourmilier géant attrape les fourmis avec une langue d’environ 60 cm."], ["coq", "Coq-de-roche orange", "🐦", "Les mâles dansent ensemble pour attirer les femelles."], ["ara", "Ara", "🦜", "Ce grand perroquet peut vivre plus de 50 ans."], ["dendrobate", "Dendrobate", "🐸", "Ses couleurs vives préviennent les prédateurs : attention, je suis toxique !"], ["tapir", "Tapir", "🐾", "Le plus grand mammifère terrestre d’Amérique du Sud."], ["harpie", "Harpie féroce", "🦅", "Un des aigles les plus puissants du monde : il chasse singes et paresseux."], ["lamantin", "Lamantin", "🐾", "Ce mammifère marin mange des plantes dans les estuaires de Guyane."], ["loutre", "Loutre géante", "🦦", "Elle peut mesurer près de 1,80 m, queue comprise."], ["colibri", "Colibri", "🐦", "Ses ailes battent si vite qu’il peut voler sur place, et même en arrière."], ["agouti", "Agouti", "🐾", "Il enterre des graines… et en oublie : il aide la forêt à pousser."], ["atipa", "Atipa", "🐟", "Ce poisson peut respirer l’air et survivre dans la vase."], ["anaconda", "Anaconda", "🐍", "Un des serpents les plus lourds du monde, excellent nageur."], ["kinkajou", "Kinkajou", "🐾", "Sa queue lui sert de cinquième main pour s’accrocher aux branches."], ["pac", "Pak", "🐾", "Ce gros rongeur sort surtout la nuit pour manger des fruits tombés."]];
+const VILLAGES = ['Saint-Laurent-du-Maroni', 'Apatou', 'Grand-Santi', 'Papaïchton', 'Maripasoula', 'Twenké', 'Antecume-Pata'];
+const MIN_ANIMAL = 15; // minutes de calme (cumulées) pour qu'un animal s'installe pour de bon dans la forêt
+const rec = cid => ((D.prog ||= {})['rec_' + cid] ||= {cm:0, pir:0, voy:0, best:null, last:null, cartes:[], jet:0});
+const carteSuivante = R => CARTES.findIndex((c, i) => !R.cartes.includes(i));
+function gagnerCarte(R){ const i = carteSuivante(R); if (i >= 0) R.cartes.push(i); return i; }
+function fetePirogue(c, pct){ // appelé quand les résultats du Rapido sont enregistrés
+  const R = rec(c.id), avant = R.pir, pas = pct >= 80 ? 2 : pct >= 50 ? 1 : 0;
+  let a = avant + pas, arrive = false; if (a >= VILLAGES.length - 1) { arrive = a >= VILLAGES.length - 1 && avant < VILLAGES.length - 1; a = Math.min(a, VILLAGES.length - 1); }
+  const record = R.best == null || pct > R.best, progres = R.last != null && pct - R.last >= 20;
+  let jet = (record && R.best != null ? 1 : 0) + (progres ? 1 : 0) + (arrive ? 1 : 0);
+  const carte = pas > 0 ? gagnerCarte(R) : -1;
+  R.pir = a; if (arrive) R.voy++; if (record) R.best = pct; R.last = pct; R.jet += jet;
+  if (arrive && R.pir >= VILLAGES.length - 1) R.pir = 0; // nouveau voyage la fois suivante
+  D.live.fete = {t:Date.now(), cls:c.id, pct, de:avant, a, arrive, record:record && avant !== undefined, progres, jet, carte, best:R.best};
+  save('app/prog', D.prog); save('app/live', D.live);
+}
+function htmlRiviere(de, a, anim){ const P = [[8, 88], [25, 72], [39, 82], [53, 62], [66, 50], [80, 34], [93, 14]];
+  const d = 'M' + P.map(p => p.join(' ')).join(' L');
+  return `<svg viewBox="0 0 100 100" class="riv" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="none" stroke="#7FC4E8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#B9E2F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 3"/>
+    ${P.map((p, i) => `<g><circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${i <= a ? '#2E8B57' : '#fff'}" stroke="#1F6F3D" stroke-width="1"/><text x="${p[0] + [0, 0, 0, -5, 5, -5, 0][i]}" y="${p[1] + [9, -6, 9, -6, 8, -2, -6][i]}" font-size="3.8" font-weight="800" text-anchor="${['middle', 'middle', 'middle', 'end', 'start', 'end', 'middle'][i]}" fill="#1F3A5F" font-family="Nunito,Arial">${VILLAGES[i]}</text></g>`).join('')}
+    <g class="pirogue" data-de="${de}" data-a="${a}" transform="translate(${P[anim ? de : a][0]} ${P[anim ? de : a][1] - 3})"><path d="M-7 0q7 4 14 0l-2 2.6h-10z" fill="#8A4F1D"/><path d="M-1 -1l2-6 1 6" fill="#F28C28"/><circle cx="-3" cy="-1.6" r="1.4" fill="#3E2A1A"/><circle cx="3" cy="-1.6" r="1.4" fill="#3E2A1A"/></g></svg>`; }
+function animerPirogue(root){ const g = root.querySelector('.pirogue'); if (!g) return; const P = [[8, 88], [25, 72], [39, 82], [53, 62], [66, 50], [80, 34], [93, 14]], de = +g.dataset.de, a = +g.dataset.a; if (a <= de) return;
+  const t0 = performance.now(), dur = 1400 * (a - de); const f = t => { const k = Math.min(1, (t - t0) / dur), x = de + (a - de) * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2), i = Math.min(P.length - 2, Math.floor(x)), u = x - i;
+    g.setAttribute('transform', `translate(${P[i][0] + (P[i + 1][0] - P[i][0]) * u} ${P[i][1] + (P[i + 1][1] - P[i][1]) * u - 3 + Math.sin(t / 120) * .6})`); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+const htmlCarte = (i, grand) => { const c = CARTES[i]; if (!c) return ''; return `<div class="carte-a${grand ? ' grand' : ''}" style="--h:${(i * 47) % 360}"><span class="ca-e">${c[2]}</span><b>${c[1]}</b>${grand ? `<p>${c[3]}</p>` : ''}</div>`; };
+function confettis(el){ const C2 = ['#F28C28', '#2E8B57', '#0070C0', '#C00000', '#F2C200', '#8A4FA3']; let h = ''; for (let i = 0; i < 80; i++) h += `<i style="left:${Math.random() * 100}%;background:${C2[i % 6]};animation-delay:${Math.random() * .8}s;animation-duration:${2 + Math.random() * 1.5}s;transform:rotate(${Math.random() * 360}deg)"></i>`; const d = document.createElement('div'); d.className = 'confettis'; d.innerHTML = h; el.append(d); setTimeout(() => d.remove(), 4500); }
+let feteVue = 0;
+function rendreFete(){ const el = $('#eFete'), f = D.live.fete; if (!el) return;
+  const on = f && !f.vu && Date.now() - f.t < 120000 && (!D.live.cls || f.cls === D.live.cls);
+  el.hidden = !on; if (!on || feteVue === f.t) return; feteVue = f.t;
+  const R = rec(f.cls);
+  if (f.bilan) { el.innerHTML = `<div class="fete-in"><h2>Notre classe</h2><div class="fete-g"><div class="fete-riv">${htmlRiviere(R.pir, R.pir, false)}<p>La pirogue est à <b>${VILLAGES[R.pir]}</b>${R.voy ? ` · ${R.voy} voyage${R.voy > 1 ? 's' : ''} terminé${R.voy > 1 ? 's' : ''}` : ''}</p></div>
+      <div class="fete-d"><p class="fete-l">🌳 Forêt : <b>${Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL))} / ${ANIMAUX.length}</b> animaux installés · ${R.cm} min de calme</p><p class="fete-l">🏆 Record au Rapido : <b>${R.best ?? '–'} %</b></p><p class="fete-l">🎟 Jeux gagnés : <b>${R.jet}</b></p><div class="album">${R.cartes.map(i => htmlCarte(i)).join('') || '<p class="fete-l">Pas encore de carte : elles se gagnent en faisant avancer la pirogue.</p>'}</div></div></div><p class="fete-x">Touche l’écran pour revenir à la diapo</p></div>`; return; }
+  el.innerHTML = `<div class="fete-in"><h2>Rapido : ${f.pct} % de bonnes réponses</h2><div class="fete-g"><div class="fete-riv">${htmlRiviere(f.de, f.a, true)}<p>${f.a > f.de ? `La pirogue avance jusqu’à <b>${VILLAGES[f.a]}</b> !` : 'La pirogue reste à quai : au prochain Rapido, on avance !'}${f.arrive ? ' <b>Arrivée à Antecume-Pata : voyage terminé !</b>' : ''}</p></div>
+    <div class="fete-d">${f.record ? `<div class="fete-rec">🏆 Nouveau record : ${f.pct} %</div>` : f.best != null ? `<p class="fete-l">Record à battre : <b>${f.best} %</b></p>` : ''}${f.progres ? '<div class="fete-rec pro">📈 Gros progrès depuis le dernier Rapido !</div>' : ''}
+    ${f.carte >= 0 ? `<p class="fete-l">Nouvelle carte pour l’album :</p>${htmlCarte(f.carte, true)}` : ''}${f.jet ? `<div class="fete-jet">🎟 ${f.jet} jeu${f.jet > 1 ? 'x' : ''} gagné${f.jet > 1 ? 's' : ''} : vous choisirez un jeu en classe !</div>` : ''}</div></div><p class="fete-x">Touche l’écran pour revenir à la diapo</p></div>`;
+  animerPirogue(el); if (f.record || f.arrive || f.jet) confettis(el);
+}
 const rapidoId = c => niveauDe(c) ? 'rapido-' + niveauDe(c) : null;
 const rapidosDe = c => { const rj = deckRj(c); return rj ? [rj] : ((c && D.chap[rapidoId(c)]?.decks) || []); };
 /* ---------- Rapido adaptatif : banque de questions, bonnes réponses comptées, les notions ratées reviennent plus souvent ---------- */
@@ -4656,7 +4780,9 @@ function enregistrerRap(){ const r = D.live.rj, c = D.cls[r?.cls]; if (!r || !c)
   const S = rst(c.id);
   r.it.forEach((x, k) => { const v = r.res[k]; if (v == null) return; const s = S[x.t] ||= {ok:0, tot:0, b:1, n:0};
     s.ok += v; s.tot += r.sur; s.n = (s.n || 0) + 1; s.last = r.jour; s.b = v / r.sur >= 0.5 ? Math.min(5, (s.b || 1) + 1) : 1; });
-  r.fait = true; save('app/prog', D.prog); save('app/live', D.live); rendre(); }
+  r.fait = true; save('app/prog', D.prog);
+  const tot = r.it.reduce((a, x, k) => a + (r.res[k] ?? 0), 0), nq = r.it.filter((x, k) => r.res[k] != null).length; if (nq) fetePirogue(c, Math.round(tot / (r.sur * nq) * 100)); else save('app/live', D.live);
+  rendre(); }
 const CHRONO = {};
 async function tableauRap(host, boite, d, m, v){
   const r = D.live.rj, cle = d.id + v; if (!r) return;
@@ -4974,7 +5100,7 @@ const aVenir = cls => D.dev.filter(d => d.cls === cls && d.date >= TODAY()).sort
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6391,6 +6517,7 @@ document.getElementById('ecran').addEventListener('pointerdown', () => { if (!so
 $('#eSon').addEventListener('click', e => { e.stopPropagation(); activerSon(); });
 $('#stage').addEventListener('click', e => {
   if (e.target.id === 'eSon') return;
+  if (!$('#eFete').hidden) { if (D.live.fete) { D.live.fete.vu = true; save('app/live', D.live); } $('#eFete').hidden = true; return; }
   if (!$('#eTirage').hidden) { $('#eTirage').hidden = true; return; }
   if (D.live.showPlan) { D.live.showPlan = false; save('app/live', D.live); rendre(); return; }
 });
@@ -6567,7 +6694,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796508148',t0=Date.now(),vue=false;
+<script>(function(){var V='1796509548',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;

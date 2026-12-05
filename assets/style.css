@@ -490,3 +490,11 @@ details.notion summary::-webkit-details-marker { display: none; }
 .hors-ligne p { margin: 0 0 8px; }
 .hors-ligne button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 0; background: #2E8B57; color: #fff; cursor: pointer; }
 .hors-ligne button:disabled { opacity: .6; cursor: default; }
+
+/* cartes animaux */
+.carte-a{width:120px;aspect-ratio:3/4;border-radius:14px;background:linear-gradient(160deg,hsl(var(--h) 70% 92%),hsl(var(--h) 60% 80%));border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;text-align:center}
+.carte-a .ca-e{font-size:40px}.carte-a b{font-weight:800;font-size:13px;line-height:1.15}.carte-a small{font-size:10.5px;color:#556;font-weight:700}
+.carte-a.grand{width:min(300px,90%);aspect-ratio:auto;padding:18px;margin:10px auto;animation:retourne .9s both}.carte-a.grand .ca-e{font-size:64px}.carte-a.grand b{font-size:20px}.carte-a.grand p{margin:0;font-size:15px;line-height:1.35}
+.carte-a.vide{background:#eef2ef;border-style:dashed;border-color:#cfd9d2;box-shadow:none}.carte-a.vide .ca-e{filter:grayscale(1);opacity:.25}
+@keyframes retourne{0%{transform:rotateY(90deg) scale(.7)}100%{transform:none}}
+.album-site{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;justify-items:center}
