@@ -49,6 +49,7 @@ if (cur) h += tuile(`exercices.html?c=${n.enCours}&p=1#lecon`, '💡', 'Cours in
 if (cur) h += tuile(`chapitre.html?c=${n.enCours}`, '✏️', 'Exercices interactifs', 'corrigés pas à pas');
 h += tuile(`topchrono.html?n=${k}`, '⏱', 'Top Chrono', '5 questions · 6 min');
 if (typeof AUTO_FICHES !== 'undefined' && AUTO_FICHES[k]) h += tuile(`automatismes.html?n=${k}`, '📄', 'Automatisme', 'de la semaine');
+h += tuile('cahier.html', '📒', 'Cahier de texte', 'devoirs et contrôles');
 h += tuile('cartes.html', '🦋', 'Mon album', 'mes cartes gagnées');
 h += '</div>';
 if (prog.length) {

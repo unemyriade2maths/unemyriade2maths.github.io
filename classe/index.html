@@ -547,6 +547,21 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fete-riv{padding:0!important;overflow:hidden}.fete-riv svg{display:block;border-radius:20px 20px 0 0}.fete-riv p{padding:8px 10px 10px}
 .riv .drap{animation:drap 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}@keyframes drap{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-8deg) scaleX(.85)}}
 .riv .vent path{opacity:0;animation:vent 1.8s ease-in-out infinite}@keyframes vent{0%{opacity:0;transform:translateX(20px)}30%{opacity:.95}100%{opacity:0;transform:translateX(-30px)}}
+
+.rs-g{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(30%,190px),1fr));gap:1.4cqmin;padding:1.4cqmin;align-content:center;overflow:auto}
+.rs-c{background:#fff;border-radius:14px;border-top:6px solid var(--c);box-shadow:0 3px 10px rgba(0,0,0,.1);padding:1.2cqmin 1cqmin;display:flex;flex-direction:column;align-items:center;gap:.4cqmin;text-align:center;animation:rsIn .5s var(--d) both}
+.rs-e{font-size:7cqmin;line-height:1}.rs-c small{font:800 clamp(10px,2.6cqmin,20px) Nunito,sans-serif;color:#556}.rs-c b{font:900 clamp(14px,4.4cqmin,38px) Nunito,sans-serif;color:var(--c)}
+@keyframes rsIn{from{transform:rotateY(90deg)}to{transform:none}}
+.mt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqmin;padding:1cqmin;min-height:0;background:linear-gradient(#fff,color-mix(in srgb,var(--c) 10%,#fff))}
+.mt-svg{width:100%;flex:1;min-height:0}.mt b{font:900 clamp(18px,8cqmin,70px) Nunito,sans-serif;color:var(--c);line-height:1}.mt p{margin:0;font:800 clamp(12px,3.6cqmin,30px) Nunito,sans-serif;color:#2C3440;text-align:center}
+.gp-g{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(24%,170px),1fr));gap:1.2cqmin;padding:1.2cqmin;align-content:start;overflow:auto}
+.gp-c{background:color-mix(in srgb,var(--c) 10%,#fff);border:3px solid var(--c);border-radius:16px;padding:1cqmin;display:flex;flex-direction:column;gap:.5cqmin;animation:gpIn .45s var(--d) both}
+.gp-c b{font:900 clamp(12px,3.2cqmin,26px) Nunito,sans-serif;color:#fff;background:var(--c);border-radius:10px;padding:.3cqmin 1cqmin;text-align:center}.gp-c span{font:800 clamp(12px,3.2cqmin,28px) Nunito,sans-serif;color:#1F2A37;text-align:center}
+@keyframes gpIn{from{transform:translateY(20px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.gp-vide{margin:auto;font:700 16px Nunito,sans-serif;color:#667;text-align:center}
+.vd{flex:1;width:100%;min-height:0;border:0;background:#000;display:block}.vd-vide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:800 clamp(13px,3.4cqmin,24px) Nunito,sans-serif;color:#556;padding:2cqmin;gap:6px}
+.vd-mini{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;min-height:0}.vd-mini img{max-width:100%;max-height:100%;opacity:.85}.vd-mini span{position:absolute;font-size:30px;color:#fff;background:#C00000;border-radius:14px;padding:2px 16px}
+.cdt-ok{color:var(--vert);font-weight:800}.cdt-ko{color:#B8323A;font-weight:800}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -797,6 +812,11 @@ body.mini #eMascotte{display:none}
       <button class="btn plein" id="dAjout" type="button">Ajouter</button>
     </div>
     <div class="bloc"><h3>À venir</h3><ul class="items" id="dListe"></ul></div>
+    <div class="bloc"><h3>Cahier de texte sur le site élèves</h3><p class="aide" id="cdtEtat"></p>
+      <div class="ligne-flex"><button class="btn mini plein" id="cdtPub" type="button">Publier maintenant</button></div>
+      <details class="aide" id="cdtCle"><summary>Relier l’application au site (une seule fois)</summary>
+        <ol style="margin:8px 0;padding-left:20px;line-height:1.5"><li>Sur github.com (compte unemyriade2maths) : photo de profil → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li><li>Nom : « Cahier de texte », expiration : 1 an. <b>Repository access</b> : <i>Only select repositories</i> → unemyriade2maths.github.io.</li><li><b>Permissions</b> → <b>Contents</b> : <i>Read and write</i>. Puis <b>Generate token</b> et copie la clé.</li><li>Colle-la ci-dessous. Elle reste sur cet appareil seulement.</li></ol>
+        <div class="ligne-flex"><input type="password" id="cdtTok" placeholder="github_pat_…" style="flex:1;min-width:180px"><button class="btn mini plein" id="cdtRelier" type="button">Relier</button></div></details></div>
   </div>
 
   <!-- Bilan -->
@@ -4191,6 +4211,10 @@ const ICO = (() => { const V = '#1F6F3D', O = '#F28C28', B = '#3A6FB0', w = c =>
     des:w(`<rect x="5" y="14" width="20" height="20" rx="4" stroke="${V}"/><rect x="23" y="6" width="20" height="20" rx="4" fill="#fff" stroke="${O}"/><circle cx="11" cy="20" r="1.8" fill="${V}"/><circle cx="19" cy="28" r="1.8" fill="${V}"/><circle cx="33" cy="16" r="1.8" fill="${O}"/>`),
     sondage:w(`<path d="M6 42h36" stroke="${V}"/><rect x="9" y="24" width="7" height="18" fill="${O}" stroke="none"/><rect x="20" y="12" width="7" height="30" fill="${V}" stroke="none"/><rect x="31" y="30" width="7" height="12" fill="${B}" stroke="none"/>`),
     date:w(`<rect x="6" y="9" width="36" height="33" rx="4" stroke="${V}"/><path d="M6 18h36" stroke="#B8323A" stroke-width="5"/><path d="M15 5v8M33 5v8" stroke="${V}"/><text x="24" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="${V}" stroke="none">5</text>`),
+    resp:w(`<rect x="6" y="10" width="36" height="32" rx="4" fill="#FFF7D6" stroke="${O}"/><path d="M14 6v8M34 6v8" stroke="${O}"/><circle cx="17" cy="24" r="4" fill="${V}" stroke="none"/><path d="M11 36q6-8 12 0" fill="${V}" stroke="none"/><path d="M27 22h9M27 29h9M27 36h6" stroke="${B}" stroke-width="2.5"/>`),
+    mode:w(`<circle cx="15" cy="15" r="5" fill="#E0AC69" stroke="none"/><circle cx="33" cy="15" r="5" fill="#8D5524" stroke="none"/><path d="M7 32q0-10 8-10t8 10M25 32q0-10 8-10t8 10" fill="${B}" stroke="none"/><rect x="4" y="33" width="40" height="6" rx="2" fill="#C99A5B" stroke="none"/>`),
+    groupes:w(`<circle cx="12" cy="13" r="4" fill="${V}" stroke="none"/><circle cx="12" cy="27" r="4" fill="${V}" stroke="none"/><circle cx="36" cy="13" r="4" fill="${O}" stroke="none"/><circle cx="36" cy="27" r="4" fill="${O}" stroke="none"/><path d="M24 6v36" stroke="${B}" stroke-dasharray="3 4"/><circle cx="12" cy="40" r="3" fill="${V}" stroke="none"/><circle cx="36" cy="40" r="3" fill="${O}" stroke="none"/>`),
+    video:w(`<rect x="4" y="9" width="40" height="30" rx="6" fill="#FDE3E3" stroke="#C00000"/><path d="M20 17v14l12-7Z" fill="#C00000" stroke="#C00000"/>`),
     dessin:w(`<rect x="4" y="8" width="40" height="30" rx="3" stroke="${V}"/><path d="M10 30c6-12 10 4 16-8s8 2 12-2" stroke="${B}"/><path d="M32 42l10-10" stroke="${O}" stroke-width="4"/>`),
     formes:w(`<path d="M12 6l9 15H3Z" fill="${O}" stroke="${O}"/><rect x="26" y="7" width="15" height="15" fill="${B}" stroke="${B}"/><circle cx="14" cy="35" r="8" fill="#2E8B57" stroke="none"/><path d="M33 26l9 6-3 11h-12l-3-11Z" fill="#8A4FA3" stroke="none"/>`),
   }; })();
@@ -4216,10 +4240,14 @@ const FLOT = {
   des:{t:'Dés', g:'v', w:30, h:26, o:() => ({n:2, v:[3, 5], t:0})},
   sondage:{t:'Sondage', g:'v', w:44, h:44, o:() => ({q:'', v:{A:0, B:0, C:0, D:0}})},
   date:{t:'Date du jour', g:'v', w:22, h:34, o:() => ({})},
+  resp:{t:'Responsabilités', g:'v', w:62, h:56, o:() => ({jobs:'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents', a:[], t:0})},
+  mode:{t:'Mode de travail', g:'v', w:40, h:56, o:() => ({m:'seul'})},
+  groupes:{t:'Faire des groupes', g:'v', w:72, h:62, o:() => ({par:4, g:[], t:0})},
+  video:{t:'Lecteur vidéo', g:'v', w:56, h:58, o:() => ({url:'', loc:'', cmd:'', ct:0})},
   dessin:{t:'Tableau blanc', g:'t', w:60, h:62, o:() => ({fond:'quad', tr:[], s:'n'})},
   formes:{t:'Formes', g:'t', w:50, h:50, o:() => ({p:[]})},
 };
-const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['voix', 'feu', 'tirage', 'des', 'sondage', 'date']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
+const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
 const flots = () => (D.live.flot || []).filter(f => FLOT[f.type]);
 function majFlot(id, fn){ const L = (D.live.flot ||= []), x = L.find(y => y.id === id); if (!x) return; fn(x); save('app/live', D.live); }
 function ajouterFlot(type, extra = {}){
@@ -4367,7 +4395,53 @@ function svgInstrument(t, o){
       <text x="${o.cer ? P[0] : 0}" y="${o.cer ? dy + e + 28 : dy + 30}" text-anchor="middle" font-size="16" font-weight="800" fill="#1F3A5F" font-family="Arial">écartement : ${String(r).replace('.', ',')} cm</text>${ROTK(-110, -40)}</svg>`; }
   return '';
 }
+
+const RESP_IC = [[/ramass/i, '📥'], [/copie|distrib/i, '📄'], [/secr|date/i, '✍️'], [/tableau|effac/i, '🧽'], [/temps|chrono|heure/i, '⏱️'], [/absent|cours/i, '📚'], [/mat[ée]riel|range/i, '📐'], [/lumi/i, '💡'], [/fen[êe]tre/i, '🪟'], [/porte/i, '🚪'], [/calcul/i, '🧮'], [/silence|bruit/i, '🤫']];
+const respIc = j => (RESP_IC.find(([r]) => r.test(j)) || [0, '⭐'])[1];
+const respJobs = o => String(o.jobs || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).slice(0, 12);
+const MODES = [['seul', 'Seul', 'Je travaille seul, en silence', '#2E8B57'], ['deux', 'À deux', 'Je chuchote avec mon voisin', '#3A6FB0'], ['groupe', 'En groupe', 'On parle à voix basse dans le groupe', '#8A4FA3'], ['classe', 'Toute la classe', 'Je lève la main pour parler', '#F28C28'], ['ecoute', 'J’écoute', 'Stylo posé, les yeux vers le tableau', '#C00000']];
+const enfant = (x, y, k, peau, haut, chev, bras) => `<g transform="translate(${x} ${y}) scale(${k})">${bras ? `<path d="M7 16q7-10 5-25" stroke="${haut}" stroke-width="5.5" stroke-linecap="round" fill="none"/><circle cx="12" cy="-10" r="3.2" fill="${peau}"/>` : ''}<path d="M-12 31q0-19 12-19t12 19Z" fill="${haut}"/><circle r="9.5" fill="${peau}"/><path d="M-9.6 -1q0-12 9.6-12t9.6 12q-3-6.5-9.6-6.5t-9.6 6.5Z" fill="${chev}"/><circle cx="-3.2" cy="1.5" r="1.2" fill="#2C2C2C"/><circle cx="3.2" cy="1.5" r="1.2" fill="#2C2C2C"/><path d="M-3 5q3 2.6 6 0" stroke="#2C2C2C" stroke-width="1.1" fill="none" stroke-linecap="round"/></g>`;
+const table = (x, w, y = 86) => `<rect x="${x}" y="${y}" width="${w}" height="7" rx="2" fill="#C99A5B"/><rect x="${x + 4}" y="${y + 7}" width="4" height="16" fill="#9C7240"/><rect x="${x + w - 8}" y="${y + 7}" width="4" height="16" fill="#9C7240"/>`;
+const bulle = (x, y, t, c = '#fff') => `<g transform="translate(${x} ${y})"><path d="M-14 -9h28a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-16l-6 6v-6h-6a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5Z" fill="${c}" stroke="#C9D3CC" stroke-width="1"/><text y="3.5" font-size="10" font-weight="900" text-anchor="middle" fill="#556" font-family="Nunito,Arial">${t}</text></g>`;
+function sceneMode(m){ const P = ['#E0AC69', '#8D5524', '#C68642', '#5C3A21'], H = ['#2E8B57', '#3A6FB0', '#F28C28', '#8A4FA3'], C = ['#2C1B10', '#3B2416', '#6B3E1E', '#1A1A1A'];
+  const cahier = (x, y = 82) => `<rect x="${x}" y="${y}" width="22" height="5" rx="1" fill="#fff" stroke="#9fb3c8" stroke-width=".8"/>`;
+  let g = '';
+  if (m === 'seul') g = enfant(100, 52, 1.55, P[0], H[0], C[0]) + table(55, 90) + cahier(89) + '<path d="M118 84l10-12" stroke="#F2C200" stroke-width="3" stroke-linecap="round"/>' + bulle(150, 28, '🤫');
+  if (m === 'deux') g = enfant(76, 54, 1.4, P[1], H[1], C[1]) + enfant(124, 54, 1.4, P[2], H[2], C[2]) + table(40, 120) + cahier(65) + cahier(113) + bulle(100, 24, 'chut…');
+  if (m === 'groupe') g = enfant(62, 50, 1.1, P[3], H[3], C[3]) + enfant(92, 44, 1.1, P[0], H[0], C[0]) + enfant(122, 44, 1.1, P[1], H[2], C[1]) + enfant(150, 50, 1.1, P[2], H[1], C[2]) + '<ellipse cx="106" cy="92" rx="66" ry="10" fill="#C99A5B"/><rect x="102" y="98" width="8" height="16" fill="#9C7240"/>' + bulle(106, 18, '💬 tout bas');
+  if (m === 'classe') g = enfant(100, 54, 1.55, P[2], H[3], C[2], true) + table(55, 90) + cahier(89) + bulle(152, 30, '✋');
+  if (m === 'ecoute') g = '<rect x="18" y="14" width="88" height="52" rx="4" fill="#2F5D46" stroke="#9C7240" stroke-width="3"/><path d="M30 30h40M30 40h56M30 50h30" stroke="#E8F3EC" stroke-width="2.5" stroke-linecap="round"/>' + enfant(150, 58, 1.35, P[1], H[0], C[1]) + table(112, 76) + '<path d="M128 84.5h20" stroke="#F2C200" stroke-width="3" stroke-linecap="round"/>' + bulle(150, 22, '👀');
+  return `<svg viewBox="0 0 200 118" class="mt-svg">${g}</svg>`; }
+const ytId = u => (String(u || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+const VIDLOC = {};
+const GRCOUL = ['#2E8B57', '#3A6FB0', '#F28C28', '#8A4FA3', '#C00000', '#0F7A7A', '#B8860B', '#E2557A', '#556B2F', '#1F3A5F'];
+function corpsVie(f){ const o = f.o;
+  if (f.type === 'resp') { const J = respJobs(o), A = new Map((o.a || []).map(x => [x.j, x.n]));
+    return `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="jobs" value="${esc(o.jobs)}" placeholder="Les métiers, séparés par des virgules"><button class="fl-b on" data-fresp="1" type="button">Tirer au sort</button><button class="fl-b" data-frespz="1" type="button">Vider</button></div>
+      <div class="rs-g" data-k="${o.t}">${J.map((j, i) => `<div class="rs-c" style="--c:${GRCOUL[i % GRCOUL.length]};--d:${i * 110}ms"><span class="rs-e">${respIc(j)}</span><small>${esc(j)}</small><b>${esc(A.get(j) ? prenom(A.get(j)) : '…')}</b></div>`).join('')}</div>`; }
+  if (f.type === 'mode') { const M = MODES.find(x => x[0] === o.m) || MODES[0];
+    return `<div class="fl-barre">${MODES.map(([k, l]) => `<button class="fl-b${o.m === k ? ' on' : ''}" data-fmode="${k}" type="button">${l}</button>`).join('')}</div><div class="mt" style="--c:${M[3]}">${sceneMode(M[0])}<b>${M[1]}</b><p>${M[2]}</p></div>`; }
+  if (f.type === 'groupes') { const G = o.g || [];
+    return `<div class="fl-barre">${[2, 3, 4, 5, 6].map(n => `<button class="fl-b${o.par === n ? ' on' : ''}" data-fpar="${n}" type="button">par ${n}</button>`).join('')}<button class="fl-b on" data-fgrp="1" type="button">Faire les groupes</button></div>
+      <div class="gp-g" data-k="${o.t}">${G.length ? G.map((g, i) => `<div class="gp-c" style="--c:${GRCOUL[i % GRCOUL.length]};--d:${i * 90}ms"><b>Groupe ${i + 1}</b>${g.map(n => `<span>${esc(prenom(n))}</span>`).join('')}</div>`).join('') : `<p class="gp-vide">${cc() ? 'Choisis la taille des groupes, puis « Faire les groupes ».' : 'Choisis d’abord une classe.'}</p>`}</div>`; }
+  if (f.type === 'video') { const id = ytId(o.url), direct = /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(o.url || ''), loc = o.loc && VIDLOC[f.id], grand = vue === 'ecran' && !MINI;
+    const barre = `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="url" value="${esc(o.url)}" placeholder="Colle un lien YouTube…">${vue === 'ecran' && !MINI ? '<label class="fl-b">📁 Fichier<input type="file" accept="video/*" data-fvfile="1" hidden></label>' : ''}<button class="fl-b" data-fvid="play" type="button">▶ Lecture</button><button class="fl-b" data-fvid="pause" type="button">⏸ Pause</button></div>`;
+    let corps = '<div class="vd-vide">🎬<br>Colle un lien YouTube, ou choisis un fichier vidéo sur l’ordinateur de la classe.</div>';
+    if (id) corps = grand ? `<iframe class="vd" src="https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>` : `<div class="vd-mini"><img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" alt=""><span>▶</span></div>`;
+    else if (direct || loc) corps = grand ? `<video class="vd" src="${esc(loc || o.url)}" controls playsinline></video>` : `<div class="vd-vide">🎬 ${esc(o.loc || 'Vidéo')}<br><small>sur l’écran de la classe</small></div>`;
+    else if (o.loc) corps = `<div class="vd-vide">🎬 ${esc(o.loc)}<br><small>Le fichier est sur l’ordinateur de la classe.</small></div>`;
+    return barre + corps; }
+  return '';
+}
+function tirerResp(f){ const c = cc(); if (!c) return toast('Choisis d’abord une classe.'); const L = eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n)), J = respJobs(f.o); if (!L.length || !J.length) return;
+  const cle = 'resp_' + c.id; let H = D.prog[cle] || []; let R = L.filter(n => !H.includes(n)); if (R.length < J.length) { H = []; R = L.slice(); }
+  for (let i = R.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [R[i], R[k]] = [R[k], R[i]]; }
+  f.o.a = J.map((j, i) => ({j, n:R[i] || ''})); f.o.t = Date.now(); D.prog[cle] = [...H, ...f.o.a.map(x => x.n)]; save('app/prog', D.prog); }
+function fairGroupes(f){ const c = cc(); if (!c) return toast('Choisis d’abord une classe.'); const L = eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n)); if (!L.length) return;
+  for (let i = L.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [L[i], L[k]] = [L[k], L[i]]; }
+  const n = Math.max(1, Math.round(L.length / f.o.par)), G = Array.from({length:n}, () => []); L.forEach((x, i) => G[i % n].push(x)); f.o.g = G; f.o.t = Date.now(); }
 function corpsFlot2(f){
+  if (['resp', 'mode', 'groupes', 'video'].includes(f.type)) return corpsVie(f);
   const o = f.o, tourne = `<button class="fl-b" data-frot="-1" type="button" title="Tourner de 1°">↺</button><b class="fl-nb">${((Math.round(o.a) % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button" title="Tourner de 1°">↻</button><button class="fl-b" data-frot0="1" type="button">Droit</button>`;
   if (['regle', 'equerre', 'rapp'].includes(f.type)) return `<div class="fl-barre">${tourne}</div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument(f.type, o)}</div>`;
   if (f.type === 'compas') return `<div class="fl-barre">${tourne}<span class="fl-sep"></span><button class="fl-b" data-fcr="-0.5" type="button">−</button><b class="fl-nb">${o.r} cm</b><button class="fl-b" data-fcr="0.5" type="button">+</button><button class="fl-b${o.cer ? ' on' : ''}" data-fcer="1" type="button">Cercle</button></div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument('compas', o)}</div>`;
@@ -4460,10 +4534,13 @@ function rendreFlotsEcran(){
     w.classList.toggle('bas', f.y < 9);
     w.style.left = f.x + '%'; w.style.top = f.y + '%';
     w.style.width = f.w + '%'; w.style.height = f.h + '%';
-    const sig = JSON.stringify(f.o);
+    const sig = JSON.stringify(f.type === 'video' ? {u:f.o.url, l:f.o.loc} : f.o);
     const ae = document.activeElement, dedans = w.contains(ae) && ae.tagName === 'INPUT';
     if (w.dataset.sig !== sig && !(dedans && !ae.dataset.fv)) { w.dataset.sig = sig; const P = partsFlot(f); if (!dedans) w.querySelector('.fl-reg').innerHTML = P.barre; w.querySelector('.fl-corps').innerHTML = P.objet; }
     w.classList.toggle('fl-nu', !!FLOT[f.type].nu); w.dataset.type = f.type;
+    if (f.type === 'video' && f.o.ct && w.dataset.ct !== String(f.o.ct)) { const prem = !w.dataset.ct; w.dataset.ct = f.o.ct; if (!prem || Date.now() - f.o.ct < 5000) { const v = w.querySelector('video.vd'), fr = w.querySelector('iframe.vd');
+      if (v) f.o.cmd === 'play' ? v.play().catch(() => {}) : v.pause();
+      if (fr) fr.contentWindow?.postMessage(JSON.stringify({event:'command', func:f.o.cmd === 'play' ? 'playVideo' : 'pauseVideo', args:[]}), '*'); } }
   }
   requestAnimationFrame(peindreTB);
   // tirage au sort : les prénoms défilent puis s'arrêtent sur l'élève tiré
@@ -4476,6 +4553,7 @@ function saisieFlot(e){ const c = e.target.closest('[data-fv]'); if (!c) return;
     const ap = box.querySelector('.ou-apercu'); if (ap && f) ap.innerHTML = partsFlot(f).objet; }, 350); }
 $('#oEcranBox').addEventListener('toggle', () => { if ($('#oEcranBox').open) rendreOutilsTel(); });
 $('#oOuverts').addEventListener('input', saisieFlot); $('#oOuverts').addEventListener('change', e => { const c = e.target.closest('input[data-fphr]'); if (c) actionFlot(c.closest('[data-fid]').dataset.fid, c); }); $('#eFlots').addEventListener('input', saisieFlot);
+$('#eFlots').addEventListener('change', e => { const i = e.target.closest('input[data-fvfile]'); if (!i || !i.files[0]) return; const id = i.closest('.fl').dataset.id; VIDLOC[id] = URL.createObjectURL(i.files[0]); majFlot(id, f => { f.o.loc = i.files[0].name; f.o.url = ''; }); rendre(); });
 $('#oOuverts').addEventListener('click', e => { const a = e.target.closest('.ou-apercu'); if (!a) return; e.stopPropagation(); actionFlot(a.closest('[data-fid]').dataset.fid, e.target); });
 /* une action sur un outil (depuis l'écran ou la télécommande) */
 function actionFlot(id, t){
@@ -4513,6 +4591,12 @@ function actionFlot(id, t){
   if (b.dataset.ffeu) return go(f => { f.o.c = {v:'o', o:'r', r:'v'}[f.o.c] || 'v'; });
   if (b.dataset.ftir) return go(f => { const L = eleves(cc()).map(n => (n || '').trim()).filter(n => n && !estAesh(n)); let R = L.filter(n => !f.o.deja.includes(n)); if (!R.length) { f.o.deja = []; R = L; } if (!R.length) return; f.o.nom = R[Math.floor(Math.random() * R.length)]; f.o.deja.push(f.o.nom); f.o.t = Date.now(); });
   if (b.dataset.ftirz) return go(f => { f.o.deja = []; f.o.nom = ''; });
+  if (b.dataset.fresp) return go(tirerResp);
+  if (b.dataset.frespz) return go(f => { f.o.a = []; });
+  if (b.dataset.fmode) return go(f => { f.o.m = b.dataset.fmode; });
+  if (b.dataset.fpar) return go(f => { f.o.par = +b.dataset.fpar; });
+  if (b.dataset.fgrp) return go(fairGroupes);
+  if (b.dataset.fvid) return go(f => { f.o.cmd = b.dataset.fvid; f.o.ct = Date.now(); });
   if (b.dataset.fdn) return go(f => { f.o.n = +b.dataset.fdn; });
   if (b.dataset.fde) return go(f => { f.o.v = [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6)); f.o.t = Date.now(); });
   if (b.dataset.fvote) return go(f => { f.o.v[b.dataset.fvote]++; });
@@ -5655,6 +5739,7 @@ function rendreTel(){
   }
   if (onglet === 'plan') { pucesClasses('#tClasses2', D.live.cls); pucesModes('#tModes2'); }
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
+  try { suivreCahier(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
   if (onglet === 'outils') rendreOutilsTel();
   if (onglet === 'progression') rendreProgression();
@@ -5765,7 +5850,34 @@ function rendreFiche(){
     <button class="btn" data-f="annuler" type="button">Annuler la dernière action</button></div>`;
 }
 
+
+/* ---------- Cahier de texte publié sur le site élèves (fichier cahier.json du site) ---------- */
+const CDT_URL = 'https://api.github.com/repos/unemyriade2maths/unemyriade2maths.github.io/contents/cahier.json';
+const cdtTok = () => { try { return localStorage.getItem('ghCahier') || ''; } catch (e) { return ''; } };
+const cdtLire = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+function cdtDonnees(){ const lim = (() => { const d = new Date(); d.setDate(d.getDate() - 14); return iso(d); })(), c = {};
+  D.dev.filter(d => d.date >= lim && D.cls[d.cls]).sort((a, b) => a.date.localeCompare(b.date)).forEach(d => (c[d.cls] = c[d.cls] || []).push({d:d.date, t:d.type, x:d.text}));
+  return c; }
+let cdtT = null, cdtEnCours = false;
+async function publierCahier(manuel){ const tok = cdtTok(); if (!tok) { if (manuel) { $('#cdtCle').open = true; toast('Relie d’abord l’application au site.'); } return; }
+  if (cdtEnCours) return; cdtEnCours = true; const c = cdtDonnees(), sig = JSON.stringify(c);
+  try { const H = {Authorization:'Bearer ' + tok, Accept:'application/vnd.github+json'};
+    for (let essai = 0; essai < 2; essai++) {
+      const g = await fetch(CDT_URL + '?t=' + Date.now(), {headers:H, cache:'no-store'}); if (g.status === 401 || g.status === 403) throw new Error('cle');
+      const sha = g.ok ? (await g.json()).sha : undefined, corps = JSON.stringify({maj:new Date().toISOString(), c}, null, 1);
+      const r = await fetch(CDT_URL, {method:'PUT', headers:H, body:JSON.stringify({message:'Cahier de texte', content:btoa(unescape(encodeURIComponent(corps))), sha})});
+      if (r.ok) { localStorage.setItem('cahierSig', sig); localStorage.setItem('cahierMaj', new Date().toISOString()); if (manuel) toast('Cahier de texte publié : visible sur le site dans 1 minute.'); break; }
+      if (r.status === 401 || r.status === 403) throw new Error('cle'); if (r.status !== 409 && r.status !== 422) throw new Error('http ' + r.status); }
+  } catch (e) { localStorage.setItem('cahierErr', e.message === 'cle' ? 'La clé n’est plus valable : refais l’étape « Relier ».' : 'Pas de connexion : la publication se fera plus tard.'); if (manuel) toast(cdtLire('cahierErr')); cdtEnCours = false; etatCahier(); return; }
+  localStorage.removeItem('cahierErr'); cdtEnCours = false; etatCahier(); }
+function etatCahier(){ const el = $('#cdtEtat'); if (!el) return; const tok = cdtTok(), maj = cdtLire('cahierMaj'), err = cdtLire('cahierErr');
+  el.innerHTML = !tok ? '<span class="cdt-ko">Pas encore relié au site.</span> Les devoirs ajoutés ici n’apparaissent pas encore sur le site.'
+    : err ? `<span class="cdt-ko">${esc(err)}</span>` : maj ? `<span class="cdt-ok">✓ Relié.</span> Dernière publication : ${new Date(maj).toLocaleString('fr-FR', {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})}. Chaque ajout ou retrait est publié tout seul.` : '<span class="cdt-ok">✓ Relié.</span> Première publication en cours…'; }
+function suivreCahier(){ if (!cdtTok() || MINI) return; const sig = JSON.stringify(cdtDonnees()); if (sig === cdtLire('cahierSig')) return; clearTimeout(cdtT); cdtT = setTimeout(() => publierCahier(false), 2500); }
+document.addEventListener('click', e => { if (e.target.id === 'cdtPub') publierCahier(true);
+  if (e.target.id === 'cdtRelier') { const v = $('#cdtTok').value.trim(); if (!/^(github_pat_|ghp_)/.test(v)) return toast('Colle la clé qui commence par github_pat_'); localStorage.setItem('ghCahier', v); $('#cdtTok').value = ''; $('#cdtCle').open = false; publierCahier(true); } });
 function rendreAgenda(){
+  etatCahier(); suivreCahier();
   const sel = $('#dClasse'), v = sel.value || D.live.cls;
   sel.innerHTML = classes().map(c => `<option value="${c.id}"${c.id === v ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
   if (!$('#dDate').value) $('#dDate').value = TODAY();
@@ -6737,7 +6849,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796510544',t0=Date.now(),vue=false;
+<script>(function(){var V='1796513416',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;

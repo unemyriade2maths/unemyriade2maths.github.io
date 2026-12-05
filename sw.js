@@ -1,6 +1,6 @@
 // Mode hors ligne du site : garde les pages et fichiers dans le téléphone.
 // Liste et version mises à jour par outils/maj-hors-ligne.sh
-const VERSION = "202612052225";
+const VERSION = "202612052330";
 const SITE = "site-" + VERSION;
 const VOIX = "voix-v1"; // les voix (audio/) sont gardées d'une version à l'autre
 const FICHIERS = [
@@ -13,6 +13,7 @@ const FICHIERS = [
   "assets/audio.js",
   "assets/automaths.js",
   "assets/bilans.js",
+  "assets/cartes.js",
   "assets/catalogue.js",
   "assets/clavier.js",
   "assets/contact.js",
@@ -40,6 +41,7 @@ const FICHIERS = [
   "bac.html",
   "bilan.html",
   "brevet.html",
+  "cartes.html",
   "chapitre.html",
   "classe/index.html",
   "creation-contenu.html",
@@ -85,6 +87,15 @@ self.addEventListener("fetch", e => {
       if (rep.ok) c.put(req, rep.clone());
       return rep;
     }))));
+    return;
+  }
+
+  // Cahier de texte : toujours la version la plus récente quand il y a du réseau.
+  if (url.pathname.endsWith("/cahier.json")) {
+    e.respondWith(caches.open(SITE).then(c => fetch(req, { cache: "no-store" }).then(rep => {
+      if (rep.ok) c.put(new Request(url.origin + url.pathname), rep.clone());
+      return rep;
+    }).catch(() => c.match(req, { ignoreSearch: true }).then(r => r || new Response('{"c":{}}', { headers: { "Content-Type": "application/json" } })))));
     return;
   }
 
