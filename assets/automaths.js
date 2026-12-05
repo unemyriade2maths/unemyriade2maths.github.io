@@ -6,3 +6,6 @@ const AUTO_COR = {"3e": ["3.01"]};
 const AUTO_SEMAINES = ["2026-08-31","2026-09-07","2026-09-14","2026-09-21","2026-09-28","2026-10-05","2026-10-12","2026-11-02","2026-11-09","2026-11-16","2026-11-23","2026-11-30","2026-12-07","2026-12-14","2027-01-04","2027-01-11","2027-01-18","2027-01-25","2027-02-01","2027-02-15","2027-02-22","2027-03-01","2027-03-08","2027-03-15","2027-03-22","2027-04-12","2027-04-19","2027-04-26","2027-05-10","2027-05-17","2027-05-24","2027-05-31","2027-06-07","2027-06-14","2027-06-21","2027-06-28"];
 // Envoi anonyme des résultats (formulaire Google de la prof) : à remplir quand le formulaire existe
 const AUTO_ENVOI = null; // {url:'https://docs.google.com/forms/d/e/…/formResponse', classe:'entry.…', fiche:'entry.…', res:'entry.…'}
+// Notions vues seulement en 3e : la fiche n'est proposée qu'une fois le chapitre commencé (les autres notions sont déjà vues avant la 3e)
+const AUTO_CHAP = {"3e": {"105":"3e-13","108":"3e-13","045":"3e-8","048":"3e-9","030":"arithmetique","097":"3e-15","084":"3e-15","11X":"3e-7","062":"3e-14","058":"3e-10","060":"3e-10","061":"3e-10","110":"3e-11","106":"3e-11","091":"3e-12","069":"3e-2","066":"3e-2","109":"3e-3"}};
+const AUTO_DEBUT = "2026-11-30"; // première semaine des fiches sur le site
