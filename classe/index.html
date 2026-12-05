@@ -542,6 +542,9 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 #oRec .album{margin:6px 0 10px}#oRec .carte-a{width:72px}#oRec .carte-a .ca-e{font-size:26px}#oRec .carte-a b{font-size:9.5px}
 .jeux-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.jeu-t{background:#fff;border:2px solid transparent;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:12px;display:flex;flex-direction:column;gap:4px;text-align:left;cursor:pointer;font-family:inherit}.jeu-t.on{border-color:var(--vert)}.jeu-t span{font-size:28px}.jeu-t b{font:900 16px Nunito,sans-serif;color:var(--vert)}.jeu-t small{color:var(--gris);font-weight:600;line-height:1.3}
 .jeu-reg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;background:#fff;border-radius:14px;padding:10px 12px}
+.riv .riv-c{animation:courant 3s linear infinite}@keyframes courant{to{stroke-dashoffset:-20}}
+.riv .pag{animation:pagaie .9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}.riv .pag.p2{animation-delay:.45s}@keyframes pagaie{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(22deg)}}
+.fete-riv{padding:0!important;overflow:hidden}.fete-riv svg{display:block;border-radius:20px 20px 0 0}.fete-riv p{padding:8px 10px 10px}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -4708,14 +4711,47 @@ function fetePirogue(c, pct){ // appelé quand les résultats du Rapido sont enr
   D.live.fete = {t:Date.now(), cls:c.id, pct, de:avant, a, arrive, record:record && avant !== undefined, progres, jet, carte, best:R.best};
   save('app/prog', D.prog); save('app/live', D.live);
 }
-function htmlRiviere(de, a, anim){ const P = [[8, 88], [25, 72], [39, 82], [53, 62], [66, 50], [80, 34], [93, 14]];
-  const d = 'M' + P.map(p => p.join(' ')).join(' L');
-  return `<svg viewBox="0 0 100 100" class="riv" preserveAspectRatio="xMidYMid meet"><path d="${d}" fill="none" stroke="#7FC4E8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#B9E2F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 3"/>
-    ${P.map((p, i) => `<g><circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${i <= a ? '#2E8B57' : '#fff'}" stroke="#1F6F3D" stroke-width="1"/><text x="${p[0] + [0, 0, 0, -5, 5, -5, 0][i]}" y="${p[1] + [9, -6, 9, -6, 8, -2, -6][i]}" font-size="3.8" font-weight="800" text-anchor="${['middle', 'middle', 'middle', 'end', 'start', 'end', 'middle'][i]}" fill="#1F3A5F" font-family="Nunito,Arial">${VILLAGES[i]}</text></g>`).join('')}
-    <g class="pirogue" data-de="${de}" data-a="${a}" transform="translate(${P[anim ? de : a][0]} ${P[anim ? de : a][1] - 3})"><path d="M-7 0q7 4 14 0l-2 2.6h-10z" fill="#8A4F1D"/><path d="M-1 -1l2-6 1 6" fill="#F28C28"/><circle cx="-3" cy="-1.6" r="1.4" fill="#3E2A1A"/><circle cx="3" cy="-1.6" r="1.4" fill="#3E2A1A"/></g></svg>`; }
-function animerPirogue(root){ const g = root.querySelector('.pirogue'); if (!g) return; const P = [[8, 88], [25, 72], [39, 82], [53, 62], [66, 50], [80, 34], [93, 14]], de = +g.dataset.de, a = +g.dataset.a; if (a <= de) return;
-  const t0 = performance.now(), dur = 1400 * (a - de); const f = t => { const k = Math.min(1, (t - t0) / dur), x = de + (a - de) * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2), i = Math.min(P.length - 2, Math.floor(x)), u = x - i;
-    g.setAttribute('transform', `translate(${P[i][0] + (P[i + 1][0] - P[i][0]) * u} ${P[i][1] + (P[i + 1][1] - P[i][1]) * u - 3 + Math.sin(t / 120) * .6})`); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+/* ---------- Le voyage en pirogue sur le Maroni (dessin) ---------- */
+const RIV_P = [[14, 88], [42, 79], [64, 87], [86, 68], [106, 60], [126, 44], [146, 24]];
+const RIV_L = [[-2, -13, 'start'], [0, -13, 'middle'], [0, 10, 'middle'], [-5, -12, 'end'], [5, 10, 'start'], [-5, -12, 'end'], [-3, -13, 'end']];
+const rivChemin = () => { const P = [[-6, 96], ...RIV_P, [166, 12]]; let d = `M${P[0]}`;
+  for (let i = 0; i < P.length - 1; i++) { const a = P[i - 1] || P[i], b = P[i], c = P[i + 1], e = P[i + 2] || c;
+    d += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1]}`; } return d; };
+const PIROGUE = `<g class="pir-c"><ellipse cx="0" cy="2.2" rx="9" ry="1.3" fill="#1D5E86" opacity=".35"/>
+  <path d="M-10 -.5 Q0 3.6 10 -.5 L8.6 1.4 Q0 4.2 -8.6 1.4Z" fill="#6B3A17"/><path d="M-10 -.5 Q0 2.2 10 -.5 Q0 1 -10 -.5Z" fill="#A0602A"/><path d="M-8 .4 Q0 2.4 8 .4" stroke="#E9B44C" stroke-width=".5" fill="none"/>
+  <g class="pag"><path d="M-5 -1.2 L-7.5 4" stroke="#5A3414" stroke-width=".6"/><ellipse cx="-7.7" cy="4.3" rx=".7" ry="1.4" fill="#5A3414"/></g><path d="M-5.8 -.6 q.8 -3.6 1.8 0Z" fill="#F28C28"/><circle cx="-4.9" cy="-4.2" r="1.25" fill="#5B3A22"/>
+  <g class="pag p2"><path d="M4 -1.2 L6.5 4" stroke="#5A3414" stroke-width=".6"/><ellipse cx="6.7" cy="4.3" rx=".7" ry="1.4" fill="#5A3414"/></g><path d="M3.2 -.6 q.8 -3.6 1.8 0Z" fill="#0070C0"/><circle cx="4.1" cy="-4.2" r="1.25" fill="#5B3A22"/><path d="M2.8 -4.8 q1.3 -1.6 2.6 0Z" fill="#F2C200"/></g>`;
+function htmlRiviere(de, a, anim){ const d = rivChemin(); let r = 7;
+  const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const loin = (x, y) => { for (let t = 0; t < 1; t += .01) { const k = t * (RIV_P.length + 1), i = Math.floor(k), P = [[-6, 96], ...RIV_P, [166, 12]], A = P[i], B = P[i + 1] || A, u = k - i; if (Math.hypot(A[0] + (B[0] - A[0]) * u - x, A[1] + (B[1] - A[1]) * u - y) < 10) return false; } return RIV_P.every((p, i) => Math.hypot(p[0] - x, p[1] - 4 - y) > 11 && !(Math.abs(p[0] + RIV_L[i][0] - x) < 18 && y > p[1] + RIV_L[i][1] - 3 && y < p[1] + RIV_L[i][1] + 12)); };
+  const A = []; for (let n = 0; n < 420 && A.length < 60; n++) { const x = rnd() * 168 - 4, y = 46 + rnd() * 58; if (loin(x, y)) A.push([x, y, .75 + rnd() * .6, rnd()]); }
+  A.sort((p, q) => p[1] - q[1]);
+  const VERTS = ['#1F6F3D', '#2E8B57', '#3A9D5D', '#267A47', '#4FAE6A'];
+  const arbre = ([x, y, k, v]) => v < .18 ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><path d="M0 0 Q.6 -6 0 -12" stroke="#7A5230" stroke-width=".9" fill="none"/>${[-60, -20, 20, 60, 110, -110].map(t => `<path d="M0 -12 q${(Math.sin(t * Math.PI / 180) * 5).toFixed(1)} ${(-2 - Math.cos(t * Math.PI / 180) * 2).toFixed(1)} ${(Math.sin(t * Math.PI / 180) * 7).toFixed(1)} ${(Math.cos(t * Math.PI / 180) * -1 + 2).toFixed(1)}" stroke="#2E8B57" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('')}</g>`
+    : `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(2)})"><rect x="-.6" y="-3" width="1.2" height="3" fill="#6B4A2B"/><circle cx="-2.6" cy="-4.4" r="3.2" fill="${VERTS[Math.floor(v * 5)]}"/><circle cx="2.6" cy="-4.6" r="3.3" fill="${VERTS[(Math.floor(v * 5) + 2) % 5]}"/><circle cx="0" cy="-7.2" r="3.6" fill="${VERTS[(Math.floor(v * 5) + 1) % 5]}"/><circle cx="-1.1" cy="-8.3" r="1.3" fill="#fff" opacity=".18"/></g>`;
+  const carbet = (p, i) => { const ok = i <= a, x = p[0], y = p[1] - 4.5; return `<g transform="translate(${x} ${y})"><rect x="-3.4" y="-2.4" width=".7" height="3.2" fill="#6B4A2B"/><rect x="2.7" y="-2.4" width=".7" height="3.2" fill="#6B4A2B"/><path d="M-5.2 -2.2 L0 -7 L5.2 -2.2Z" fill="${ok ? '#D9A55B' : '#C7B79C'}"/><path d="M-3.6 -3.6 h7.2 M-2 -5 h4" stroke="#A8783A" stroke-width=".4"/>${ok ? '<path d="M0 -7 v-4.2" stroke="#4A3A2A" stroke-width=".35"/><path d="M0 -11.2 l3 1 -3 1Z" fill="#F28C28"/>' : ''}</g>`; };
+  const L = RIV_P.map((p, i) => { const [dx, dy, an] = RIV_L[i], t = VILLAGES[i], w = t.length * 2.2 + 4, x = p[0] + dx, y = p[1] + dy, bx = an === 'start' ? x - 1.5 : an === 'end' ? x - w + 1.5 : x - w / 2;
+    return `<rect x="${bx.toFixed(1)}" y="${y - 4.2}" width="${w.toFixed(1)}" height="6" rx="3" fill="${i <= a ? '#fff' : '#ffffffcc'}" stroke="${i <= a ? '#2E8B57' : '#c9d6cd'}" stroke-width=".4"/><text x="${x}" y="${y}" font-size="4" font-weight="800" text-anchor="${an}" fill="${i <= a ? '#1F6F3D' : '#6b7a72'}" font-family="Nunito,Arial">${t}</text>`; }).join('');
+  const pos = RIV_P[anim ? de : a];
+  return `<svg viewBox="0 0 160 100" class="riv" preserveAspectRatio="xMidYMid meet"><defs>
+    <linearGradient id="rvCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE6F5"/><stop offset="1" stop-color="#E8F6EC"/></linearGradient>
+    <linearGradient id="rvSol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED39A"/><stop offset="1" stop-color="#6DBB73"/></linearGradient>
+    <linearGradient id="rvEau" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3C9BD0"/><stop offset="1" stop-color="#7CC7E8"/></linearGradient></defs>
+    <rect width="160" height="100" fill="url(#rvCiel)"/><circle cx="24" cy="12" r="6.5" fill="#FFD95A"/><circle cx="24" cy="12" r="9.5" fill="#FFD95A" opacity=".25"/>
+    <g fill="#fff" opacity=".9"><ellipse cx="62" cy="10" rx="9" ry="3"/><ellipse cx="68" cy="8" rx="6" ry="3"/><ellipse cx="112" cy="14" rx="8" ry="2.6"/><ellipse cx="117" cy="12" rx="5" ry="2.6"/></g>
+    <path d="M0 34 Q20 18 42 28 T84 22 T124 16 T160 20 V40 H0Z" fill="#7FB98A"/><path d="M0 40 Q28 26 56 34 T110 28 T160 30 V46 H0Z" fill="#5FA56E"/>
+    <path d="M0 42 Q40 34 80 40 T160 36 V100 H0Z" fill="url(#rvSol)"/>
+    <path d="${d}" fill="none" stroke="#C9B27A" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="url(#rvEau)" stroke-width="10" stroke-linecap="round"/>
+    <path class="riv-c" d="${d}" fill="none" stroke="#DFF3FB" stroke-width=".7" stroke-dasharray="3 7" stroke-linecap="round" opacity=".9"/><path d="${d}" fill="none" stroke="#2C86B8" stroke-width=".6" stroke-dasharray="1.5 9" stroke-dashoffset="4" opacity=".6"/>
+    <path id="rvTrace" d="${d}" fill="none" stroke="none"/>
+    ${A.map(arbre).join('')}${RIV_P.map(carbet).join('')}${L}
+    <g class="pirogue" data-de="${de}" data-a="${a}" transform="translate(${pos[0]} ${pos[1] + 1})"><g transform="scale(1.45)">${PIROGUE}</g></g></svg>`; }
+function animerPirogue(root){ const g = root.querySelector('.pirogue'), tr = root.querySelector('#rvTrace'); if (!g || !tr) return; const de = +g.dataset.de, a = +g.dataset.a; if (a <= de) return;
+  const tot = tr.getTotalLength(), Ls = RIV_P.map(p => { let best = 0, bd = 1e9; for (let l = 0; l <= tot; l += .5) { const q = tr.getPointAtLength(l), dd = Math.hypot(q.x - p[0], q.y - p[1]); if (dd < bd) { bd = dd; best = l; } } return best; });
+  const l0 = Ls[de], l1 = Ls[a], t0 = performance.now() + 500, dur = 1600 * (a - de);
+  const f = t => { const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, l = l0 + (l1 - l0) * e, q = tr.getPointAtLength(l), q2 = tr.getPointAtLength(Math.min(tot, l + 1));
+    const ang = Math.atan2(q2.y - q.y, q2.x - q.x) * 180 / Math.PI * .45;
+    g.setAttribute('transform', `translate(${q.x.toFixed(2)} ${(q.y + 1 + Math.sin(t / 140) * .4).toFixed(2)}) rotate(${ang.toFixed(1)})`); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 const htmlCarte = (i, grand) => { const c = CARTES[i]; if (!c) return ''; return `<div class="carte-a${grand ? ' grand' : ''}" style="--h:${(i * 47) % 360}"><span class="ca-e">${c[2]}</span><b>${c[1]}</b>${grand ? `<p>${c[3]}</p>` : ''}</div>`; };
 function confettis(el){ const C2 = ['#F28C28', '#2E8B57', '#0070C0', '#C00000', '#F2C200', '#8A4FA3']; let h = ''; for (let i = 0; i < 80; i++) h += `<i style="left:${Math.random() * 100}%;background:${C2[i % 6]};animation-delay:${Math.random() * .8}s;animation-duration:${2 + Math.random() * 1.5}s;transform:rotate(${Math.random() * 360}deg)"></i>`; const d = document.createElement('div'); d.className = 'confettis'; d.innerHTML = h; el.append(d); setTimeout(() => d.remove(), 4500); }
 let feteVue = 0;
@@ -6694,7 +6730,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796509548',t0=Date.now(),vue=false;
+<script>(function(){var V='1796510188',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
