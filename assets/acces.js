@@ -5,7 +5,7 @@ const ACCES = {"3ini":{"nom":"3e Inini","niv":"3e","s":"LK/uShea0JXrwm/g","h":["
 const PROF = {s:'Zh9YHka7/hhvpX8P', h:'HU9OO+hdW2ePxWNy1uVgNQ=='};
 const PRO = /[?&]prof\b/.test(location.search);
 const lire = () => { try { return JSON.parse(localStorage.getItem('acces')) || null; } catch (e) { return null; } };
-const bandeau = () => { const a = lire(); if (!a?.ok) return; const go = () => { const b = document.createElement('div');
+const bandeau = () => { const a = lire(); if (!a?.ok || a.prof) return; // rien de visible pour le compte professeure const go = () => { const b = document.createElement('div');
   b.innerHTML = `<style>#compte{position:fixed;right:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #d6e5da;border-radius:999px;padding:6px 12px;font:700 13px Nunito,'Segoe UI',sans-serif;color:#557;box-shadow:0 2px 8px rgba(0,0,0,.08)}#compte button{border:0;background:none;color:#1F6F3D;font:inherit;text-decoration:underline;cursor:pointer;padding:0}</style><div id="compte">👤 ${a.prof ? 'Professeure' : (a.prenom || '') + ' · ' + (a.classe || '')} · <button type="button">changer de compte</button></div>`;
   b.querySelector('button').onclick = () => { localStorage.removeItem('acces'); location.reload(); }; document.body.append(b); };
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
