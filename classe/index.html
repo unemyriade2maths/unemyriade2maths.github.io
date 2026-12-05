@@ -508,6 +508,9 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fl-corps{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:6px;position:relative}
 .fl-barre{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .fl-b{border:2px solid #d6e5da;background:#fff;border-radius:9px;min-width:34px;min-height:32px;font:800 14px Nunito,'Segoe UI',sans-serif;cursor:pointer;padding:0 8px}.fl-b.on{background:#1F6F3D;border-color:#1F6F3D;color:#fff}
+.ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
+.ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+body.mini #eMascotte{display:none}
 .ou-g{grid-column:1/-1;margin:8px 0 -4px;font-weight:900;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--gris)}
 .fl-in-c{width:4.5em!important}.fl-in-q{width:16em!important;text-align:left!important}.fl-aide{margin:0;font-size:2.6cqmin;color:#888;text-align:center}
 .fl.fl-nu .fl-corps{overflow:visible}.fl.fl-nu:hover{border-color:transparent}.fl-instr{flex:1;display:flex;align-items:center;justify-content:center;transform:rotate(var(--a));transition:transform .15s}.fl-instr .instr{width:100%;height:100%;filter:drop-shadow(0 3px 6px rgba(20,36,58,.28))}.rotk{cursor:grab;opacity:0;transition:opacity .2s}.fl:hover .rotk{opacity:1}.rotk:active{cursor:grabbing}
@@ -719,6 +722,7 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
   <!-- Outils -->
   <div class="panneau" data-p="outils" hidden>
     <section class="ou-sec"><div class="ou-tete"><h3>Au tableau, par-dessus la diapo</h3><span class="aide">La diapo reste derrière. Au tableau on ne voit que l’objet. Tu le règles ici ; sur l’écran, passe la souris dessus : ✥ pour le déplacer, le coin en bas à droite pour la taille.</span></div>
+      <details class="ou-ecran" id="oEcranBox" open><summary>📺 L’écran de classe, en direct</summary><div class="ou-ecran-in"><iframe id="oEcran" title="Écran de classe" loading="lazy"></iframe></div><p class="aide">Ce que voient les élèves. Tu peux aussi y déplacer et régler les outils.</p></details>
       <div class="ou-grille" id="oFlot"></div>
       <div id="oOuverts" class="ou-ouverts"></div></section>
     <section class="ou-sec"><div class="ou-tete"><h3>Vie de classe</h3></div>
@@ -3901,6 +3905,7 @@ const FORET_FOND = `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slic
 /* ---- Mesure du bruit (sur l'écran de classe) ---- */
 const CALME = {on:false, sm:0, calme:0, t:0, depuis:0, reveil:0, nb:0, fuite:0};
 async function micro(actif){
+  if (MINI) actif = false;
   if (actif && !CALME.on && !CALME.attente) {
     CALME.attente = true;
     try {
@@ -4032,6 +4037,7 @@ function rendreTriTel(){
     <p class="aide">Les curseurs marchent aussi directement à l’écran, à la souris.</p>`;
 }
 function rendreOutilsTel(){
+  const fr = $('#oEcran'); if (fr && !fr.src && !MINI && $('#oEcranBox').open) fr.src = location.pathname + '?mini=1#ecran';
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
   $('#oFlot').innerHTML = GROUPES.map(([g, t, L]) => `<p class="ou-g">${t}</p>` + L.map(k => k === 'cmp' ? `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>` : `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${FLOT[k].t}</button>`).join('')).join('');
   const L = flots();
@@ -4092,7 +4098,7 @@ const FLOT = {
   cadre:{t:'Cadre de dix', g:'n', w:44, h:34, o:() => ({k:[], deux:false})},
   calc:{t:'Calculatrice', g:'n', w:26, h:58, o:() => ({e:''})},
   regle:{t:'Règle', g:'g', w:62, h:16, o:() => ({a:0}), nu:true},
-  equerre:{t:'Équerre', g:'g', w:24, h:56, o:() => ({a:0}), nu:true},
+  equerre:{t:'Équerre', g:'g', w:42, h:42, o:() => ({a:0}), nu:true},
   rapp:{t:'Rapporteur', g:'g', w:46, h:42, o:() => ({a:0}), nu:true},
   compas:{t:'Compas', g:'g', w:30, h:48, o:() => ({a:0, r:4, cer:false}), nu:true},
   grille:{t:'Quadrillage / repère', g:'g', w:50, h:60, o:() => ({rep:false, pas:2})},
@@ -4213,16 +4219,21 @@ function svgInstrument(t, o){
       <rect x="6" y="66" width="668" height="10" rx="5" fill="#fff" opacity=".55"/>
       <path d="M2 4H678" stroke="#5C86AD" stroke-width="2"/>${g}
       <text x="644" y="50" font-size="14" font-weight="700" fill="#5C86AD" font-family="Arial">cm</text>${ROTK(662, 80)}</svg>`; }
-  if (t === 'equerre') { // angle droit en bas à gauche, 10 cm et 6 cm, 30 px par cm
-    let g = ''; const ox = 26, oy = 334;
-    for (let i = 0; i <= 100; i++) { const y = oy - i * 3, cm = !(i % 10), demi = !(i % 5), h = cm ? 18 : demi ? 12 : 7;
-      g += `<path d="M${ox} ${y}h${h}" stroke="#14243A" stroke-width="${cm ? 1.4 : .8}"/>`; if (cm && i) g += `<text x="${ox + 21}" y="${y - 3}" font-size="13" font-weight="700" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
-    for (let i = 0; i <= 60; i++) { const x = ox + i * 3, cm = !(i % 10), demi = !(i % 5), h = cm ? 18 : demi ? 12 : 7;
-      g += `<path d="M${x} ${oy}v${-h}" stroke="#14243A" stroke-width="${cm ? 1.4 : .8}"/>`; if (cm && i) g += `<text x="${x + 4}" y="${oy - 22}" font-size="13" font-weight="700" text-anchor="start" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
-    return `<svg viewBox="0 0 240 350" class="instr"><defs>${plast('eg', '#DCEBFF', '#F4F9FF')}</defs>
-      <path d="M${ox - 4} 14V${oy + 4}H226Z" fill="url(#eg)" stroke="#5C86AD" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M78 150V286H150Z" fill="#fff" fill-opacity=".55" stroke="#7FA6C9" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M${ox} ${oy - 22}h22v22" fill="none" stroke="#C00000" stroke-width="2.5"/>${g}${ROTK(206, 318)}</svg>`; }
+  if (t === 'equerre') { // angle droit en bas à gauche : 16 cm à la base, 9 cm en hauteur ; 32 px par cm
+    const k = 32, ox = 22, oy = 318, W = 16 * k, H = 9 * k; let g = '';
+    for (let i = 0; i <= 160; i++) { const x = ox + i * k / 10, cm = !(i % 10), demi = !(i % 5), h = cm ? 22 : demi ? 15 : 9;
+      g += `<path d="M${x} ${oy}v${-h}" stroke="#14243A" stroke-width="${cm ? 1.5 : demi ? 1.1 : .8}"/>`;
+      if (cm && i) g += `<text x="${x}" y="${oy - 28}" font-size="15" font-weight="700" text-anchor="middle" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
+    for (let i = 0; i <= 90; i++) { const y = oy - i * k / 10, cm = !(i % 10), demi = !(i % 5), h = cm ? 22 : demi ? 15 : 9;
+      g += `<path d="M${ox} ${y}h${h}" stroke="#14243A" stroke-width="${cm ? 1.5 : demi ? 1.1 : .8}"/>`;
+      if (cm && i >= 20) g += `<text x="${ox + 28}" y="${y + 5}" font-size="15" font-weight="700" fill="#14243A" font-family="Arial">${i / 10}</text>`; }
+    const pente = H / W, ix0 = ox + 70, iy0 = oy - 56, ix1 = ox + W - 170, iy1 = iy0 - (ix1 - ix0) * pente;
+    return `<svg viewBox="0 0 ${W + 46} ${H + 42}" class="instr"><defs>${plast('eg', '#DCEBFF', '#F4F9FF')}</defs>
+      <path d="M${ox - 6} ${oy - H - 10}L${ox + W + 16} ${oy + 6}H${ox - 6}Z" fill="url(#eg)" stroke="#5C86AD" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M${ix0} ${iy0}H${ix1}L${ix0} ${iy1 + 10}Z" fill="#fff" fill-opacity=".55" stroke="#7FA6C9" stroke-width="1.5" stroke-linejoin="round"/>
+      <path d="M${ox - 6} ${oy - H - 10}L${ox + W + 16} ${oy + 6}" stroke="#fff" stroke-width="3" opacity=".6" transform="translate(-3 -5)"/>
+      <path d="M${ox} ${oy - 24}h24v24" fill="none" stroke="#C00000" stroke-width="2.5"/>${g}
+      <text x="${ox + W - 64}" y="${oy - 52}" font-size="13" font-weight="700" fill="#5C86AD" font-family="Arial">cm</text>${ROTK(ox + W - 6, oy - 16)}</svg>`; }
   if (t === 'rapp') { // rayon 190, centre (210,214)
     const cx = 210, cy = 214; let g = '';
     for (let d = 0; d <= 180; d++) { const a = Math.PI * d / 180, c = Math.cos(a), s2 = Math.sin(a), dix = !(d % 10), cinq = !(d % 5), r1 = 190, r2 = dix ? 168 : cinq ? 175 : 181;
@@ -4348,6 +4359,7 @@ function rendreFlotsEcran(){
 function saisieFlot(e){ const c = e.target.closest('[data-fv]'); if (!c) return; const box = c.closest('[data-fid],.fl'), id = box.dataset.fid || box.dataset.id;
   clearTimeout(c._t); c._t = setTimeout(() => { majFlot(id, f => { f.o[c.dataset.fv] = c.value; f.o.e = 0; }); const f = flots().find(x => x.id === id); rendre();
     const ap = box.querySelector('.ou-apercu'); if (ap && f) ap.innerHTML = partsFlot(f).objet; }, 350); }
+$('#oEcranBox').addEventListener('toggle', () => { if ($('#oEcranBox').open) rendreOutilsTel(); });
 $('#oOuverts').addEventListener('input', saisieFlot); $('#oOuverts').addEventListener('change', e => { const c = e.target.closest('input[data-fphr]'); if (c) actionFlot(c.closest('[data-fid]').dataset.fid, c); }); $('#eFlots').addEventListener('input', saisieFlot);
 $('#oOuverts').addEventListener('click', e => { const a = e.target.closest('.ou-apercu'); if (!a) return; e.stopPropagation(); actionFlot(a.closest('[data-fid]').dataset.fid, e.target); });
 /* une action sur un outil (depuis l'écran ou la télécommande) */
@@ -4550,8 +4562,9 @@ function prochaine(){
   return best;
 }
 let dernierAuto = null;
+const MINI = window !== window.top && /[?&]mini=1/.test(location.search);
 function auto(){
-  if (!pret.cls || !pret.live) return;
+  if (MINI || !pret.cls || !pret.live) return;
   proposerCode();
   if (!D.live.cls && classes().length) { const q = prochaine(); choisirClasse(q ? q.c.id : classes()[0].id, q ? q.mode : 'cours'); return; }
   const p = prevue(); if (!p) return;
@@ -4649,7 +4662,7 @@ async function tableauRap(host, boite, d, m, v){
     tic(); }
 }
 let parleVu = '';
-function parlerRap(d, page){ // sur l'écran de classe : à la fin de chaque correction, on demande de lever la main
+function parlerRap(d, page){ if (MINI) return; // sur l'écran de classe : à la fin de chaque correction, on demande de lever la main
   const r = D.live.rj; if (!d?.rj || !r) return;
   const k = d.fins.indexOf(page), cle = r.id + '|' + k, rep2 = D.live.parle;
   let dire = null;
@@ -4942,7 +4955,7 @@ function rendreEcran(){
   if (d?.kind === 'pptx') {
     $('#eCv').hidden = true; $('#eCv').dataset.cle = ''; $('#eMsg').hidden = true; $('#eSl').hidden = false;
     parlerRap(d, D.live.page || 1);
-    afficherPptx($('#eSl'), $('#stage'), d, D.live.page || 1, {anim:true, media:true}).catch(() => { $('#eSl').hidden = true; $('#eMsg').hidden = false; $('#eMsg').textContent = 'Impossible d’afficher ce PowerPoint. Vérifie la connexion.'; });
+    afficherPptx($('#eSl'), $('#stage'), d, D.live.page || 1, {anim:true, media:!MINI}).catch(() => { $('#eSl').hidden = true; $('#eMsg').hidden = false; $('#eMsg').textContent = 'Impossible d’afficher ce PowerPoint. Vérifie la connexion.'; });
     placerVideos();
   } else { $('#eSl').hidden = true; viderLecteur($('#eSl')); dessiner($('#eCv'), $('#stage'), $('#eMsg'), d?.id, D.live.page || 1, vide).then(placerVideos); }
   $('#ePlan').hidden = !(c && D.live.showPlan);
@@ -6322,12 +6335,13 @@ function montrer(v){
   vue = v; ['choix', 'ecran', 'tel'].forEach(id => { $('#' + id).hidden = true; });
   document.body.classList.toggle('vue-tel', v === 'telecommande');
   if (v === 'ecran') $('#ecran').hidden = false; else if (v === 'telecommande') $('#tel').hidden = false; else $('#choix').hidden = false;
-  if (v === 'ecran') { try { navigator.wakeLock?.request('screen').catch(() => {}); } catch (e) {} }
+  if (v === 'ecran' && !MINI) { try { navigator.wakeLock?.request('screen').catch(() => {}); } catch (e) {} }
+  document.body.classList.toggle('mini', MINI);
   if (v === 'ecran') { $$('canvas').forEach(c => c.dataset.cle = ''); }
   rendre();
 }
 function route(){
-  let h = location.hash.slice(1);
+  let h = location.hash.slice(1); if (MINI) h = 'ecran';
   if (h !== 'ecran' && h !== 'telecommande') { try { h = localStorage.getItem('myriadeVue') || ''; } catch (e) { h = ''; } }
   montrer(h === 'ecran' || h === 'telecommande' ? h : 'choix');
 }
@@ -6518,7 +6532,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796501419',t0=Date.now(),vue=false;
+<script>(function(){var V='1796505940',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
