@@ -612,6 +612,12 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .ou-cat h4{margin:0 0 8px;font:900 17px Nunito,sans-serif;color:#26304A}
 .ou-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 6px}
 .ou-t{font-size:13.5px;gap:5px}.ou-t .ico{width:min(84px,100%)}.ou-t .ac-fav{font-size:19px;width:26px;height:26px;right:4px}
+
+#eNoir{position:absolute;inset:0;z-index:20;background:#1F6F3D;display:flex;align-items:center;justify-content:center;border-radius:inherit}#eNoir[hidden]{display:none}#eNoir .logo{font:900 clamp(30px,5vw,80px) Nunito,sans-serif;color:#fff;margin:0}#eNoir .logo span{color:#F7C948}
+body.e2 #eResp{display:none!important}
+.t-e2{display:flex;flex-direction:column;gap:6px;background:#F1F5FB;border-radius:14px;padding:8px 10px;margin:6px 0}
+.e2-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.e2-l>b{font:900 14px Nunito,sans-serif;color:#1F3A5F;margin-right:4px}
+.seg{display:inline-flex;background:#fff;border-radius:999px;padding:3px;gap:2px;box-shadow:inset 0 0 0 1px #d6dfeb}.seg button{border:0;background:none;border-radius:999px;padding:5px 11px;font:800 13px Nunito,sans-serif;color:#45556C;cursor:pointer}.seg button.on{background:#3A6FB0;color:#fff}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -754,7 +760,7 @@ body.mini #eMascotte{display:none}
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
       <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
-      <div id="eAccueil" hidden></div>
+      <div id="eAccueil" hidden></div><div id="eNoir" hidden><p class="logo">Une myriade de <span>maths</span></p></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
       <div id="eFin" hidden>Temps écoulé !</div>
@@ -812,6 +818,7 @@ body.mini #eMascotte{display:none}
       <div id="tApBan" class="t-apban" hidden><span>👁 Aperçu · <b id="tApNom"></b> · pas encore affiché en classe</span><button class="btn mini orange" id="tAfficher" type="button">Afficher en classe</button><button class="btn mini" id="tDirect" type="button">Revenir au direct</button></div>
       <div class="apercu" id="tApercuBox"><canvas id="tCv" hidden></canvas><div id="tSl" class="slhost" hidden></div><p id="tMsg">Aucune diapo</p></div>
       <div class="t-parc"><button class="btn mini" id="tApPrec" type="button" title="Voir la diapo précédente sans l’afficher">◀ Voir</button><b id="tPage"></b><button class="btn mini" id="tApSuiv" type="button" title="Voir la diapo suivante sans l’afficher">Voir ▶</button></div>
+      <div class="t-e2" id="tE2"></div>
       <div class="t-ensuite"><span class="sp"></span><button class="btn mini contour-o" id="tModif" type="button" hidden>✎ Modifier</button><button class="btn mini" id="tPronote" type="button">📝 Pronote</button></div>
       <div class="t-nav-tel"><button class="btn" id="tTelPrec" type="button">◀</button><button class="btn plein" id="tTelSuiv" type="button">Suivant ▶</button></div>
       <span hidden><button id="tPrec" type="button"></button><button id="tSuiv" type="button"></button><span id="tMiniBox"><span id="tMini"></span></span><span id="tEnsuite"></span></span>
@@ -1166,6 +1173,8 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
   if (window.__MODE_SITE) { try { navigator.serviceWorker?.register('./sw.js', {scope:'./'}); } catch (e) {} }
   const qp = new URLSearchParams(location.search).get('pilote');
   if (qp) { try { sessionStorage.setItem('pilote', qp); } catch (e) {} history.replaceState(null, '', location.pathname + '#telecommande'); }
+  const q2 = new URLSearchParams(location.search).get('ecran2');
+  if (q2) { try { sessionStorage.setItem('pilote', q2); sessionStorage.setItem('e2', '1'); } catch (e) {} history.replaceState(null, '', location.pathname + '#ecran2'); }
   let codeP = null; try { codeP = sessionStorage.getItem('pilote'); } catch (e) {}
   const local = () => window.__MODE_SITE || !/^https?:$/.test(location.protocol) ? Promise.resolve(initLocal()) : initReseau().catch(() => attendreProgramme());
   const pret = codeP ? initPilote(codeP).catch(e => { try { sessionStorage.removeItem('pilote'); } catch (x) {} alert('Impossible de piloter l’ordinateur : ' + (e.message || e) + '\nL’application s’ouvre avec les données de ce téléphone.'); return local(); }) : local();
@@ -4205,6 +4214,33 @@ document.addEventListener('click', e => { const id = e.target.id; if (!['annOn',
   if (id === 'flashGo') { D.live.jeu = nouveauJeu('ecl', {op:'flash'}); save('app/live', D.live); }
   if (id === 'ramasGo') { if (!cc()) return toast('Choisis d’abord une classe.'); ajouterFlot('ramas', {r:ramasseurs(cc())}); return; }
   rendre(); });
+
+/* ---------- Écran 2 (la télé) piloté depuis la télécommande ---------- */
+function rendreE2Tel(){ const el = $('#tE2'); if (!el || vue !== 'telecommande') return; const e = D.live.e2 || {src:'miroir'}, c = cc();
+  const d = e.src === 'diapo' && e.deck ? decksActifs(D.cls[e.cls] || c || {}).find(x => x.id === e.deck) : null;
+  el.innerHTML = `<div class="e2-l"><b>📺 Écran 2 (télé)</b><span class="seg">${[['miroir', 'Comme l’écran 1'], ['diapo', 'Une autre diapo'], ['noir', 'Logo']].map(([k, t]) => `<button class="${e.src === k ? 'on' : ''}" data-e2="${k}" type="button">${t}</button>`).join('')}</span></div>
+    ${e.src === 'diapo' ? `<div class="e2-l">${d ? `<span class="aide">${esc(nomCourt(d.name))} · ${libellePage(d, e.page || 1)}</span><button class="btn mini" data-e2p="-1" type="button">◀</button><button class="btn mini" data-e2p="1" type="button">▶</button>` : '<span class="aide">Choisis une diapo avec « Voir ◀ ▶ », puis :</span>'}<button class="btn mini plein" id="e2Envoyer" type="button">⤴ Envoyer ${AP ? 'l’aperçu' : 'la diapo en classe'} sur l’écran 2</button></div>` : ''}
+    <div class="e2-l"><button class="btn mini" id="e2Ouvrir" type="button">🖥 Ouvrir l’écran 2 sur cet ordinateur</button><button class="btn mini" id="e2Tele" type="button">📡 Brancher la télé</button></div>`; }
+document.addEventListener('click', async e => { const b = e.target.closest('[data-e2],[data-e2p],#e2Envoyer,#e2Ouvrir,#e2Tele'); if (!b || !$('#tel').contains(b)) return; const E = D.live.e2 ||= {src:'miroir'}, c = cc();
+  if (b.dataset.e2) { E.src = b.dataset.e2; if (E.src === 'diapo' && !E.deck) { const d = deckCourant(); if (d) Object.assign(E, {cls:c.id, deck:d.id, page:AP?.page || D.live.page || 1}); } }
+  else if (b.dataset.e2p) { const d = decksActifs(D.cls[E.cls] || c).find(x => x.id === E.deck); if (d) E.page = Math.max(1, Math.min(d.pages, (E.page || 1) + +b.dataset.e2p)); }
+  else if (b.id === 'e2Envoyer') { const d = deckCourant(); if (!d) return toast('Pas de diapo à envoyer.'); Object.assign(E, {src:'diapo', cls:c.id, deck:d.id, page:AP && AP.deck === d.id ? AP.page : (D.live.page || 1)}); toast('Diapo envoyée sur l’écran 2.'); }
+  else if (b.id === 'e2Ouvrir') { ouvrirE2Ici(); return; }
+  else if (b.id === 'e2Tele') { brancherTele(); return; }
+  save('app/live', D.live); rendre(); });
+async function ouvrirE2Ici(){ const url = location.pathname + location.search.replace(/[?&]pilote=[^&]*/, '') + '#ecran2';
+  let feat = 'popup,width=1280,height=720';
+  try { if (window.getScreenDetails) { const S = await getScreenDetails(), autre = S.screens.find(x => x !== S.currentScreen); if (autre) feat = `popup,left=${autre.availLeft},top=${autre.availTop},width=${autre.availWidth},height=${autre.availHeight}`; } } catch (x) {}
+  const w = window.open(url, 'myriadeEcran2', feat); if (!w) toast('Autorise les fenêtres pop-up, puis recommence.'); else toast('Écran 2 ouvert : glisse la fenêtre sur la télé, puis « Plein écran ».'); }
+async function brancherTele(){ let lien = '';
+  if (window.__reseau?.urls?.length) lien = window.__reseau.urls[0].replace(/#.*$/, '') + '#ecran2';
+  else { try { const code = await window.__hote?.(); if (code) lien = location.origin + location.pathname + '?ecran2=' + code; } catch (x) {} }
+  if (!lien) return toast('Ouvre l’application sur l’ordinateur de la classe pour brancher la télé.');
+  const m = $('#qr'); if (m && window.QRCode) { $('#qrTitre') && ($('#qrTitre').textContent = 'Brancher la télé (écran 2)'); }
+  alerteE2(lien); }
+function alerteE2(lien){ let d = $('#e2Modal'); if (!d) { d = document.createElement('div'); d.id = 'e2Modal'; d.className = 'modal-qr'; document.body.append(d); }
+  d.hidden = false; d.innerHTML = `<div class="qr-boite" style="max-width:460px"><b style="color:var(--vert);font:800 22px var(--titre)">📡 Brancher la télé</b><p class="aide">Sur la télé, ouvre le navigateur internet (connecté au même réseau que l’ordinateur) et scanne ce code ou tape l’adresse :</p><div id="e2Qr" style="align-self:center"></div><input readonly value="${esc(lien)}" style="width:100%" onclick="this.select()"><p class="aide">La télé devient l’écran 2 : tu choisis ce qu’elle montre depuis ton téléphone.</p><button class="btn plein" type="button" onclick="this.closest('.modal-qr').hidden=true">Fermer</button></div>`;
+  try { new QRCode($('#e2Qr'), {text:lien, width:200, height:200}); } catch (x) {} }
 function rendreRecTel(){ rendreFinTel(); const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (!el) return;
   if (!c) { el.innerHTML = '<p class="aide">Choisis une classe.</p>'; ej.innerHTML = ''; return; }
   const R = rec(c.id), nA = Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL));
@@ -4918,7 +4954,8 @@ const estAesh = n => /^aesh\b/i.test(String(n || '').trim());
 
 /* Écritures : une seule à la fois par document, la dernière version gagne */
 const W = {};
-function save(path, data){ (W[path] ??= {}).data = clone(data); run(path); }
+function save(path, data){ if (E2) return; // l'écran 2 ne fait qu'afficher
+  (W[path] ??= {}).data = clone(data); run(path); }
 async function run(path){
   const w = W[path]; if (w.busy) return; w.busy = true;
   while (w.data) { const d = w.data; w.data = null;
@@ -4931,7 +4968,7 @@ const errSnap = () => toast('Connexion perdue. Vérifie le partage de connexion.
 function abonner(){
   db.collection('cls').onSnapshot(s => { D.cls = {}; s.docs.forEach(d => { D.cls[d.id] = {...d.data(), id:d.id}; }); pret.cls = true; auto(); rendre(); }, errSnap);
   db.collection('pos').onSnapshot(s => { s.docs.forEach(d => { if (!occupe('pos/' + d.id)) D.pos[d.id] = d.data(); }); rendre(); }, errSnap);
-  db.doc('app/live').onSnapshot(s => { if (!occupe('app/live')) { D.live = s.data() || {}; appliquerMinuteur(); verifTirage(); } pret.live = true; auto(); rendre(); }, errSnap);
+  db.doc('app/live').onSnapshot(s => { if (!occupe('app/live')) { D.live = E2 ? vueE2(s.data() || {}) : (s.data() || {}); appliquerMinuteur(); verifTirage(); } pret.live = true; auto(); rendre(); }, errSnap);
   db.collection('stats').onSnapshot(s => { s.docs.forEach(d => { if (!occupe('stats/' + d.id)) D.stats[d.id] = d.data(); }); rendre(); }, errSnap);
   db.collection('ev').where('day', '==', TODAY()).onSnapshot(s => { D.ev = s.docs.map(d => ({...d.data(), id:d.id})); rendre(); }, errSnap);
   db.collection('ret').onSnapshot(s => { D.ret = s.docs.map(d => ({...d.data(), id:d.id})); rendre(); }, errSnap);
@@ -4985,7 +5022,13 @@ function prochaine(){
   return best;
 }
 let dernierAuto = null;
-const MINI = window !== window.top && /[?&]mini=1/.test(location.search);
+const E2 = /^#ecran2/.test(location.hash) || (() => { try { return sessionStorage.getItem('e2') === '1'; } catch (e) { return false; } })();
+const MINI = (window !== window.top && /[?&]mini=1/.test(location.search)) || E2; // l'écran 2 est un écran « muet » : pas de micro, de voix ni d'annonces
+/* écran 2 (télé) : il montre l'écran 1, une autre diapo, ou rien */
+function vueE2(L){ const e = L.e2 || {};
+  if (e.src === 'diapo' && e.deck) return {...L, cls:e.cls || L.cls, deck:e.deck, page:e.page || 1, rap:false, rj:null, mode:'cours', flot:[], fete:null, jeu:null, annonce:null, finCours:null, accueil:false, tri:null};
+  if (e.src === 'noir') return {...L, flot:[], fete:null, jeu:null, annonce:null, finCours:null, accueil:false, e2noir:true};
+  return L; }
 function auto(){
   if (MINI || !pret.cls || !pret.live) return;
   proposerCode();
@@ -5490,7 +5533,7 @@ document.addEventListener('click', e => { const z = e.target.closest('#eAccueil'
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); rendreAccueil(); if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); rendreAccueil(); if ($('#eNoir')) $('#eNoir').hidden = !D.live.e2noir; if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6015,6 +6058,7 @@ function rendreTel(){
   if (onglet === 'plan') { pucesClasses('#tClasses2', D.live.cls); pucesModes('#tModes2'); }
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
   try { suivreCahier(); } catch (e) {}
+  try { rendreE2Tel(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
   if (onglet === 'outils') rendreOutilsTel();
   if (onglet === 'progression') rendreProgression();
@@ -6933,6 +6977,7 @@ function montrer(v){
 }
 function route(){
   let h = location.hash.slice(1); if (MINI) h = 'ecran';
+  if (E2) { try { sessionStorage.setItem('e2', '1'); } catch (e) {} document.body.classList.add('e2'); }
   if (h !== 'ecran' && h !== 'telecommande') { try { h = localStorage.getItem('myriadeVue') || ''; } catch (e) { h = ''; } }
   montrer(h === 'ecran' || h === 'telecommande' ? h : 'choix');
 }
@@ -7127,7 +7172,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796550907',t0=Date.now(),vue=false;
+<script>(function(){var V='1796551268',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
