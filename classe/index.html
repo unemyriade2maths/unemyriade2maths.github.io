@@ -625,6 +625,9 @@ body.e2 #eResp{display:none!important}
 #impBox ul{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:6px}#impBox li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:#F7F9F8}#impBox li.ko{background:#FDEDED}#impBox li.cours{background:#EAF4FF}
 #impBox li div{flex:1;min-width:0;display:flex;flex-direction:column}#impBox li b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#impBox li small{font-size:12px;color:#667;font-weight:700}
 body.depot [data-p="progression"]{outline:4px dashed var(--vert);outline-offset:-8px;border-radius:18px}
+
+.corb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.corb li{display:flex;align-items:center;gap:8px;background:#F7F9F8;border-radius:12px;padding:8px 10px}.corb li div{flex:1;display:flex;flex-direction:column}.corb small{color:#667;font-weight:700}
+body:not(.vue-tel) #impBox{display:none}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -860,7 +863,7 @@ body.mini #eMascotte{display:none}
 
   <!-- Progression -->
   <div class="panneau pg-page" data-p="progression" hidden>
-    <div class="pg-haut"><div class="puces" id="pClasses"></div><span class="sp"></span><button class="btn mini" id="pOrga" type="button">⇅ Organisation des séances</button></div>
+    <div class="pg-haut"><div class="puces" id="pClasses"></div><span class="sp"></span><button class="btn mini" id="pDepot" type="button">📁 Dossier de dépôt</button><button class="btn mini" id="pCorb" type="button">🗑 Corbeille</button><button class="btn mini" id="pOrga" type="button">⇅ Organisation des séances</button></div>
     <div id="pEnCours"></div>
     <div id="pDetail" hidden></div>
     <div id="pListe" class="pg-liste"></div>
@@ -5771,6 +5774,53 @@ async function telechargerFichier(F){
   try { const u = window.__blobUrl ? await window.__blobUrl(F.id) : '/_blob/' + F.id; const a = document.createElement('a'); a.href = u; a.download = F.nom; document.body.append(a); a.click(); a.remove(); }
   catch (e) { alert('Fichier introuvable sur cet ordinateur.'); }
 }
+
+/* ---------- Corbeille : rien n'est effacé par erreur ---------- */
+function mettreCorbeille(chap, deck, pourquoi){ if (!deck) return; const C = D.prog.corbeille ||= []; C.unshift({t:Date.now(), chap, deck, pourquoi}); save('app/prog', D.prog); }
+function ouvrirCorbeille(){ const C = D.prog.corbeille || [], nomChap = k => /^banque-/.test(k) ? 'Banque Rapido ' + k.slice(7) : chapInfo(k)?.t || k;
+  modale('🗑 Corbeille', C.length ? `<p class="aide">Les séances retirées et les anciennes versions restent ici. « Remettre » les replace dans leur chapitre.</p><ul class="corb">${C.map((x, i) => `<li><div><b>${esc(x.deck.name)}</b><small>${esc(nomChap(x.chap))} · ${x.pourquoi} le ${new Date(x.t).toLocaleDateString('fr-FR')}</small></div><button class="btn mini plein" data-corb="${i}" type="button">Remettre</button></li>`).join('')}</ul>` : '<p class="aide">La corbeille est vide.</p>'); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-corb]'); if (!b) return; const C = D.prog.corbeille || [], x = C[+b.dataset.corb]; if (!x) return;
+  const ch = D.chap[x.chap] ??= {decks:[]}; let d = x.deck; if ((ch.decks || []).some(y => y.name === d.name)) d = {...d, name:d.name + ' (version du ' + new Date(x.t).toLocaleDateString('fr-FR') + ')'};
+  ch.decks = [...(ch.decks || []), d]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); toast('Remise dans « ' + (chapInfo(x.chap)?.t || 'le chapitre') + ' ».'); ouvrirCorbeille(); rendre(); });
+function modale(titre, html){ let d = $('#gModal'); if (!d) { d = document.createElement('div'); d.id = 'gModal'; d.className = 'modal-qr'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-gfer]')) d.hidden = true; }); }
+  d.hidden = false; d.innerHTML = `<div class="qr-boite" style="max-width:560px;width:100%;align-items:stretch;text-align:left;max-height:86vh;overflow:auto"><b style="color:var(--vert);font:800 22px var(--titre)">${titre}</b>${html}<button class="btn" data-gfer="1" type="button">Fermer</button></div>`; }
+
+/* ---------- Dossier de dépôt : ce que tu poses dans le dossier arrive tout seul dans l'application ---------- */
+const DEP = {h:null, perm:false};
+const idbDep = (mode, fn) => new Promise((ok, ko) => { const r = indexedDB.open('myriade-depot', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onerror = () => ko(r.error);
+  r.onsuccess = () => { const tx = r.result.transaction('h', mode), q = fn(tx.objectStore('h')); tx.oncomplete = () => ok(q?.result); tx.onerror = () => ko(tx.error); }; });
+const nomDossier = t => String(t).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60);
+function niveauxDep(){ return [...new Set(classes().map(niveauDe).filter(Boolean))].sort(); }
+async function preparerDossiers(h){ const map = {};
+  for (const n of niveauxDep()) { const dn = await h.getDirectoryHandle(n, {create:true});
+    for (const [i, x] of progDe(n).entries()) { const nom = pad(i + 1) + ' ' + nomDossier(x.t); await dn.getDirectoryHandle(nom, {create:true}); map[n + '/' + nom] = x.id; }
+    const bq = 'Banque Rapido'; await dn.getDirectoryHandle(bq, {create:true}); map[n + '/' + bq] = 'banque-' + n; }
+  D.prog.depotMap = map; save('app/prog', D.prog); }
+async function choisirDepot(){ if (!window.showDirectoryPicker) return modale('📁 Dossier de dépôt', '<p class="aide">Cette fonction marche sur l’ordinateur, dans <b>Chrome</b> ou <b>Edge</b> (ou dans Myriade.exe ouvert avec l’un d’eux).</p>');
+  try { const h = await showDirectoryPicker({id:'myriadeDepot', mode:'readwrite'}); await idbDep('readwrite', st => st.put(h, 'dossier')); DEP.h = h; DEP.perm = true; await preparerDossiers(h); toast('Dossier relié : un sous-dossier par chapitre a été créé.'); scannerDepot(true); infoDepot(); }
+  catch (e) { if (e?.name !== 'AbortError') toast('Dossier impossible à relier : ' + (e.message || e)); } }
+async function droitDepot(demander){ if (!DEP.h) { try { DEP.h = await idbDep('readonly', st => st.get('dossier')); } catch (e) {} } if (!DEP.h) return false;
+  let p = await DEP.h.queryPermission?.({mode:'readwrite'}); if (p !== 'granted' && demander) p = await DEP.h.requestPermission?.({mode:'readwrite'}); DEP.perm = p === 'granted'; return DEP.perm; }
+async function scannerDepot(manuel){ if (!window.showDirectoryPicker || MINI) return; if (!(await droitDepot(manuel))) { if (manuel) infoDepot(); return; }
+  try { if (Date.now() - (+localStorage.getItem('depotVerrou') || 0) < 50000 && !manuel) return; localStorage.setItem('depotVerrou', Date.now()); } catch (e) {}
+  const map = D.prog.depotMap || {}, vu = D.prog.depotVu || {}, nouveaux = [];
+  for await (const [n, dn] of DEP.h.entries()) { if (dn.kind !== 'directory') continue;
+    for await (const [c, dc] of dn.entries()) { if (dc.kind !== 'directory') continue; const id = map[n + '/' + c]; if (!id) continue;
+      for await (const [f, fh] of dc.entries()) { if (fh.kind !== 'file' || !/\.(pptx|pdf)$/i.test(f) || f.startsWith('~$')) continue;
+        const fi = await fh.getFile(), cle = `${n}/${c}/${f}|${fi.size}|${fi.lastModified}`; if (vu[cle] || IMP.items.some(x => x.depot === cle)) continue; nouveaux.push({f:fi, id, cle}); } } }
+  if (nouveaux.length) { if (IMP.items.length && !IMP.run) IMP.items = []; nouveaux.forEach(x => IMP.items.push({f:x.f, id:x.id, nom:x.f.name, depot:x.cle, etat:'attente', msg:'Nouveau dans le dossier'})); rendreImp(); if (!IMP.run) pomperImp(); }
+  else if (manuel) toast('Rien de nouveau dans le dossier de dépôt.');
+  try { localStorage.removeItem('depotVerrou'); } catch (e) {} }
+async function infoDepot(){ const ok = await droitDepot(false);
+  modale('📁 Dossier de dépôt', DEP.h ? `<p>Dossier relié : <b>${esc(DEP.h.name)}</b></p><p class="aide">Dedans, un dossier par niveau, puis un dossier par chapitre (« 04 Arithmétique »…) et « Banque Rapido ». Pose tes PowerPoint (ou PDF) dans le bon chapitre : l’application les ajoute toute seule, toutes les minutes, tant qu’elle est ouverte sur cet ordinateur. Rien n’est effacé : une nouvelle version d’un fichier met l’ancienne dans la corbeille.</p>
+    ${ok ? '<div class="ligne-flex"><button class="btn plein" id="depScan" type="button">Vérifier maintenant</button><button class="btn" id="depMaj" type="button">Mettre à jour les dossiers de chapitres</button></div>' : '<button class="btn plein" id="depAuth" type="button">Autoriser l’accès au dossier</button><p class="aide">Le navigateur redemande la permission après un redémarrage : un clic suffit.</p>'}
+    <button class="btn" id="depAutre" type="button">Choisir un autre dossier</button>` : `<p class="aide">Choisis (ou crée) un dossier sur ton ordinateur, par exemple « Myriade – dépôt » dans Documents ou dans ton Drive. L’application y crée un dossier par chapitre. Ensuite, tout ce que tu poses dedans arrive tout seul dans l’application.</p><button class="btn plein" id="depAutre" type="button">Choisir le dossier</button>`); }
+document.addEventListener('click', async e => { const id = e.target.id;
+  if (id === 'pDepot') infoDepot(); else if (id === 'pCorb') ouvrirCorbeille();
+  else if (id === 'depAutre') choisirDepot(); else if (id === 'depAuth') { if (await droitDepot(true)) { scannerDepot(true); infoDepot(); } }
+  else if (id === 'depScan') { $('#gModal').hidden = true; scannerDepot(true); } else if (id === 'depMaj') { await preparerDossiers(DEP.h); toast('Dossiers de chapitres mis à jour.'); } });
+setInterval(() => { if (!document.hidden) scannerDepot(false).catch(() => {}); }, 60000);
+setTimeout(() => scannerDepot(false).catch(() => {}), 4000);
 /* Import de plusieurs fichiers : une file d'attente, un fichier à la fois, avec l'état de chacun */
 const IMP = {items:[], run:false, t:null};
 function joindreChapitre(files, cible){
@@ -5793,7 +5843,7 @@ async function pomperImp(){ IMP.run = true; let it;
   if (!IMP.items.some(x => x.etat === 'ko')) IMP.t = setTimeout(() => { IMP.items = []; rendreImp(); }, 8000); }
 async function importerUn(it){ const f = it.f, id = it.id;
   const ajouter = deck => { const ch = D.chap[id] ??= {decks:[]}, L = [...(ch.decks || [])], k = L.findIndex(x => x.name === deck.name);
-    if (k >= 0) { L[k] = deck; it.msg2 = 'Prêt (remplace l’ancienne version)'; } else L.push(deck); ch.decks = L; save('chap/' + id, ch); };
+    if (k >= 0) { mettreCorbeille(id, L[k], 'ancienne version'); L[k] = deck; it.msg2 = 'Prêt · l’ancienne version est gardée dans la corbeille'; } else L.push(deck); ch.decks = L; save('chap/' + id, ch); if (it.depot) { (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); } };
   if (/\.json$/i.test(f.name)) { await importerPaquet(f, id); return; }
   if (/\.ppt$/i.test(f.name)) throw new Error('ancien format : dans PowerPoint, enregistre-le en .pptx');
   if (/\.pptx$/i.test(f.name)) { IMP.prog = m => { it.msg = m.replace(/«[^»]*»\s*:?\s*/, ''); rendreImp(); };
@@ -7075,7 +7125,7 @@ $('#tel').addEventListener('click', e => {
   else if (b.dataset.rcsur) { const r = D.live.rj; if (!r) return; r.sur = Math.max(1, r.sur + +b.dataset.rcsur); save('app/live', D.live); rendre(); }
   else if (b.dataset.rcson !== undefined) { D.live.parle = {k:+b.dataset.rcson, t:Date.now()}; save('app/live', D.live); }
   else if (b.dataset.rcok) enregistrerRap();
-  else if (b.dataset.bqsup !== undefined) deuxFois(b, 'Confirmer', () => { const k = 'banque-' + b.dataset.bqn, ch = D.chap[k]; if (!ch) return; ch.decks.splice(+b.dataset.bqsup, 1); save('chap/' + k, ch); rendre(); });
+  else if (b.dataset.bqsup !== undefined) deuxFois(b, 'Confirmer', () => { const k = 'banque-' + b.dataset.bqn, ch = D.chap[k]; if (!ch) return; const d = ch.decks.splice(+b.dataset.bqsup, 1)[0]; save('chap/' + k, ch); mettreCorbeille(k, d, 'retirée'); rendre(); });
   else if (b.dataset.sem) fixerSemaine(b.dataset.sem);
   else if (b.dataset.prog) { progNiv = b.dataset.prog; progAP = !!b.dataset.progap; progSel = null; rendre(); }
   else if (b.dataset.chap) { progSel = progSel === b.dataset.chap ? null : b.dataset.chap; rendre(); }
@@ -7093,8 +7143,7 @@ $('#tel').addEventListener('click', e => {
   else if (b.dataset.prdl) { const f = pdfPronote(progSel)[+b.dataset.prdl]; if (f) telechargerFichier(f); }
   else if (b.dataset.prsup) { if (confirm('Retirer ce PDF ?')) retirerPronote(progSel, +b.dataset.prsup); }
   else if (b.dataset.cd !== undefined) { const i = +b.dataset.cd, a = b.dataset.act, ch = D.chap[progSel]; if (!ch) return;
-    if (a === 'suppr') return deuxFois(b, 'Confirmer', () => { const d = ch.decks.splice(i, 1)[0]; save('chap/' + progSel, ch); rendre();
-      if (assets && !classes().some(o => [...(o.decks || []), ...(o.decksG || [])].some(x => x.id === d.id))) assets.delete(d.id).catch(() => {});
+    if (a === 'suppr') return deuxFois(b, 'Confirmer', () => { const d = ch.decks.splice(i, 1)[0]; save('chap/' + progSel, ch); mettreCorbeille(progSel, d, 'retirée'); rendre(); toast('Séance mise dans la corbeille : tu peux la remettre.');
       const c = cc(); if (c && D.live.deck === d.id) choisirClasse(c.id, modeDe()); });
     const j = a === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= ch.decks.length) return;
     [ch.decks[i], ch.decks[j]] = [ch.decks[j], ch.decks[i]]; save('chap/' + progSel, ch); rendre(); }
@@ -7202,7 +7251,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796552739',t0=Date.now(),vue=false;
+<script>(function(){var V='1796553110',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
