@@ -604,6 +604,14 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .ac-cls{display:flex;flex-wrap:wrap;gap:12px}.ac-c{border:0;cursor:pointer;background:#fff;border-left:8px solid var(--c);border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.08);padding:12px 20px;display:flex;flex-direction:column;align-items:flex-start;font-family:Nunito,sans-serif}.ac-c b{font:900 20px Nunito,sans-serif;color:#26304A}.ac-c small{font:800 13px Nunito,sans-serif;color:var(--c)}.ac-c:hover{transform:translateY(-2px)}
 .ac-vide{margin:0;font:700 15px Nunito,sans-serif;color:#7A8AA0}
 #ecran.accueil #eMascotte,#ecran.accueil #eResp,#ecran.accueil #eClasse,#ecran.accueil #eSeance,#ecran.accueil #eDeck,#ecran.accueil #eExo{display:none!important}
+
+.ou-haut{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:18px;align-items:start}
+.ou-droite{position:sticky;top:10px}.ou-droite .ou-ecran-in{max-width:none;margin:8px 0 4px}
+@media (max-width:1000px){.ou-haut{grid-template-columns:1fr}.ou-droite{position:static;order:-1}}
+.ou-cats{display:flex;flex-direction:column;gap:14px}.ou-cat{background:#fff;border-radius:22px;box-shadow:0 2px 10px rgba(0,0,0,.05);padding:12px 16px 14px}.ou-cat.fav{background:#FFF6F8}
+.ou-cat h4{margin:0 0 8px;font:900 17px Nunito,sans-serif;color:#26304A}
+.ou-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 6px}
+.ou-t{font-size:13.5px;gap:5px}.ou-t .ico{width:min(84px,100%)}.ou-t .ac-fav{font-size:19px;width:26px;height:26px;right:4px}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -825,9 +833,8 @@ body.mini #eMascotte{display:none}
   <!-- Outils -->
   <div class="panneau" data-p="outils" hidden>
     <section class="ou-sec"><div class="ou-tete"><h3>Au tableau, par-dessus la diapo</h3><span class="aide">La diapo reste derrière. Au tableau on ne voit que l’objet. Tu le règles ici ; sur l’écran, passe la souris dessus : ✥ pour le déplacer, le coin en bas à droite pour la taille.</span></div>
-      <details class="ou-ecran" id="oEcranBox" open><summary>📺 L’écran de classe, en direct</summary><div class="ou-ecran-in"><iframe id="oEcran" title="Écran de classe" loading="lazy"></iframe></div><p class="aide">Ce que voient les élèves. Tu peux aussi y déplacer et régler les outils.</p></details>
-      <div class="ou-grille" id="oFlot"></div>
-      <div id="oOuverts" class="ou-ouverts"></div></section>
+      <div class="ou-haut"><div class="ou-gauche"><div id="oFlot" class="ou-cats"></div><div id="oOuverts" class="ou-ouverts"></div></div>
+      <aside class="ou-droite"><details class="ou-ecran" id="oEcranBox" open><summary>📺 L’écran de classe, en direct</summary><div class="ou-ecran-in"><iframe id="oEcran" title="Écran de classe" loading="lazy"></iframe></div><p class="aide">Ce que voient les élèves. Tu peux aussi y déplacer et régler les outils.</p></details></aside></div></section>
     <section class="ou-sec"><div class="ou-tete"><h3>Vie de classe</h3></div>
       <div class="ou-cartes">
         <div class="ou-carte"><h4>🌿 Calme de la classe</h4><div id="oCalme" class="panneau" style="gap:10px"></div></div>
@@ -4221,10 +4228,13 @@ document.addEventListener('click', e => { const b = e.target.closest('#recMontre
   save('app/live', D.live); rendre(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mysP') { e.preventDefault(); $('#mysOk').click(); } }, true);
 function rendreOutilsTel(){
+  if (!rendreOutilsTel.v) { rendreOutilsTel.v = 1; if (innerWidth < 1000 && $('#oEcranBox')) $('#oEcranBox').open = false; }
   rendreRecTel();
   const fr = $('#oEcran'); if (fr && !fr.src && !MINI && $('#oEcranBox').open) fr.src = location.pathname + '?mini=1#ecran';
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
-  $('#oFlot').innerHTML = (favs().length ? `<p class="ou-g">♥ Mes favoris</p>` + favs().map(k => `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${esc(nomOutil(k))}</button>`).join('') : '') + GROUPES.map(([g, t, L]) => `<p class="ou-g">${t}</p>` + L.map(k => k === 'cmp' ? `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>` : `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${FLOT[k].t}</button>`).join('')).join('');
+  const tuileTel = k => { const fav = favs().includes(k); return `<button class="ac-t ou-t" data-oflot="${k}" type="button">${ICO[k]}<span>${esc(nomOutil(k))}</span><i class="ac-fav${fav ? ' on' : ''}" data-ofav="${k}" title="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${fav ? '♥' : '♡'}</i></button>`; };
+  const sigT = JSON.stringify(favs()); if ($('#oFlot').dataset.sig !== sigT) { $('#oFlot').dataset.sig = sigT;
+    $('#oFlot').innerHTML = (favs().length ? `<div class="ou-cat fav"><h4>♥ Mes favoris</h4><div class="ou-tg">${favs().map(tuileTel).join('')}</div></div>` : '') + GROUPES.map(([g, t, L]) => `<div class="ou-cat"><h4>${t}</h4><div class="ou-tg">${L.map(tuileTel).join('')}</div></div>`).join(''); }
   const L = flots();
   const ouv = $('#oOuverts'), sigO = JSON.stringify(L);
   if (ouv.dataset.sig !== sigO && !(ouv.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { ouv.dataset.sig = sigO;
@@ -6980,6 +6990,7 @@ $('#tel').addEventListener('click', e => {
   if (b.id === 'tApSuiv') { voirPas(1); return; }
   if (b.id === 'planEcran2') { D.live.showPlan = !D.live.showPlan; save('app/live', D.live); rendre(); return; }
   if (b.dataset.tripre) majOutils(o => { o.tri = {bc:10, ab:3, ac:+b.dataset.tripre}; o.triOn = true; });
+  else if (e.target.closest('[data-ofav]')) { const k = e.target.closest('[data-ofav]').dataset.ofav, F = favs(); D.cfg = {...(D.cfg || {}), fav:F.includes(k) ? F.filter(x => x !== k) : [...F, k]}; save('app/config', D.cfg); rendre(); }
   else if (b.dataset.oflot) { if (b.dataset.oflot === 'cmp') { ajouterFlot('frac', {n:4, k:[0, 1, 2]}); ajouterFlot('frac', {n:8, k:[0, 1, 2, 3, 4, 5]}); const L = flots(); Object.assign(L[L.length - 2], {x:8, y:14}); Object.assign(L[L.length - 1], {x:52, y:14}); save('app/live', D.live); rendre(); } else ajouterFlot(b.dataset.oflot); }
   else if (b.closest('[data-fid]') && !b.dataset.ofx && !b.closest('.ou-apercu')) { actionFlot(b.closest('[data-fid]').dataset.fid, b); }
   else if (b.dataset.ofx) { D.live.flot = flots().filter(f => f.id !== b.dataset.ofx); save('app/live', D.live); rendre(); }
@@ -7116,7 +7127,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796550732',t0=Date.now(),vue=false;
+<script>(function(){var V='1796550907',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
