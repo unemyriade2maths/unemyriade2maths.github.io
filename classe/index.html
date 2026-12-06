@@ -5800,7 +5800,8 @@ const nomDossier = t => String(t).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, 
 function niveauxDep(){ return [...new Set(classes().map(niveauDe).filter(Boolean))].sort(); }
 async function preparerDossiers(h){ const map = {};
   for (const n of niveauxDep()) { const dn = await h.getDirectoryHandle(n, {create:true});
-    for (const [i, x] of progDe(n).entries()) { const nom = pad(i + 1) + ' ' + nomDossier(x.t), dc = await dn.getDirectoryHandle(nom, {create:true}); await dc.getDirectoryHandle('Vidéos', {create:true}); await dc.getDirectoryHandle('Pronote', {create:true}); map[n + '/' + nom] = x.id; }
+    const exist = []; for await (const [k, v] of dn.entries()) if (v.kind === 'directory') exist.push(k);
+    for (const [i, x] of progDe(n).entries()) { const deja = exist.find(k => chapParNom(n, k) === x.id), nom = deja || pad(i + 1) + ' ' + nomDossier(x.t), dc = await dn.getDirectoryHandle(nom, {create:true}); await dc.getDirectoryHandle('Vidéos', {create:true}); await dc.getDirectoryHandle('Pronote', {create:true}); map[n + '/' + nom] = x.id; }
     const bq = 'Banque Rapido'; await dn.getDirectoryHandle(bq, {create:true}); map[n + '/' + bq] = 'banque-' + n; }
   D.prog.depotMap = map; save('app/prog', D.prog); }
 async function choisirDepot(){ if (!window.showDirectoryPicker) return modale('📁 Dossier de dépôt', '<p class="aide">Cette fonction marche sur l’ordinateur, dans <b>Chrome</b> ou <b>Edge</b> (ou dans Myriade.exe ouvert avec l’un d’eux).</p>');
@@ -7276,7 +7277,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796553814',t0=Date.now(),vue=false;
+<script>(function(){var V='1796554028',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
