@@ -569,8 +569,8 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .er-c small{font:800 10.5px Nunito,sans-serif;color:#667}.er-c b{font:900 15px Nunito,sans-serif;color:#1F6F3D}
 @keyframes erIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
 
-.rr{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:2cqmin;align-items:center;padding:2cqmin;min-height:0;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--c) 10%,#fff))}
-.rr-v{background:#EEF6F0;border-radius:18px;border:3px solid var(--c);overflow:hidden;height:100%;display:flex;align-items:center}.rs-anim{width:100%;height:100%}
+.rr{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:2cqmin;align-items:center;padding:2cqmin;min-height:0;background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--c) 10%,#fff))}
+.rr-v{background:#FDF3E3;border-radius:18px;border:4px solid var(--c);overflow:hidden;aspect-ratio:16/9;max-height:100%;display:flex;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.12)}.rs-anim{width:100%;height:100%}
 .rr-t{display:flex;flex-direction:column;gap:1cqmin}.rr-t h3{margin:0;font:900 clamp(18px,6cqmin,52px) Nunito,sans-serif;color:var(--c);line-height:1.1}.rr-t b{font:900 clamp(18px,6.5cqmin,56px) Nunito,sans-serif;color:#1F2A37}
 .rr-t p{margin:0;font:700 clamp(15px,4.4cqmin,36px)/1.35 Nunito,sans-serif;color:#2C3440}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
@@ -4442,28 +4442,62 @@ const RESP_DESC = [
   [/absent|cours/i, 'absents', 'Je garde une feuille de chaque document distribué pour les absents. Quand l’élève revient, je lui donne les feuilles et je lui montre ce qu’on a fait.'],
 ];
 const respRole = j => RESP_DESC.find(([r]) => r.test(j)) || [0, 'autre', 'Le professeur t’explique ce rôle. Tu le fais toute la semaine, avec sérieux.'];
-function sceneResp(j){ const k = respRole(j)[1], P = ['#8D5524', '#E0AC69', '#C68642', '#5C3A21'], H = ['#2E8B57', '#3A6FB0', '#F28C28', '#8A4FA3'], C = ['#2C1B10', '#3B2416', '#6B3E1E', '#1A1A1A'];
-  const D4 = 'dur="4s" repeatCount="indefinite"', bureau = (x, y = 92) => `<rect x="${x}" y="${y}" width="34" height="5" rx="1.5" fill="#C99A5B"/><rect x="${x + 3}" y="${y + 5}" width="3" height="14" fill="#9C7240"/><rect x="${x + 28}" y="${y + 5}" width="3" height="14" fill="#9C7240"/>`;
-  const feuille = (x, y, extra = '') => `<rect x="${x}" y="${y}" width="12" height="4" rx=".8" fill="#fff" stroke="#9fb3c8" stroke-width=".7">${extra}</rect>`;
-  const tab = `<rect x="14" y="10" width="112" height="62" rx="4" fill="#2F5D46" stroke="#9C7240" stroke-width="3"/>`;
-  let g = '';
-  if (k === 'distribuer' || k === 'ramasser') { const dist = k === 'distribuer';
-    g = [24, 82, 140].map(x => bureau(x)).join('') + [41, 99, 157].map((x, i) => feuille(x - 6, 88, `<animate attributeName="opacity" values="${dist ? '0;0;1;1' : '1;1;0;0'}" keyTimes="0;${(.2 + i * .25).toFixed(2)};${(.24 + i * .25).toFixed(2)};1" ${D4}/>`)).join('')
-      + `<g><animateTransform attributeName="transform" type="translate" values="10 0;150 0;150 0" keyTimes="0;.85;1" ${D4}/>${enfant(20, 50, 1.2, P[1], H[1], C[1])}<g transform="translate(30 70)">${[0, 1, 2].map(i => `<rect x="0" y="${-i * 2}" width="14" height="4" rx=".8" fill="#fff" stroke="#9fb3c8" stroke-width=".7"><animate attributeName="opacity" values="${dist ? (i < 2 ? '1;1;0;0' : '1;0;0;0') : (i < 1 ? '0;1;1' : '0;0;1;1')}" keyTimes="${dist ? `0;${(.3 + i * .22).toFixed(2)};${(.34 + i * .22).toFixed(2)};1` : `0;${(.24 + i * .25).toFixed(2)};${(.26 + i * .25).toFixed(2)};1`}" ${D4}/></rect>`).join('')}</g></g>`; }
-  if (k === 'effacer') g = tab + [24, 34, 44, 54].map((y, i) => `<path d="M26 ${y}h${70 - i * 10}" stroke="#E8F3EC" stroke-width="3" stroke-linecap="round"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;${(.15 + i * .15).toFixed(2)};${(.2 + i * .15).toFixed(2)};.95;1" ${D4}/></path>`).join('')
-      + `<g><animateTransform attributeName="transform" type="translate" values="0 0;70 4;0 14;70 24;0 34;70 34" keyTimes="0;.2;.35;.5;.65;1" ${D4}/><rect x="22" y="16" width="20" height="10" rx="3" fill="#F7C948" stroke="#26304A" stroke-width="1"/><rect x="22" y="23" width="20" height="3" fill="#7A5230"/></g>` + enfant(160, 60, 1.3, P[0], H[0], C[0], true);
-  if (k === 'temps') g = `<circle cx="70" cy="58" r="40" fill="#fff" stroke="#26304A" stroke-width="3"/><path d="M70 58V18A40 40 0 0 1 110 58Z" fill="#E85D5D" opacity=".85"><animate attributeName="d" values="M70 58V18A40 40 0 0 1 70 18Z;M70 58V18A40 40 0 0 1 110 58Z;M70 58V18A40 40 0 1 1 30 58Z;M70 58V18A40 40 0 1 1 69.9 18Z" ${D4}/></path><rect x="64" y="8" width="12" height="7" rx="2" fill="#26304A"/><circle cx="70" cy="58" r="3" fill="#26304A"/>`
-      + enfant(160, 56, 1.3, P[2], H[2], C[2], true) + `<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.7;.72;1" ${D4}/><path d="M128 14h56a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5h-36l-6 6v-6h-14a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5Z" fill="#fff" stroke="#C9D3CC"/><text x="156" y="29" font-size="10" font-weight="900" text-anchor="middle" fill="#C00000" font-family="Nunito,Arial">Plus que 1 min !</text></g>`;
+function sceneResp(j){ const k = respRole(j)[1], D6 = 'dur="6s" repeatCount="indefinite"';
+  const fond = `<rect width="240" height="135" fill="#FDF3E3"/><rect y="104" width="240" height="31" fill="#E9D3AE"/><rect y="101" width="240" height="4" fill="#C9A97A"/>`;
+  const fenetre = `<rect x="196" y="12" width="34" height="38" rx="3" fill="#BFE6F5" stroke="#fff" stroke-width="3"/><path d="M213 12v38M196 31h34" stroke="#fff" stroke-width="2"/>`;
+  const tete = (peau, chev, sourire = true) => `<circle r="8.5" fill="${peau}"/><path d="M-8.6 -1q0-10.5 8.6-10.5t8.6 10.5q-3-5.5-8.6-5.5t-8.6 5.5Z" fill="${chev}"/><circle cx="-2.9" cy="1.2" r="1.1" fill="#26304A"/><circle cx="2.9" cy="1.2" r="1.1" fill="#26304A"/>${sourire ? '<path d="M-2.8 4.4q2.8 2.4 5.6 0" stroke="#26304A" stroke-width="1.1" fill="none" stroke-linecap="round"/>' : '<path d="M-2 5h4" stroke="#26304A" stroke-width="1.1" stroke-linecap="round"/>'}`;
+  const assis = (x, peau, haut, chev) => `<g transform="translate(${x} 78)"><path d="M-11 30q0-18 11-18t11 18Z" fill="${haut}"/>${tete(peau, chev)}</g>`;
+  const pupitre = x => `<rect x="${x - 20}" y="94" width="40" height="5" rx="1.5" fill="#C99A5B"/><rect x="${x - 17}" y="99" width="3" height="14" fill="#9C7240"/><rect x="${x + 14}" y="99" width="3" height="14" fill="#9C7240"/>`;
+  const marche = `<animateTransform attributeName="transform" type="rotate" values="-14;14;-14" dur=".5s" repeatCount="indefinite"/>`;
+  const debout = (peau, haut, chev, bras = '', anim = true) => `<g><g transform="translate(-4 88)"><rect x="-2.5" y="0" width="5" height="15" rx="2" fill="#2F3A52">${anim ? marche : ''}</rect></g><g transform="translate(4 88)"><rect x="-2.5" y="0" width="5" height="15" rx="2" fill="#2F3A52">${anim ? marche.replace('-14;14;-14', '14;-14;14') : ''}</rect></g><path d="M-10 90v-12q0-11 10-11t10 11v12Z" fill="${haut}"/>${bras}<g transform="translate(0 57)">${tete(peau, chev)}</g></g>`;
+  const tab = (x = 18, w = 150) => `<rect x="${x}" y="12" width="${w}" height="66" rx="4" fill="#2F5D46" stroke="#9C7240" stroke-width="4"/><rect x="${x + 6}" y="78" width="${w - 12}" height="4" fill="#9C7240"/>`;
+  const chiffre = (t, x, y, debut, fin) => `<text x="${x}" y="${y}" font-size="11" font-weight="800" fill="#E8F3EC" font-family="Nunito,Arial">${t}<animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;${debut};${fin};.97;1" ${D6}/></text>`;
+  const P = ['#8D5524', '#E0AC69', '#C68642', '#5C3A21'], H = ['#2E8B57', '#3A6FB0', '#F28C28', '#8A4FA3', '#E85D5D'], C = ['#2C1B10', '#3B2416', '#6B3E1E', '#1A1A1A'];
+  let g = fond;
+  if (k === 'distribuer' || k === 'ramasser') { const dist = k === 'distribuer', X = [50, 120, 190], T = [.3, .52, .74];
+    g += fenetre + X.map((x, i) => assis(x, P[i + 1], H[i + 1], C[i + 1]) + pupitre(x)).join('')
+      + X.map((x, i) => `<rect x="${x - 7}" y="90" width="14" height="4" rx=".8" fill="#fff" stroke="#9fb3c8" stroke-width=".7"><animate attributeName="opacity" values="${dist ? '0;0;1;1' : '1;1;0;0'}" keyTimes="0;${T[i]};${T[i] + .02};1" ${D6}/></rect>`).join('')
+      + `<g><animateTransform attributeName="transform" type="translate" values="-20 18;82 18;82 18;152 18;152 18;222 18;222 18;270 18" keyTimes="0;.24;.32;.46;.54;.68;.76;1" ${D6}/>${debout(P[0], H[0], C[0], `<g transform="translate(-14 74)">${[0, 1, 2, 3].map(n => `<rect x="0" y="${-n * 2}" width="14" height="4" rx=".8" fill="#fff" stroke="#9fb3c8" stroke-width=".7"><animate attributeName="opacity" values="${dist ? `1;1;0;0` : `0;0;1;1`}" keyTimes="0;${dist ? T[Math.min(n, 2)] : T[Math.min(n, 2)]};${(dist ? T[Math.min(n, 2)] : T[Math.min(n, 2)]) + .02};1" ${D6}/></rect>`).join('')}</g><path d="M-9 74h-6" stroke="${H[0]}" stroke-width="4" stroke-linecap="round"/>`)}</g>`; }
+  if (k === 'effacer') g += tab() + chiffre('3x + 5 = 11', 32, 34, .18, .26) + chiffre('3x = 6', 32, 50, .38, .46) + chiffre('x = 2', 32, 66, .58, .66)
+      + `<g><animateTransform attributeName="transform" type="translate" values="0 0;90 2;0 16;90 18;0 32;90 34;0 34" keyTimes="0;.14;.3;.44;.6;.74;1" ${D6}/><rect x="26" y="20" width="22" height="11" rx="3" fill="#F7C948" stroke="#26304A" stroke-width="1"/><rect x="26" y="27" width="22" height="4" fill="#7A5230"/></g>`
+      + `<g transform="translate(196 18)">${debout(P[2], H[2], C[2], `<path d="M-9 72q-14-8-18-24" stroke="${H[2]}" stroke-width="5" stroke-linecap="round" fill="none"/>`, false)}</g>`;
+  if (k === 'temps') g += fenetre + `<circle cx="84" cy="56" r="38" fill="#fff" stroke="#26304A" stroke-width="3.5"/>${Array.from({length:12}, (_, n) => `<path d="M${84 + 33 * Math.sin(n * Math.PI / 6)} ${56 - 33 * Math.cos(n * Math.PI / 6)}L${84 + 37 * Math.sin(n * Math.PI / 6)} ${56 - 37 * Math.cos(n * Math.PI / 6)}" stroke="#26304A" stroke-width="2"/>`).join('')}
+      <circle cx="84" cy="56" r="16" fill="none" stroke="#E85D5D" stroke-width="32" opacity=".9" stroke-dasharray="100.53" transform="rotate(-90 84 56) scale(1 1)"><animate attributeName="stroke-dashoffset" values="0;80.4;100.53;100.53" keyTimes="0;.62;.8;1" ${D6}/></circle><rect x="78" y="12" width="12" height="7" rx="2" fill="#26304A"/><circle cx="84" cy="56" r="3.5" fill="#26304A"/>
+      <g transform="translate(170 18)">${debout(P[3], H[3], C[3], `<path d="M8 72q10-10 6-26" stroke="${H[3]}" stroke-width="5" stroke-linecap="round" fill="none"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.62;.64;1" ${D6}/></path>`, false)}</g>
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.64;.66;1" ${D6}/><path d="M136 14h88a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-46l-7 7v-7h-35a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#fff" stroke="#E85D5D" stroke-width="1.5"/><text x="180" y="31" font-size="11" font-weight="900" text-anchor="middle" fill="#C00000" font-family="Nunito,Arial">Plus que 1 minute !</text></g>`;
   if (k === 'secretaire') { const d = new Date().toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'});
-    g = tab + `<clipPath id="rsClip"><rect x="22" y="14" height="22" width="0"><animate attributeName="width" values="0;100;100" keyTimes="0;.7;1" ${D4}/></rect></clipPath><text x="24" y="30" font-size="11" font-weight="800" fill="#E8F3EC" font-family="Nunito,Arial" clip-path="url(#rsClip)">${d[0].toUpperCase() + d.slice(1)}</text>` + enfant(160, 60, 1.3, P[3], H[3], C[3], true); }
-  if (k === 'absents') g = enfant(48, 54, 1.3, P[0], H[1], C[0]) + enfant(152, 54, 1.3, P[2], H[2], C[2]) + `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;84 0;84 0" keyTimes="0;.2;.6;1" ${D4}/><rect x="58" y="70" width="18" height="22" rx="2" fill="#3A6FB0" stroke="#26304A" stroke-width="1"/><path d="M62 76h10M62 80h10M62 84h7" stroke="#fff" stroke-width="1.2"/></g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.62;.64;1" ${D4}/><text x="152" y="22" font-size="16" text-anchor="middle">😊</text></g>`;
-  if (k === 'autre') g = enfant(100, 50, 1.6, P[1], H[0], C[1], true) + `<text x="100" y="112" font-size="14" text-anchor="middle">⭐</text>`;
-  return `<svg viewBox="0 0 200 120" class="rs-anim">${g}</svg>`; }
+    g += tab() + `<clipPath id="rsClip"><rect x="26" y="18" height="22" width="0"><animate attributeName="width" values="0;0;130;130" keyTimes="0;.1;.7;1" ${D6}/></rect></clipPath><text x="28" y="34" font-size="12" font-weight="800" fill="#E8F3EC" font-family="Nunito,Arial" clip-path="url(#rsClip)">${d[0].toUpperCase() + d.slice(1)}</text>
+      <g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;128 0;128 0" keyTimes="0;.1;.7;1" ${D6}/><rect x="24" y="36" width="3" height="8" rx="1" fill="#fff" transform="rotate(30 25 40)"/></g>` + `<g transform="translate(196 18)">${debout(P[1], H[4], C[1], `<path d="M-9 72q-12-8-16-28" stroke="${H[4]}" stroke-width="5" stroke-linecap="round" fill="none"/>`, false)}</g>`; }
+  if (k === 'absents') g += fenetre + `<g transform="translate(70 18)">${debout(P[0], H[1], C[0], '', false)}</g>`
+      + `<g><animateTransform attributeName="transform" type="translate" values="260 18;150 18;150 18" keyTimes="0;.35;1" ${D6}/>${debout(P[2], H[2], C[2], `<rect x="6" y="68" width="10" height="16" rx="3" fill="#8A4FA3"/>`)}</g>`
+      + `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;56 0;56 0" keyTimes="0;.42;.6;1" ${D6}/><rect x="80" y="70" width="18" height="22" rx="2" fill="#3A6FB0" stroke="#26304A" stroke-width="1"/><path d="M84 76h10M84 80h10M84 84h7" stroke="#fff" stroke-width="1.2"/></g>`
+      + `<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.62;.64;1" ${D6}/><path d="M36 14h64a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H64l-6 7v-7H36a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#fff" stroke="#2E8B57" stroke-width="1.5"/><text x="68" y="30" font-size="11" font-weight="900" text-anchor="middle" fill="#1F6F3D" font-family="Nunito,Arial">Bon retour !</text></g>`;
+  if (k === 'autre') g += fenetre + `<g transform="translate(120 18)">${debout(P[1], H[0], C[1], `<path d="M8 72q10-10 6-26" stroke="${H[0]}" stroke-width="5" stroke-linecap="round" fill="none"/>`, false)}</g><text x="150" y="40" font-size="18" text-anchor="middle">⭐</text>`;
+  return `<svg viewBox="0 0 240 135" class="rs-anim" preserveAspectRatio="xMidYMid slice">${g}</svg>`; }
+/* sons des rôles : bruitages synthétisés + voix qui lit le rôle (écran de classe seulement) */
+const ROLE_SON = {id:null, k:'', iv:null};
+const SONS_ROLE = {distribuer:[['papier', .3], ['papier', .52], ['papier', .74]], ramasser:[['papier', .3], ['papier', .52], ['papier', .74]], effacer:[['frotte', .02], ['frotte', .22], ['frotte', .4], ['frotte', .58]],
+  temps:[...Array.from({length:8}, (_, n) => ['tic', n * .08]), ['cloche', .64]], secretaire:Array.from({length:10}, (_, n) => ['craie', .12 + n * .058]), absents:[['pas', .05], ['pas', .15], ['pas', .25], ['cloche', .62]], autre:[['cloche', .1]]};
+function bruit(type){ try { actx ??= new AudioContext(); const t = actx.currentTime, gn = actx.createGain(); gn.connect(actx.destination);
+  if (type === 'papier' || type === 'frotte') { const n = actx.createBufferSource(), b = actx.createBuffer(1, actx.sampleRate * .35, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b;
+    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = type === 'papier' ? 3200 : 900; f.Q.value = type === 'papier' ? .9 : .6; n.connect(f); f.connect(gn);
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(type === 'papier' ? .18 : .12, t + .05); gn.gain.exponentialRampToValueAtTime(.001, t + .33); n.start(t); n.stop(t + .35); return; }
+  const o = actx.createOscillator(); o.connect(gn);
+  if (type === 'tic') { o.frequency.value = 1500; gn.gain.setValueAtTime(.06, t); gn.gain.exponentialRampToValueAtTime(.001, t + .04); o.start(t); o.stop(t + .05); }
+  if (type === 'craie') { o.type = 'triangle'; o.frequency.value = 420 + Math.random() * 80; gn.gain.setValueAtTime(.05, t); gn.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(t); o.stop(t + .06); }
+  if (type === 'pas') { o.type = 'sine'; o.frequency.value = 110; gn.gain.setValueAtTime(.12, t); gn.gain.exponentialRampToValueAtTime(.001, t + .12); o.start(t); o.stop(t + .13); }
+  if (type === 'cloche') { [880, 1318.5].forEach((fq, i) => { const o2 = i ? actx.createOscillator() : o; if (i) o2.connect(gn); o2.frequency.value = fq; o2.start(t + i * .18); o2.stop(t + 1.2); }); gn.gain.setValueAtTime(.0001, t); gn.gain.linearRampToValueAtTime(.12, t + .02); gn.gain.exponentialRampToValueAtTime(.001, t + 1.1); }
+} catch (e) {} }
+function sonsRoles(){ if (vue !== 'ecran' || MINI) return; const f = flots().find(x => x.type === 'resp' && x.o.vue === 'roles'), J = f ? respJobs(f.o) : [];
+  if (!f || !J.length || f.o.son === false) { if (ROLE_SON.iv) { clearInterval(ROLE_SON.iv); ROLE_SON.iv = null; ROLE_SON.k = ''; window.speechSynthesis?.cancel(); } return; }
+  const i = ((f.o.i || 0) % J.length + J.length) % J.length, job = J[i], cle = f.id + '|' + i + '|' + (f.o.dt || 0); if (cle === ROLE_SON.k) return; ROLE_SON.k = cle;
+  clearInterval(ROLE_SON.iv); const L = SONS_ROLE[respRole(job)[1]] || [], cycle = () => L.forEach(([t, x]) => setTimeout(() => ROLE_SON.k === cle && bruit(t), x * 6000)); cycle(); ROLE_SON.iv = setInterval(cycle, 6000);
+  if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${job.replace(/\s*\(.*\)/, '')}. ${respRole(job)[2]}`); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => ROLE_SON.k === cle && speechSynthesis.speak(u), 400); } }
 function corpsVie(f){ const o = f.o;
   if (f.type === 'resp') { const J = respJobs(o), S0 = cc() && D.prog['respSem_' + cc().id], A = new Map(((o.a || []).length ? o.a : (S0 && S0.sem === semaineIso() ? S0.a : [])).map(x => [x.j, x.n]));
     if (o.vue === 'roles' && J.length) { const i = ((o.i || 0) % J.length + J.length) % J.length, j = J[i];
-      return `<div class="fl-barre"><button class="fl-b" data-frv="liste" type="button">← Tous les responsables</button><button class="fl-b" data-fri="-1" type="button">◀</button><b class="fl-nb">${i + 1} / ${J.length}</b><button class="fl-b" data-fri="1" type="button">▶</button></div>
-        <div class="rr" style="--c:${GRCOUL[i % GRCOUL.length]}"><div class="rr-v">${sceneResp(j)}</div><div class="rr-t"><span class="rs-e">${respIc(j)}</span><h3>${esc(j)}</h3>${A.get(j) ? `<b>${esc(prenom(A.get(j)))}</b>` : ''}<p>${esc(respRole(j)[2])}</p></div></div>`; }
+      return `<div class="fl-barre"><button class="fl-b" data-frv="liste" type="button">← Tous les responsables</button><button class="fl-b" data-fri="-1" type="button">◀</button><b class="fl-nb">${i + 1} / ${J.length}</b><button class="fl-b" data-fri="1" type="button">▶</button><span class="fl-sep"></span><button class="fl-b" data-frdt="1" type="button">🔊 Réécouter</button><button class="fl-b${o.son === false ? '' : ' on'}" data-frson="1" type="button">${o.son === false ? '🔇 Son coupé' : '🔉 Son'}</button></div>
+        <div class="rr" style="--c:${GRCOUL[i % GRCOUL.length]}"><div class="rr-v">${sceneResp(j)}</div><div class="rr-t"><span class="rs-e">${respIc(j)}</span><h3>${esc(j)}</h3><p>${esc(respRole(j)[2])}</p></div></div>`; }
     return `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="jobs" value="${esc(o.jobs)}" placeholder="Les métiers, séparés par des virgules"><button class="fl-b on" data-fresp="1" type="button">Tirer au sort</button><button class="fl-b" data-frv="roles" type="button">📖 Les rôles</button><button class="fl-b" data-frespz="1" type="button">Vider</button></div>
       <div class="rs-g" data-k="${o.t}">${J.map((j, i) => `<div class="rs-c" data-fri0="${i}" style="--c:${GRCOUL[i % GRCOUL.length]};--d:${i * 110}ms;cursor:pointer"><span class="rs-e">${respIc(j)}</span><small>${esc(j)}</small><b>${esc(A.get(j) ? prenom(A.get(j)) : '…')}</b></div>`).join('')}</div>`; }
   if (f.type === 'mode') { const M = MODES.find(x => x[0] === o.m) || MODES[0];
@@ -4641,6 +4675,8 @@ function actionFlot(id, t){
   if (b.dataset.ftirz) return go(f => { f.o.deja = []; f.o.nom = ''; });
   if (b.dataset.fresp) return go(tirerResp);
   if (b.dataset.frv) return go(f => { f.o.vue = b.dataset.frv; });
+  if (b.dataset.frdt) return go(f => { f.o.dt = Date.now(); });
+  if (b.dataset.frson) return go(f => { f.o.son = f.o.son === false; f.o.dt = Date.now(); });
   if (b.dataset.fri) return go(f => { f.o.i = (f.o.i || 0) + +b.dataset.fri; });
   if (b.dataset.frespz) return go(f => { f.o.a = []; });
   if (b.dataset.fmode) return go(f => { f.o.m = b.dataset.fmode; });
@@ -5298,7 +5334,7 @@ document.addEventListener('click', e => { if (e.target.id !== 'appelFait') retur
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6920,7 +6956,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796515871',t0=Date.now(),vue=false;
+<script>(function(){var V='1796516166',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
