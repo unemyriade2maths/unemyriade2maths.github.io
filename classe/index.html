@@ -637,6 +637,8 @@ body.mini.perso-mini #stage{outline:4px dashed #F28C28;outline-offset:-4px}
 body.espace-grand .ou-droite{position:fixed;inset:12px;z-index:300;background:#fff;border-radius:18px;box-shadow:0 10px 50px rgba(0,0,0,.35);padding:10px;overflow:auto}
 body.espace-grand .ou-droite .ou-ecran-in{max-height:calc(100vh - 120px);aspect-ratio:16/9;margin:8px auto}
 body.espace-grand.perso .ou-droite{top:62px}
+.ia-ecran{display:block;position:static;margin-bottom:12px}.ia-ecran .ou-ecran-in{max-width:760px;margin:8px auto 4px}
+body.espace-grand .ia-ecran{position:fixed}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -907,6 +909,7 @@ body.mini #eMascotte{display:none}
 
   <!-- Interactif -->
   <div class="panneau" data-p="interactif" hidden>
+    <aside class="ou-droite ia-ecran"><details class="ou-ecran" id="iEcranBox"><summary>📺 L’écran de classe, en direct</summary><div class="ou-ecran-in"><iframe id="iEcran" title="Écran" loading="lazy"></iframe></div><p class="aide">Ce que voient les élèves, ou ton espace privé en mode 🔒. <button class="btn mini" data-grand="1" type="button">⤢ Agrandir</button></p></details></aside>
     <div id="iaLive" class="ia-live" hidden></div>
     <div id="iaTri" class="carte" hidden><h4 style="margin:0;color:var(--vert)">📐 Triangle constructible ? · réglages</h4><div id="oTri" class="panneau" style="gap:8px"></div></div>
     <div class="ia-grille-page"><aside id="iaFiltres" class="carte ia-filtres"></aside><div id="iaGrille" class="ia-grille"></div></div>
@@ -4283,7 +4286,7 @@ document.addEventListener('click', e => { const b = e.target.closest('#recMontre
   save('app/live', D.live); rendre(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mysP') { e.preventDefault(); $('#mysOk').click(); } }, true);
 
-function basculerPerso(on){ if (MINI) return;
+function basculerPerso(on){ if (MINI) return; if (on && $('#iEcranBox')) $('#iEcranBox').open = true; setTimeout(() => { if (onglet === 'interactif') rendreInteractif(); }, 0);
   if (on) { const base = clone(D.liveReel || D.live || {}), prev = D.persoDoc || {};
     const P = {...base, flot:prev.flot || [], inter:prev.inter || null, jeu:prev.jeu || null, fete:null, annonce:null, finCours:null, accueil:false};
     try { sessionStorage.setItem('perso', '1'); } catch (e) {} PERSO = true; D.liveReel = base; D.live = P; save('app/live', P); toast('Mon espace : les élèves ne voient rien de ce que tu fais.'); }
@@ -4296,7 +4299,8 @@ function rendrePersoBar(){ const el = $('#tPerso'); if (!el || MINI) return; con
   document.body.classList.toggle('perso', PERSO);
   el.innerHTML = PERSO ? `<span>🔒 <b>Mon espace</b> · les élèves ne voient pas ce que tu fais ici</span><button class="btn mini plein" id="persoProj" type="button">📺 Projeter sur l’écran de classe</button><button class="btn mini" id="persoProjR" type="button">Projeter et revenir au direct</button><button class="btn mini" id="persoOff" type="button">Revenir au direct</button>`
     : `<span>📺 <b>En direct</b> · ce que tu fais s’affiche au tableau</span><button class="btn mini" id="persoOn" type="button">🔒 Préparer dans mon espace</button>`; }
-document.addEventListener('click', e => { if (e.target.id === 'oGrand') { const g = document.body.classList.toggle('espace-grand'); e.target.textContent = g ? '✕ Réduire' : '⤢ Agrandir'; return; } });
+document.addEventListener('toggle', e => { if (e.target.id === 'iEcranBox' && e.target.open) rendre(); }, true);
+document.addEventListener('click', e => { if (e.target.id === 'oGrand' || e.target.dataset?.grand) { const g = document.body.classList.toggle('espace-grand'); e.target.textContent = g ? '✕ Réduire' : '⤢ Agrandir'; return; } });
 document.addEventListener('click', e => { const id = e.target.id; if (id === 'persoOn') basculerPerso(true); else if (id === 'persoOff') basculerPerso(false); else if (id === 'persoProj') projeterPerso(false); else if (id === 'persoProjR') projeterPerso(true); });
 function rendreOutilsTel(){
   if (!rendreOutilsTel.v) { rendreOutilsTel.v = 1; if (innerWidth < 1000 && $('#oEcranBox')) $('#oEcranBox').open = false; }
@@ -6197,6 +6201,9 @@ function rendreTel(){
   if (onglet === 'outils') rendreOutilsTel();
   if (onglet === 'progression') rendreProgression();
   if (onglet === 'interactif' && (!iaAjout || !$('#iaGrille').innerHTML)) rendreInteractif();
+  if (onglet === 'interactif' && !MINI) { const fr = $('#iEcran'), want = location.pathname + '?mini=1' + (PERSO ? '&perso=1' : '') + '#ecran';
+    if (fr && $('#iEcranBox').open && fr.dataset.want !== want) { fr.dataset.want = want; fr.src = want; }
+    const sm = $('#iEcranBox summary'); if (sm) sm.textContent = PERSO ? '🔒 Mon espace (les élèves ne le voient pas)' : '📺 L’écran de classe, en direct'; }
   if (onglet === 'bulletin' && $('#bulCorps').dataset.vu !== '1') { $('#bulCorps').dataset.vu = '1'; rendreBulletin(); }
   if (onglet !== 'bulletin') $('#bulCorps').dataset.vu = '';
   if (onglet === 'bilan') { bilanCls = D.cls[bilanCls] ? bilanCls : (D.live.cls || classes()[0]?.id); pucesClasses('#tClasses3', bilanCls, 'bil'); rendreBilan(); }
@@ -6562,9 +6569,9 @@ function rendreInteractif(){
   $('#iaGrille').innerHTML = V.map(r => { const tag = r.kind === 'inter' ? ['Interactif', '#E8457A'] : r.kind === 'pdf' ? ['PDF', '#8A4FA3'] : /geogebra/i.test(r.u || '') ? ['GeoGebra', '#E8457A'] : ['Lien', '#3A6FB0'];
     return `<div class="ia-carte${live === r.id ? ' proj' : ''}"><div class="ia-vign" style="--c:${r.col || tag[1]}"><span class="ia-tag" style="background:${tag[1]}">${tag[0]}</span><span class="ia-ic">${r.ic || (r.kind === 'pdf' ? '📄' : '🔗')}</span></div>
       <div class="ia-ct"><b>${esc(r.t)}</b><small>${r.ch.filter(c => c.startsWith(iaNiv + ':')).map(iaChNom).join(' · ')}</small></div>
-      <div class="ia-cb">${live === r.id ? `<button class="btn mini orange" data-iastop="1" type="button">■ Arrêter</button>` : `<button class="btn mini plein" data-iaproj="${esc(r.id)}" type="button">▶ Projeter</button>`}${r.kind !== 'inter' ? `<button class="btn mini danger" data-iasup="${esc(r.id)}" type="button" aria-label="Retirer">✕</button>` : ''}</div></div>`; }).join('')
+      <div class="ia-cb">${live === r.id ? `<button class="btn mini orange" data-iastop="1" type="button">■ Arrêter</button>` : `<button class="btn mini plein" data-iaproj="${esc(r.id)}" type="button">${PERSO ? '▶ Ouvrir dans mon espace' : '▶ Projeter'}</button>`}${r.kind !== 'inter' ? `<button class="btn mini danger" data-iasup="${esc(r.id)}" type="button" aria-label="Retirer">✕</button>` : ''}</div></div>`; }).join('')
     + `<div class="ia-carte ia-plus">${iaAjout ? `<div class="ia-form"><b>Nouvelle ressource</b><input type="text" id="iaT" placeholder="Titre (ex. Cercle circonscrit)"><select id="iaCh">${dom.flatMap(([d, L]) => L.map(([k, t]) => `<option value="${cle(k)}"${iaSel.has(cle(k)) ? ' selected' : ''}>${esc(t)}</option>`)).join('')}</select><input type="text" id="iaU" placeholder="Lien GeoGebra ou site (https://…)"><span class="btn mini file-btn">ou un PDF<input type="file" id="iaPdf" accept="application/pdf,.pdf"></span><div class="ligne-flex"><button class="btn mini plein" id="iaOk" type="button">Ajouter</button><button class="btn mini" id="iaNon" type="button">Annuler</button></div></div>` : `<button class="ia-add" id="iaAdd" type="button">＋<br>Ajouter une ressource<br><small>lien GeoGebra, site, PDF</small></button>`}</div>`;
-  $('#iaLive').innerHTML = live ? `<span>▶ Au tableau : <b>${esc(iaToutes().find(r => r.id === live)?.t || '')}</b></span><button class="btn mini orange" data-iastop="1" type="button">■ Arrêter et revenir à la diapo</button>` : '';
+  $('#iaLive').innerHTML = live ? `<span>${PERSO ? '🔒 Dans mon espace' : '▶ Au tableau'} : <b>${esc(iaToutes().find(r => r.id === live)?.t || '')}</b></span><button class="btn mini orange" data-iastop="1" type="button">■ Arrêter et revenir à la diapo</button>` : '';
   $('#iaTri').hidden = live !== 'trianim'; if (live === 'trianim') rendreTriTel();
   $('#iaLive').hidden = !live;
 }
@@ -7310,7 +7317,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796554197',t0=Date.now(),vue=false;
+<script>(function(){var V='1796554472',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
