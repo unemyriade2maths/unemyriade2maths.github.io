@@ -6569,9 +6569,9 @@ function rendreInteractif(){
   $('#iaGrille').innerHTML = V.map(r => { const tag = r.kind === 'inter' ? ['Interactif', '#E8457A'] : r.kind === 'pdf' ? ['PDF', '#8A4FA3'] : /geogebra/i.test(r.u || '') ? ['GeoGebra', '#E8457A'] : ['Lien', '#3A6FB0'];
     return `<div class="ia-carte${live === r.id ? ' proj' : ''}"><div class="ia-vign" style="--c:${r.col || tag[1]}"><span class="ia-tag" style="background:${tag[1]}">${tag[0]}</span><span class="ia-ic">${r.ic || (r.kind === 'pdf' ? '📄' : '🔗')}</span></div>
       <div class="ia-ct"><b>${esc(r.t)}</b><small>${r.ch.filter(c => c.startsWith(iaNiv + ':')).map(iaChNom).join(' · ')}</small></div>
-      <div class="ia-cb">${live === r.id ? `<button class="btn mini orange" data-iastop="1" type="button">■ Arrêter</button>` : `<button class="btn mini plein" data-iaproj="${esc(r.id)}" type="button">${PERSO ? '▶ Ouvrir dans mon espace' : '▶ Projeter'}</button>`}${r.kind !== 'inter' ? `<button class="btn mini danger" data-iasup="${esc(r.id)}" type="button" aria-label="Retirer">✕</button>` : ''}</div></div>`; }).join('')
+      <div class="ia-cb">${live === r.id ? `<button class="btn mini orange" data-iastop="1" type="button">■ Arrêter</button>` : `<button class="btn mini plein" data-iaproj="${esc(r.id)}" type="button">${PERSO ? '▶ Ouvrir dans mon espace' : '▶ Projeter'}</button>${PERSO ? '' : `<button class="btn mini" data-iaprep="${esc(r.id)}" type="button" title="L’essayer sans interrompre la diapo">👁 Préparer</button>`}`}${r.kind !== 'inter' ? `<button class="btn mini danger" data-iasup="${esc(r.id)}" type="button" aria-label="Retirer">✕</button>` : ''}</div></div>`; }).join('')
     + `<div class="ia-carte ia-plus">${iaAjout ? `<div class="ia-form"><b>Nouvelle ressource</b><input type="text" id="iaT" placeholder="Titre (ex. Cercle circonscrit)"><select id="iaCh">${dom.flatMap(([d, L]) => L.map(([k, t]) => `<option value="${cle(k)}"${iaSel.has(cle(k)) ? ' selected' : ''}>${esc(t)}</option>`)).join('')}</select><input type="text" id="iaU" placeholder="Lien GeoGebra ou site (https://…)"><span class="btn mini file-btn">ou un PDF<input type="file" id="iaPdf" accept="application/pdf,.pdf"></span><div class="ligne-flex"><button class="btn mini plein" id="iaOk" type="button">Ajouter</button><button class="btn mini" id="iaNon" type="button">Annuler</button></div></div>` : `<button class="ia-add" id="iaAdd" type="button">＋<br>Ajouter une ressource<br><small>lien GeoGebra, site, PDF</small></button>`}</div>`;
-  $('#iaLive').innerHTML = live ? `<span>${PERSO ? '🔒 Dans mon espace' : '▶ Au tableau'} : <b>${esc(iaToutes().find(r => r.id === live)?.t || '')}</b></span><button class="btn mini orange" data-iastop="1" type="button">■ Arrêter et revenir à la diapo</button>` : '';
+  $('#iaLive').innerHTML = live ? `${PERSO ? '<button class="btn mini plein" id="persoProjR" type="button">📺 Projeter maintenant</button>' : ''}<span>${PERSO ? '🔒 Dans mon espace (la diapo continue au tableau)' : '▶ Au tableau'} : <b>${esc(iaToutes().find(r => r.id === live)?.t || '')}</b></span><button class="btn mini orange" data-iastop="1" type="button">■ Arrêter et revenir à la diapo</button>` : '';
   $('#iaTri').hidden = live !== 'trianim'; if (live === 'trianim') rendreTriTel();
   $('#iaLive').hidden = !live;
 }
@@ -6579,6 +6579,7 @@ function urlIntegrable(u){ const m = String(u).match(/geogebra\.org\/(?:m|materi
 async function iaClic(b){
   if (b.dataset.ianiv) { iaNiv = b.dataset.ianiv; iaSel.clear(); rendreInteractif(); return true; }
   if (b.dataset.iaraz) { iaSel.clear(); rendreInteractif(); return true; }
+  if (b.dataset.iaprep) { basculerPerso(true); return iaClic({dataset:{iaproj:b.dataset.iaprep}}); }
   if (b.dataset.iaproj) { const an = b.dataset.iaproj === 'trianim'; D.live.inter = an ? null : b.dataset.iaproj; D.live.outils = {...(D.live.outils || {}), triOn:an}; save('app/live', D.live); rendre(); rendreInteractif(); return true; }
   if (b.dataset.iastop) { D.live.inter = null; D.live.outils = {...(D.live.outils || {}), triOn:false}; save('app/live', D.live); rendre(); if (onglet === 'interactif') rendreInteractif(); return true; }
   if (b.dataset.iasup) { if (!confirm('Retirer cette ressource ?')) return true; const r = iaPerso().find(x => x.id === b.dataset.iasup); D.cfg.inter = iaPerso().filter(x => x.id !== b.dataset.iasup); save('app/config', D.cfg); if (r?.asset) assets?.delete(r.asset).catch(() => {}); rendreInteractif(); return true; }
@@ -7317,7 +7318,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796554472',t0=Date.now(),vue=false;
+<script>(function(){var V='1796554621',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
