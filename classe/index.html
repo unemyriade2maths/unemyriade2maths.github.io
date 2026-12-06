@@ -5782,7 +5782,8 @@ function mettreCorbeille(chap, deck, pourquoi){ if (!deck) return; const C = D.p
 function ouvrirCorbeille(){ const C = D.prog.corbeille || [], nomChap = k => /^banque-/.test(k) ? 'Banque Rapido ' + k.slice(7) : chapInfo(k)?.t || k;
   modale('🗑 Corbeille', C.length ? `<p class="aide">Les séances retirées et les anciennes versions restent ici. « Remettre » les replace dans leur chapitre.</p><ul class="corb">${C.map((x, i) => `<li><div><b>${esc(x.deck.name)}</b><small>${esc(nomChap(x.chap))} · ${x.pourquoi} le ${new Date(x.t).toLocaleDateString('fr-FR')}</small></div><button class="btn mini plein" data-corb="${i}" type="button">Remettre</button></li>`).join('')}</ul>` : '<p class="aide">La corbeille est vide.</p>'); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-corb]'); if (!b) return; const C = D.prog.corbeille || [], x = C[+b.dataset.corb]; if (!x) return;
-  const ch = D.chap[x.chap] ??= {decks:[]}; if (x.deck.video) { ch.videos = [...(ch.videos || []), {id:x.deck.id, nom:x.deck.name}]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); ouvrirCorbeille(); rendre(); return; }
+  const ch = D.chap[x.chap] ??= {decks:[]}; if (x.deck.pronote) { ch.pronote = [...(ch.pronote || []), {id:x.deck.id, nom:x.deck.name}]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); ouvrirCorbeille(); rendre(); return; }
+  if (x.deck.video) { ch.videos = [...(ch.videos || []), {id:x.deck.id, nom:x.deck.name}]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); ouvrirCorbeille(); rendre(); return; }
   let d = x.deck; if ((ch.decks || []).some(y => y.name === d.name)) d = {...d, name:d.name + ' (version du ' + new Date(x.t).toLocaleDateString('fr-FR') + ')'};
   ch.decks = [...(ch.decks || []), d]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); toast('Remise dans « ' + (chapInfo(x.chap)?.t || 'le chapitre') + ' ».'); ouvrirCorbeille(); rendre(); });
 function modale(titre, html){ let d = $('#gModal'); if (!d) { d = document.createElement('div'); d.id = 'gModal'; d.className = 'modal-qr'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-gfer]')) d.hidden = true; }); }
@@ -5799,7 +5800,7 @@ const nomDossier = t => String(t).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, 
 function niveauxDep(){ return [...new Set(classes().map(niveauDe).filter(Boolean))].sort(); }
 async function preparerDossiers(h){ const map = {};
   for (const n of niveauxDep()) { const dn = await h.getDirectoryHandle(n, {create:true});
-    for (const [i, x] of progDe(n).entries()) { const nom = pad(i + 1) + ' ' + nomDossier(x.t), dc = await dn.getDirectoryHandle(nom, {create:true}); await dc.getDirectoryHandle('Vidéos', {create:true}); map[n + '/' + nom] = x.id; }
+    for (const [i, x] of progDe(n).entries()) { const nom = pad(i + 1) + ' ' + nomDossier(x.t), dc = await dn.getDirectoryHandle(nom, {create:true}); await dc.getDirectoryHandle('Vidéos', {create:true}); await dc.getDirectoryHandle('Pronote', {create:true}); map[n + '/' + nom] = x.id; }
     const bq = 'Banque Rapido'; await dn.getDirectoryHandle(bq, {create:true}); map[n + '/' + bq] = 'banque-' + n; }
   D.prog.depotMap = map; save('app/prog', D.prog); }
 async function choisirDepot(){ if (!window.showDirectoryPicker) return modale('📁 Dossier de dépôt', '<p class="aide">Cette fonction marche sur l’ordinateur, dans <b>Chrome</b> ou <b>Edge</b> (ou dans Myriade.exe ouvert avec l’un d’eux).</p>');
@@ -5812,16 +5813,19 @@ async function scannerDepot(manuel){ if (!window.showDirectoryPicker || MINI) re
   const map = D.prog.depotMap || {}, vu = D.prog.depotVu || {}, nouveaux = [];
   for await (const [n, dn] of DEP.h.entries()) { if (dn.kind !== 'directory') continue;
     for await (const [c, dc] of dn.entries()) { if (dc.kind !== 'directory') continue; const id = map[n + '/' + c] || chapParNom(n, c); if (!id) continue;
+      for await (const [sp, dp] of dc.entries()) { if (dp.kind !== 'directory' || !/^pronote/i.test(sp)) continue;
+        for await (const [f, fh] of dp.entries()) { if (fh.kind !== 'file' || !/\.(pdf|pptx)$/i.test(f) || f.startsWith('~$')) continue;
+          const fi = await fh.getFile(), cle = `${n}/${c}/${sp}/${f}|${fi.size}|${fi.lastModified}`; if (vu[cle] || IMP.items.some(x => x.depot === cle)) continue; nouveaux.push({f:fi, id, cle, pronote:true}); } }
       for await (const [sv, dv] of dc.entries()) { if (dv.kind !== 'directory' || !/^vid[ée]o/i.test(sv)) continue;
         for await (const [f, fh] of dv.entries()) { if (fh.kind !== 'file' || !/\.(mp4|webm|mov|m4v)$/i.test(f)) continue;
           const fi = await fh.getFile(), cle = `${n}/${c}/${sv}/${f}|${fi.size}|${fi.lastModified}`; if (vu[cle] || IMP.items.some(x => x.depot === cle)) continue; nouveaux.push({f:fi, id, cle, video:true}); } }
       for await (const [f, fh] of dc.entries()) { if (fh.kind !== 'file' || !/\.(pptx|pdf)$/i.test(f) || f.startsWith('~$')) continue;
         const fi = await fh.getFile(), cle = `${n}/${c}/${f}|${fi.size}|${fi.lastModified}`; if (vu[cle] || IMP.items.some(x => x.depot === cle)) continue; nouveaux.push({f:fi, id, cle}); } } }
-  if (nouveaux.length) { if (IMP.items.length && !IMP.run) IMP.items = []; nouveaux.forEach(x => IMP.items.push({f:x.f, id:x.id, nom:x.f.name, depot:x.cle, video:x.video, etat:'attente', msg:'Nouveau dans le dossier'})); rendreImp(); if (!IMP.run) pomperImp(); }
+  if (nouveaux.length) { if (IMP.items.length && !IMP.run) IMP.items = []; nouveaux.forEach(x => IMP.items.push({f:x.f, id:x.id, nom:x.f.name, depot:x.cle, video:x.video, pronote:x.pronote, etat:'attente', msg:'Nouveau dans le dossier'})); rendreImp(); if (!IMP.run) pomperImp(); }
   else if (manuel) toast('Rien de nouveau dans le dossier de dépôt.');
   try { localStorage.removeItem('depotVerrou'); } catch (e) {} }
 async function infoDepot(){ const ok = await droitDepot(false);
-  modale('📁 Dossier de dépôt', DEP.h ? `<p>Dossier relié : <b>${esc(DEP.h.name)}</b></p><p class="aide">Dedans, un dossier par niveau, puis un dossier par chapitre (« 04 Arithmétique »…) et « Banque Rapido ». Pose tes PowerPoint (ou PDF) dans le bon chapitre : l’application les ajoute toute seule, toutes les minutes, tant qu’elle est ouverte sur cet ordinateur. Rien n’est effacé : une nouvelle version d’un fichier met l’ancienne dans la corbeille.</p>
+  modale('📁 Dossier de dépôt', DEP.h ? `<p>Dossier relié : <b>${esc(DEP.h.name)}</b></p><p class="aide">Dedans, un dossier par niveau, puis un dossier par notion (« 04 Arithmétique »…, avec ses sous-dossiers « Vidéos » et « Pronote ») et « Banque Rapido ». Pose tes PowerPoint (ou PDF) dans le bon chapitre, les vidéos dans « Vidéos », les PDF pour Pronote dans « Pronote » : l’application les ajoute toute seule, toutes les minutes, tant qu’elle est ouverte sur cet ordinateur. Rien n’est effacé : une nouvelle version d’un fichier met l’ancienne dans la corbeille.</p>
     ${ok ? '<div class="ligne-flex"><button class="btn plein" id="depScan" type="button">Vérifier maintenant</button><button class="btn" id="depMaj" type="button">Mettre à jour les dossiers de chapitres</button></div>' : '<button class="btn plein" id="depAuth" type="button">Autoriser l’accès au dossier</button><p class="aide">Le navigateur redemande la permission après un redémarrage : un clic suffit.</p>'}
     <button class="btn" id="depAutre" type="button">Choisir un autre dossier</button>` : `<p class="aide">Choisis (ou crée) un dossier sur ton ordinateur, par exemple « Myriade – dépôt » dans Documents ou dans ton Drive. L’application y crée un dossier par chapitre. Ensuite, tout ce que tu poses dedans arrive tout seul dans l’application.</p><button class="btn plein" id="depAutre" type="button">Choisir le dossier</button>`); }
 document.addEventListener('click', async e => { const id = e.target.id;
@@ -5857,6 +5861,10 @@ async function pomperImp(){ IMP.run = true; let it;
 async function importerUn(it){ const f = it.f, id = it.id;
   const ajouter = deck => { const ch = D.chap[id] ??= {decks:[]}, L = [...(ch.decks || [])], k = L.findIndex(x => x.name === deck.name);
     if (k >= 0) { mettreCorbeille(id, L[k], 'ancienne version'); L[k] = deck; it.msg2 = 'Prêt · l’ancienne version est gardée dans la corbeille'; } else L.push(deck); ch.decks = L; save('chap/' + id, ch); if (it.depot) { (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); } };
+  if (it.pronote) { it.msg = 'Envoi pour Pronote…'; rendreImp();
+    const a = await avecReessai(() => assets.upload(f)), ch = D.chap[id] ??= {decks:[]}, L = [...(ch.pronote || [])], k = L.findIndex(v => v.nom === f.name);
+    if (k >= 0) { mettreCorbeille(id, {id:L[k].id, name:L[k].nom, pronote:true}, 'ancienne version'); L[k] = {id:a.id, nom:f.name}; } else L.push({id:a.id, nom:f.name});
+    ch.pronote = L; save('chap/' + id, ch); (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); return; }
   if (it.video || /\.(mp4|webm|mov|m4v)$/i.test(f.name)) { it.msg = 'Envoi de la vidéo…'; rendreImp();
     const a = await avecReessai(() => assets.upload(f)), ch = D.chap[id] ??= {decks:[]}, nom = f.name.replace(/\.[^.]+$/, ''), L = [...(ch.videos || [])], k = L.findIndex(v => v.nom === nom);
     if (k >= 0) { mettreCorbeille(id, {...L[k], name:L[k].nom, video:true}, 'ancienne version'); L[k] = {id:a.id, nom}; } else L.push({id:a.id, nom});
@@ -7268,7 +7276,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796553554',t0=Date.now(),vue=false;
+<script>(function(){var V='1796553814',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
