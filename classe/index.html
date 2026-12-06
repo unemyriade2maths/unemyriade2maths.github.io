@@ -4287,7 +4287,7 @@ const FLOT = {
   des:{t:'Dés', g:'v', w:30, h:26, o:() => ({n:2, v:[3, 5], t:0})},
   sondage:{t:'Sondage', g:'v', w:44, h:44, o:() => ({q:'', v:{A:0, B:0, C:0, D:0}})},
   date:{t:'Date du jour', g:'v', w:22, h:34, o:() => ({})},
-  resp:{t:'Responsabilités', g:'v', w:62, h:56, o:() => ({jobs:'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents, Éteindre les ventilateurs et la lumière, Inspecteur de la classe', a:[], t:0})},
+  resp:{t:'Responsabilités', g:'v', w:62, h:56, o:() => ({jobs:'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents, Éteindre les ventilateurs et la lumière', a:[], t:0})},
   mode:{t:'Mode de travail', g:'v', w:40, h:56, o:() => ({m:'seul'})},
   groupes:{t:'Faire des groupes', g:'v', w:72, h:62, o:() => ({par:4, g:[], t:0})},
   ramas:{t:'Ordre de ramassage', g:'v', w:70, h:80, o:() => ({r:[], t:0})},
@@ -4561,14 +4561,14 @@ function annoncer(titre, sous, dire, cle){ try { if (localStorage.getItem(cle)) 
 const FIN_COURS = /effac|tableau|ventil|lumi|inspect|chaise|range|fen[êe]tre/i, finJob = j => FIN_COURS.test(j) && !/secr|date|absent/i.test(j);
 const phraseFin = j => /effac|tableau/i.test(j) ? 'tu effaces le tableau' : /ventil|lumi/i.test(j) ? 'tu éteins les ventilateurs et la lumière' : /inspect/i.test(j) ? 'inspecteur de la classe : tu fais le tour et tu ramasses les papiers par terre' : 'à toi : ' + j.toLowerCase();
 function annoncerFinCours(c, cle){ try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) {}
-  const S = D.prog['respSem_' + c.id], ab = absents(c.id); let L = (S && S.sem === semaineIso() ? S.a : []).filter(x => finJob(x.j) && x.n);
-  if (L.some(x => ab.has(x.n))) { attribuerResp(c, false); L = D.prog['respSem_' + c.id].a.filter(x => finJob(x.j) && x.n); }
+  const S = D.prog['respSem_' + c.id], ab = absents(c.id); const Jc = respJobsCls(c.id); let L = (S && S.sem === semaineIso() ? S.a : []).filter(x => finJob(x.j) && x.n && Jc.includes(x.j));
+  if (L.some(x => ab.has(x.n))) { attribuerResp(c, false); L = D.prog['respSem_' + c.id].a.filter(x => finJob(x.j) && x.n && Jc.includes(x.j)); }
   D.live.finCours = {t:Date.now(), cls:c.id, a:L}; save('app/live', D.live); bruit('cloche');
-  const dire = 'Le cours se termine bientôt. ' + (L.length ? L.map(x => `${prenom(x.n)}, ${phraseFin(x.j)}.`).join(' ') : 'On range la classe.') + ' Tous les autres : on range ses affaires et on remet sa chaise.';
+  const dire = 'Le cours se termine bientôt. ' + (L.length ? L.map(x => `${prenom(x.n)}, ${phraseFin(x.j)}.`).join(' ') : 'On range la classe.') + ' Et tout le monde : regardez autour de vous et ramassez les papiers par terre. Puis on range ses affaires et on remet sa chaise.';
   if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(dire); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 1300); } }
 function rendreFinCours(){ const el = $('#eFinCours'), F = D.live.finCours; if (!el) return; const on = F && F.cls === cc()?.id && !F.vu && Date.now() - F.t < 120000; el.hidden = !on; if (!on) return;
   if (el.dataset.t === String(F.t)) return; el.dataset.t = F.t; setTimeout(rendreFinCours, 120500);
-  el.innerHTML = `<div class="fc-in"><h2>🔔 Fin du cours</h2><div class="fc-g">${F.a.map((x, i) => `<div class="fc-c" style="--d:${i * 150}ms;--c:${GRCOUL[i % GRCOUL.length]}"><div class="fc-v">${sceneResp(x.j)}</div><span>${respIc(x.j)} ${esc(x.j)}</span><b>${esc(prenom(x.n))}</b></div>`).join('')}</div><p>Tous les autres : on range ses affaires et on remet sa chaise.</p></div>`; }
+  el.innerHTML = `<div class="fc-in"><h2>🔔 Fin du cours</h2><div class="fc-g">${F.a.map((x, i) => `<div class="fc-c" style="--d:${i * 150}ms;--c:${GRCOUL[i % GRCOUL.length]}"><div class="fc-v">${sceneResp(x.j)}</div><span>${respIc(x.j)} ${esc(x.j)}</span><b>${esc(prenom(x.n))}</b></div>`).join('')}<div class="fc-c" style="--d:${F.a.length * 150}ms;--c:#2E8B57"><div class="fc-v">${sceneResp('Inspecteur')}</div><span>🧹 Je regarde autour de moi et je ramasse les papiers par terre</span><b>Tout le monde</b></div></div><p>Puis on range ses affaires et on remet sa chaise.</p></div>`; }
 function verifierFinHeure(){ if (vue === 'ecran' && !MINI && D.live.finDemande && D.live.finDemande !== verifierFinHeure.d && Date.now() - D.live.finDemande < 60000) { verifierFinHeure.d = D.live.finDemande; if (cc()) annoncerFinCours(cc(), 'fin|manuel|' + D.live.finDemande); }
   if (vue !== 'ecran' || MINI || D.cfg?.annonces === false) return; const c = cc(), fin = finSeance(c); if (!fin) return;
   const reste = (fin - Date.now()) / 60000, cle = k => `ann|${c.id}|${TODAY()}|${fin.getHours()}${fin.getMinutes()}|${k}`;
@@ -5413,9 +5413,9 @@ const aVenir = cls => D.dev.filter(d => d.cls === cls && d.date >= TODAY()).sort
 
 
 /* ---------- Responsables de la classe : tirés pour la semaine, affichés en haut de l'écran une fois l'appel fait ---------- */
-const RESP_DEF = 'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents, Éteindre les ventilateurs et la lumière, Inspecteur de la classe';
+const RESP_DEF = 'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents, Éteindre les ventilateurs et la lumière';
 const semaineIso = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j1 = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-S' + (1 + Math.round(((d - j1) / 864e5 - 3 + (j1.getDay() + 6) % 7) / 7)); };
-const respJobsCls = cid => { const v = D.prog['respJobs_' + cid]; return respJobs({jobs:!v || v.trim() === RESP_DEF.split(', Éteindre')[0] ? RESP_DEF : v}); };
+const respJobsCls = cid => { const v = D.prog['respJobs_' + cid]; return respJobs({jobs:!v || v.trim() === RESP_DEF.split(', Éteindre')[0] || v.trim() === RESP_DEF + ', Inspecteur de la classe' ? RESP_DEF : v}); };
 const presents = c => { const ab = absents(c.id); return eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n) && !ab.has(n)); };
 function attribuerResp(c, tout){ const J = respJobsCls(c.id), P = presents(c); if (!J.length || !P.length) return;
   const cle = 'respSem_' + c.id, sem = semaineIso(); let S = D.prog[cle]; if (!S || S.sem !== sem || tout) S = {sem, a:[]};
@@ -5428,7 +5428,7 @@ function attribuerResp(c, tout){ const J = respJobsCls(c.id), P = presents(c); i
 function rendreRespEcran(){ const el = $('#eResp'); if (!el) return; const c = cc(), A = D.live.appel, S = c && D.prog['respSem_' + c.id];
   const on = !!(c && A && A.cls === c.id && A.day === TODAY() && S && S.sem === semaineIso() && S.a.length && !D.live.respCache);
   el.hidden = !on; if (!on) return; const sig = JSON.stringify(S.a); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-  el.innerHTML = S.a.filter(x => x.n).map((x, i) => `<span class="er-c" style="--d:${i * 120}ms" title="${esc(x.j)}"><i>${respIc(x.j)}</i><small>${esc(x.j.replace(/\s*\(.*\)/, ''))}</small><b>${esc(prenom(x.n))}</b></span>`).join(''); }
+  const Jc = respJobsCls(c.id); el.innerHTML = S.a.filter(x => x.n && Jc.includes(x.j)).map((x, i) => `<span class="er-c" style="--d:${i * 120}ms" title="${esc(x.j)}"><i>${respIc(x.j)}</i><small>${esc(x.j.replace(/\s*\(.*\)/, ''))}</small><b>${esc(prenom(x.n))}</b></span>`).join(''); }
 document.addEventListener('click', e => { if (e.target.id !== 'appelFait') return; const c = cc(); if (!c) return toast('Choisis d’abord une classe.');
   const S = attribuerResp(c, false); D.live.appel = {cls:c.id, day:TODAY(), t:Date.now()}; D.live.respCache = false; save('app/live', D.live); rendre();
   const nb = absents(c.id).size; toast(`Appel fait${nb ? ` · ${nb} absent${nb > 1 ? 's' : ''}` : ''} : les responsables sont en haut de l’écran${S?.remp?.length && S.remp.length < S.a.length ? ' (remplaçants tirés pour les absents)' : ''}.`); });
@@ -7059,7 +7059,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796549111',t0=Date.now(),vue=false;
+<script>(function(){var V='1796549255',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
