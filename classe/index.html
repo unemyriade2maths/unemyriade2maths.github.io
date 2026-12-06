@@ -562,6 +562,12 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .vd{flex:1;width:100%;min-height:0;border:0;background:#000;display:block}.vd-vide{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:800 clamp(13px,3.4cqmin,24px) Nunito,sans-serif;color:#556;padding:2cqmin;gap:6px}
 .vd-mini{flex:1;position:relative;background:#000;display:flex;align-items:center;justify-content:center;min-height:0}.vd-mini img{max-width:100%;max-height:100%;opacity:.85}.vd-mini span{position:absolute;font-size:30px;color:#fff;background:#C00000;border-radius:14px;padding:2px 16px}
 .cdt-ok{color:var(--vert);font-weight:800}.cdt-ko{color:#B8323A;font-weight:800}
+
+.e-resp{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:center;background:#E7F3EA;padding:5px 12px;border-bottom:1px solid #cfe3d5}.e-resp::before{content:'Responsables';font:900 13px Nunito,sans-serif;color:#1F6F3D;margin-right:4px}.e-resp[hidden]{display:none}
+.er-c{display:flex;align-items:center;gap:5px;background:#fff;border-radius:999px;padding:2px 10px 2px 3px;box-shadow:0 2px 6px rgba(0,0,0,.15);animation:erIn .5s var(--d) both;white-space:nowrap}
+.er-c i{font-style:normal;font-size:16px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:#F4F8F5;border-radius:50%}
+.er-c small{font:800 10.5px Nunito,sans-serif;color:#667}.er-c b{font:900 15px Nunito,sans-serif;color:#1F6F3D}
+@keyframes erIn{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -697,6 +703,7 @@ body.mini #eMascotte{display:none}
     <button class="btn mini" id="eFs" type="button">Plein écran</button>
     <button class="btn mini" id="eChanger" type="button" title="Changer d’appareil">⇄</button>
   </header>
+  <div id="eResp" class="e-resp" hidden></div>
   <div class="e-main">
     <div id="stage">
       <canvas id="eCv" hidden></canvas><div id="eSl" class="slhost" hidden></div><div id="eVid"></div>
@@ -766,7 +773,7 @@ body.mini #eMascotte{display:none}
       <span hidden><input type="number" id="tAller"><button id="tAllerBtn" type="button"></button><button id="tPanneau" type="button"></button></span>
     </div>
     <div class="t-d carte">
-      <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
+      <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
       <div class="tableau">Bureau · tableau</div>
       <div id="planBoite"><div id="plan"></div></div>
       <div class="legende"><span><span class="bd tut">+</span> participation</span><span><span class="bd bav">B</span> bavardages</span><span><span class="bd neg">C</span> oubli de matériel</span><span><span class="bd bav">Z</span> rêvasse</span><span><span class="bd neg">N</span> ne prend pas le cours</span><span><span class="bd neg">R</span> retard</span><span><span class="bd neg">M</span> travail maison</span><span><span class="bd neg">T</span> pas de travail</span><span><span class="bd neg">P</span> perturbe</span><span><span class="bd tut">★</span> tuteur</span><span><span class="bd app">?</span> appels</span></div>
@@ -4420,7 +4427,7 @@ const ytId = u => (String(u || '').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/
 const VIDLOC = {};
 const GRCOUL = ['#2E8B57', '#3A6FB0', '#F28C28', '#8A4FA3', '#C00000', '#0F7A7A', '#B8860B', '#E2557A', '#556B2F', '#1F3A5F'];
 function corpsVie(f){ const o = f.o;
-  if (f.type === 'resp') { const J = respJobs(o), A = new Map((o.a || []).map(x => [x.j, x.n]));
+  if (f.type === 'resp') { const J = respJobs(o), S0 = cc() && D.prog['respSem_' + cc().id], A = new Map(((o.a || []).length ? o.a : (S0 && S0.sem === semaineIso() ? S0.a : [])).map(x => [x.j, x.n]));
     return `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="jobs" value="${esc(o.jobs)}" placeholder="Les métiers, séparés par des virgules"><button class="fl-b on" data-fresp="1" type="button">Tirer au sort</button><button class="fl-b" data-frespz="1" type="button">Vider</button></div>
       <div class="rs-g" data-k="${o.t}">${J.map((j, i) => `<div class="rs-c" style="--c:${GRCOUL[i % GRCOUL.length]};--d:${i * 110}ms"><span class="rs-e">${respIc(j)}</span><small>${esc(j)}</small><b>${esc(A.get(j) ? prenom(A.get(j)) : '…')}</b></div>`).join('')}</div>`; }
   if (f.type === 'mode') { const M = MODES.find(x => x[0] === o.m) || MODES[0];
@@ -4437,7 +4444,7 @@ function corpsVie(f){ const o = f.o;
     return barre + corps; }
   return '';
 }
-function tirerResp(f){ const c = cc(); if (!c) return toast('Choisis d’abord une classe.'); const L = eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n)), J = respJobs(f.o); if (!L.length || !J.length) return;
+function tirerResp(f){ const c = cc(); if (!c) return toast('Choisis d’abord une classe.'); D.prog['respJobs_' + c.id] = f.o.jobs; const S2 = attribuerResp(c, true); if (S2) { f.o.a = S2.a; f.o.t = Date.now(); } return; const L = eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n)), J = respJobs(f.o); if (!L.length || !J.length) return;
   const cle = 'resp_' + c.id; let H = D.prog[cle] || []; let R = L.filter(n => !H.includes(n)); if (R.length < J.length) { H = []; R = L.slice(); }
   for (let i = R.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [R[i], R[k]] = [R[k], R[i]]; }
   f.o.a = J.map((j, i) => ({j, n:R[i] || ''})); f.o.t = Date.now(); D.prog[cle] = [...H, ...f.o.a.map(x => x.n)]; save('app/prog', D.prog); }
@@ -5228,10 +5235,31 @@ function rendre(){ if (rq) return; rq = requestAnimationFrame(() => { rq = 0; if
 function heure(){ const n = new Date(); return `${JOURS[n.getDay()]} ${n.getDate()}/${pad(n.getMonth() + 1)} · ${pad(n.getHours())}:${pad(n.getMinutes())}`; }
 const aVenir = cls => D.dev.filter(d => d.cls === cls && d.date >= TODAY()).sort((a, b) => a.date.localeCompare(b.date));
 
+
+/* ---------- Responsables de la classe : tirés pour la semaine, affichés en haut de l'écran une fois l'appel fait ---------- */
+const RESP_DEF = 'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents';
+const semaineIso = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j1 = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-S' + (1 + Math.round(((d - j1) / 864e5 - 3 + (j1.getDay() + 6) % 7) / 7)); };
+const respJobsCls = cid => respJobs({jobs:D.prog['respJobs_' + cid] || RESP_DEF});
+const presents = c => { const ab = absents(c.id); return eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n) && !ab.has(n)); };
+function attribuerResp(c, tout){ const J = respJobsCls(c.id), P = presents(c); if (!J.length || !P.length) return;
+  const cle = 'respSem_' + c.id, sem = semaineIso(); let S = D.prog[cle]; if (!S || S.sem !== sem || tout) S = {sem, a:[]};
+  const hk = 'resp_' + c.id; let H = D.prog[hk] || [];
+  const gardes = new Map(S.a.filter(x => J.includes(x.j) && P.includes(x.n)).map(x => [x.j, x.n])), pris = new Set(gardes.values());
+  let R = P.filter(n => !H.includes(n) && !pris.has(n)); if (R.length < J.length - gardes.size) { H = []; R = P.filter(n => !pris.has(n)); }
+  for (let i = R.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [R[i], R[k]] = [R[k], R[i]]; }
+  S.a = J.map(j => ({j, n:gardes.get(j) || R.shift() || ''})); S.remp = S.a.filter(x => !gardes.has(x.j)).map(x => x.j);
+  D.prog[hk] = [...H, ...S.a.filter(x => !gardes.has(x.j)).map(x => x.n)]; D.prog[cle] = S; save('app/prog', D.prog); return S; }
+function rendreRespEcran(){ const el = $('#eResp'); if (!el) return; const c = cc(), A = D.live.appel, S = c && D.prog['respSem_' + c.id];
+  const on = !!(c && A && A.cls === c.id && A.day === TODAY() && S && S.sem === semaineIso() && S.a.length && !D.live.respCache);
+  el.hidden = !on; if (!on) return; const sig = JSON.stringify(S.a); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = S.a.filter(x => x.n).map((x, i) => `<span class="er-c" style="--d:${i * 120}ms" title="${esc(x.j)}"><i>${respIc(x.j)}</i><small>${esc(x.j.replace(/\s*\(.*\)/, ''))}</small><b>${esc(prenom(x.n))}</b></span>`).join(''); }
+document.addEventListener('click', e => { if (e.target.id !== 'appelFait') return; const c = cc(); if (!c) return toast('Choisis d’abord une classe.');
+  const S = attribuerResp(c, false); D.live.appel = {cls:c.id, day:TODAY(), t:Date.now()}; D.live.respCache = false; save('app/live', D.live); rendre();
+  const nb = absents(c.id).size; toast(`Appel fait${nb ? ` · ${nb} absent${nb > 1 ? 's' : ''}` : ''} : les responsables sont en haut de l’écran${S?.remp?.length && S.remp.length < S.a.length ? ' (remplaçants tirés pour les absents)' : ''}.`); });
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6853,7 +6881,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796514429',t0=Date.now(),vue=false;
+<script>(function(){var V='1796515661',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
