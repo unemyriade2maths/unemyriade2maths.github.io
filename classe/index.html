@@ -639,6 +639,11 @@ body.espace-grand .ou-droite .ou-ecran-in{max-height:calc(100vh - 120px);aspect-
 body.espace-grand.perso .ou-droite{top:62px}
 .ia-ecran{display:block;position:static;margin-bottom:12px}.ia-ecran .ou-ecran-in{max-width:760px;margin:8px auto 4px}
 body.espace-grand .ia-ecran{position:fixed}
+
+body.nu .e-top,body.nu #eResp,body.nu #eMascotte,body.nu .e-side{display:none!important}
+body.nu .e-main{padding:0}body.nu #stage{border-radius:0;background:#fff}
+.ia-ecran .ou-ecran-in{aspect-ratio:16/9;max-width:1100px;border-width:3px}
+.ia-ecran summary{font-size:15px}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -4305,7 +4310,7 @@ document.addEventListener('click', e => { const id = e.target.id; if (id === 'pe
 function rendreOutilsTel(){
   if (!rendreOutilsTel.v) { rendreOutilsTel.v = 1; if (innerWidth < 1000 && $('#oEcranBox')) $('#oEcranBox').open = false; }
   rendreRecTel();
-  const fr = $('#oEcran'), want = location.pathname + '?mini=1' + (PERSO ? '&perso=1' : '') + '#ecran'; if (fr && !MINI && $('#oEcranBox').open && fr.dataset.want !== want) { fr.dataset.want = want; fr.src = want; }
+  const fr = $('#oEcran'), want = location.pathname + '?mini=1&nu=1' + (PERSO ? '&perso=1' : '') + '#ecran'; if (fr && !MINI && $('#oEcranBox').open && fr.dataset.want !== want) { fr.dataset.want = want; fr.src = want; }
   const sm = $('#oEcranBox summary'); if (sm) sm.textContent = PERSO ? '🔒 Mon espace (les élèves ne le voient pas)' : '📺 L’écran de classe, en direct';
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
   const tuileTel = k => { const fav = favs().includes(k); return `<button class="ac-t ou-t" data-oflot="${k}" type="button">${ICO[k]}<span>${esc(nomOutil(k))}</span><i class="ac-fav${fav ? ' on' : ''}" data-ofav="${k}" title="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${fav ? '♥' : '♡'}</i></button>`; };
@@ -6201,7 +6206,7 @@ function rendreTel(){
   if (onglet === 'outils') rendreOutilsTel();
   if (onglet === 'progression') rendreProgression();
   if (onglet === 'interactif' && (!iaAjout || !$('#iaGrille').innerHTML)) rendreInteractif();
-  if (onglet === 'interactif' && !MINI) { const fr = $('#iEcran'), want = location.pathname + '?mini=1' + (PERSO ? '&perso=1' : '') + '#ecran';
+  if (onglet === 'interactif' && !MINI) { const fr = $('#iEcran'), want = location.pathname + '?mini=1&nu=1' + (PERSO ? '&perso=1' : '') + '#ecran';
     if (fr && $('#iEcranBox').open && fr.dataset.want !== want) { fr.dataset.want = want; fr.src = want; }
     const sm = $('#iEcranBox summary'); if (sm) sm.textContent = PERSO ? '🔒 Mon espace (les élèves ne le voient pas)' : '📺 L’écran de classe, en direct'; }
   if (onglet === 'bulletin' && $('#bulCorps').dataset.vu !== '1') { $('#bulCorps').dataset.vu = '1'; rendreBulletin(); }
@@ -6394,11 +6399,11 @@ const INTER = [
   {id:'ineg', t:'Inégalité triangulaire', ch:['6e:triangles', '3e:pythagore'], ic:'△', col:'#C76A0E', run(el){
     el.innerHTML = `<div class="ia-ctl">${curseur('AB', 1, 15, 6, 1, ' cm')}${curseur('BC', 1, 15, 4, 1, ' cm')}${curseur('AC', 1, 15, 5, 1, ' cm')}</div><svg viewBox="0 0 640 360" class="ia-svg"></svg><p class="ia-msg"></p>`;
     const s = el.querySelector('svg');
-    lierCurseurs(el, () => { const [c, a, b] = valeurs(el), k = 30, ok = a + b > c && a + c > b && b + c > a, plat = !ok && (a + b === c || a + c === b || b + c === a);
-      s.innerHTML = ''; const x0 = 320 - c * k / 2, y0 = 300, A = [x0, y0], B = [x0 + c * k, y0];
+    lierCurseurs(el, () => { const [c, a, b] = valeurs(el), k = Math.min(34, 560 / c, 270 / Math.max(a, b)), ok = a + b > c && a + c > b && b + c > a, plat = !ok && (a + b === c || a + c === b || b + c === a);
+      s.innerHTML = ''; const x0 = 320 - c * k / 2, y0 = 310, A = [x0, y0], B = [x0 + c * k, y0];
       s.append(svgN('line', {x1:A[0], y1:y0, x2:B[0], y2:y0, stroke:'#1F6F3D', 'stroke-width':6, 'stroke-linecap':'round'}));
-      s.append(svgN('circle', {cx:A[0], cy:y0, r:b * k, fill:'none', stroke:'#3A6FB0', 'stroke-dasharray':'6 6', 'stroke-width':2}));
-      s.append(svgN('circle', {cx:B[0], cy:y0, r:a * k, fill:'none', stroke:'#C76A0E', 'stroke-dasharray':'6 6', 'stroke-width':2}));
+      const arc = (cx, r, col) => s.append(svgN('path', {d:`M${cx - r} ${y0} A ${r} ${r} 0 0 1 ${cx + r} ${y0}`, fill:'none', stroke:col, 'stroke-dasharray':'6 6', 'stroke-width':2.5}));
+      arc(A[0], b * k, '#3A6FB0'); arc(B[0], a * k, '#C76A0E');
       if (ok || plat) { const x = (b * b - a * a + c * c) / (2 * c), y = Math.sqrt(Math.max(0, b * b - x * x)), C = [A[0] + x * k, y0 - y * k];
         s.append(svgN('line', {x1:A[0], y1:y0, x2:C[0], y2:C[1], stroke:'#3A6FB0', 'stroke-width':6, 'stroke-linecap':'round'}));
         s.append(svgN('line', {x1:B[0], y1:y0, x2:C[0], y2:C[1], stroke:'#C76A0E', 'stroke-width':6, 'stroke-linecap':'round'}));
@@ -7115,6 +7120,7 @@ function montrer(v){
   if (v === 'ecran') $('#ecran').hidden = false; else if (v === 'telecommande') $('#tel').hidden = false; else $('#choix').hidden = false;
   if (v === 'ecran' && !MINI) { try { navigator.wakeLock?.request('screen').catch(() => {}); } catch (e) {} }
   document.body.classList.toggle('mini', MINI);
+  document.body.classList.toggle('nu', MINI && /[?&]nu=1/.test(location.search));
   if (v === 'ecran') { $$('canvas').forEach(c => c.dataset.cle = ''); }
   rendre();
 }
@@ -7318,7 +7324,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796554621',t0=Date.now(),vue=false;
+<script>(function(){var V='1796555223',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
