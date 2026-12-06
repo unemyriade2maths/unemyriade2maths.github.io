@@ -25,6 +25,7 @@ const FICHIERS = [
   "assets/fractions6-p3.js",
   "assets/fractions6.js",
   "assets/hors-ligne.js",
+  "assets/icones.js",
   "assets/img/calc-cw-de.png",
   "assets/img/calc-cw.png",
   "assets/img/calc-sc-de.png",
