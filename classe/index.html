@@ -573,6 +573,17 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .rr-v{background:#FDF3E3;border-radius:18px;border:4px solid var(--c);overflow:hidden;aspect-ratio:16/9;max-height:100%;display:flex;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.12)}.rs-anim{width:100%;height:100%}
 .rr-t{display:flex;flex-direction:column;gap:1cqmin}.rr-t h3{margin:0;font:900 clamp(18px,6cqmin,52px) Nunito,sans-serif;color:var(--c);line-height:1.1}.rr-t b{font:900 clamp(18px,6.5cqmin,56px) Nunito,sans-serif;color:#1F2A37}
 .rr-t p{margin:0;font:700 clamp(15px,4.4cqmin,36px)/1.35 Nunito,sans-serif;color:#2C3440}
+
+.rm{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.6cqmin;background:#fff;padding:1.4cqmin;min-height:0;overflow:auto}
+.rm-c{border:3px solid var(--c);border-radius:16px;background:color-mix(in srgb,var(--c) 7%,#fff);padding:1cqmin 1.4cqmin;min-height:0}
+.rm-c h4{margin:0 0 .8cqmin;font:900 clamp(14px,4cqmin,34px) Nunito,sans-serif;color:var(--c);display:flex;align-items:center;gap:.8cqmin;flex-wrap:wrap}.rm-c h4 span{background:var(--c);color:#fff;border-radius:999px;padding:.2cqmin 1.2cqmin;font-size:.6em}
+.rm-c ol{margin:0;padding-left:2.2em;columns:2;column-gap:2cqmin;font:800 clamp(12px,2.9cqmin,26px)/1.45 Nunito,sans-serif;color:#1F2A37}.rm-c li::marker{color:var(--c);font-weight:900}
+.rm-ab{font:700 13px Nunito,sans-serif;color:#8A2B2B}.rm-pied{margin:0;background:#fff;padding:.6cqmin 1.4cqmin 1.2cqmin;font:700 clamp(11px,2.3cqmin,20px)/1.35 Nunito,sans-serif;color:#445}
+.e-ann{position:absolute;top:3%;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:18px;background:#fff;border:5px solid #F28C28;border-radius:24px;padding:16px 30px;box-shadow:0 14px 40px rgba(0,0,0,.3);animation:annIn .6s cubic-bezier(.2,1.4,.4,1)}
+.e-ann[hidden]{display:none}.e-ann>span{font-size:clamp(36px,5vw,70px);animation:annSec .5s ease-in-out 4}.e-ann b{display:block;font:900 clamp(24px,3.4vw,52px) Nunito,sans-serif;color:#C76A0E;line-height:1.1}.e-ann small{display:block;font:800 clamp(15px,1.8vw,28px) Nunito,sans-serif;color:#2C3440}
+@keyframes annIn{from{transform:translate(-50%,-140%)}to{transform:translateX(-50%)}}@keyframes annSec{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.frq{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.05;text-align:center;margin:0 .08em}.frq i{font-style:normal;padding:0 .12em}.frq i:first-child{border-bottom:.09em solid #26304A;color:#0070C0}.frq i:last-child{color:#00A04F}
+.ecl-c.fl-q{font-size:clamp(44px,6.5vw,110px);text-align:center;line-height:1.15}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -714,7 +725,7 @@ body.mini #eMascotte{display:none}
       <canvas id="eCv" hidden></canvas><div id="eSl" class="slhost" hidden></div><div id="eVid"></div>
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
-      <div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
+      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
       <div id="eFin" hidden>Temps écoulé !</div>
@@ -801,6 +812,7 @@ body.mini #eMascotte{display:none}
         <div class="ou-carte"><h4>🌿 Calme de la classe</h4><div id="oCalme" class="panneau" style="gap:10px"></div></div>
         <div class="ou-carte"><h4>🏆 Score d’équipes</h4><div id="oScore" class="panneau" style="gap:8px"></div></div>
       </div></section>
+    <section class="ou-sec"><div class="ou-tete"><h3>Fin d’heure</h3><span class="aide">L’écran annonce le temps qui reste, d’après l’emploi du temps : 10 min (on termine l’exercice), 5 min (questions flash). Les jours d’interro ou de DS : à 5 min, on ramasse dans l’ordre alphabétique.</span></div><div id="oFin" class="ligne-flex"></div></section>
     <section class="ou-sec"><div class="ou-tete"><h3>Récompenses de la classe</h3><span class="aide">Le calme fait pousser la forêt, le Rapido fait avancer la pirogue. Toute la classe gagne ensemble.</span></div><div id="oRec"></div></section>
     <section class="ou-sec"><div class="ou-tete"><h3>Jeux</h3><span class="aide">Pour l’AP, ou quand la classe a gagné un jeu.</span></div><div id="oJeux"></div></section>
   </div>
@@ -4141,6 +4153,7 @@ const JEUX = {
 function nouveauJeu(type, opt = {}){ const r = n => Math.floor(Math.random() * n);
   if (type === 'ceb') { const P = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25, 50, 75, 100], n = []; while (n.length < 6) n.push(P.splice(r(P.length), 1)[0]); return {type, n, cible:101 + r(899), t0:Date.now(), dur:180}; }
   if (type === 'mys') { const max = opt.max || 100; return {type, max, x:1 + r(max), essais:[]}; }
+  if (type === 'ecl' && (opt.op || '') === 'flash') { const q = questionFlash(niveauDe(cc())); return {type, op:'flash', q:q.q, rep:q.r, voir:false, k:(opt.k || 0) + 1}; }
   if (type === 'ecl') { const op = opt.op || '×', a = op === '×' ? 2 + r(9) : 10 + r(90), b = op === '×' ? 2 + r(9) : 2 + r(40); return {type, op, a, b, voir:false, k:(opt.k || 0) + 1}; }
 }
 const resEcl = j => j.op === '×' ? j.a * j.b : j.op === '+' ? j.a + j.b : j.a - j.b;
@@ -4151,9 +4164,18 @@ function rendreJeuEcran(){ const el = $('#eJeu'), j = D.live.jeu; if (!el) retur
   if (j.type === 'mys') { const der = j.essais[j.essais.length - 1], ok = der === j.x;
     el.innerHTML = `<div class="jeu-in"><h2>❓ Le nombre mystère <small>entre 1 et ${j.max}</small></h2><div class="mys-gros ${ok ? 'ok' : ''}">${ok ? j.x : '?'}</div>${der != null ? `<div class="mys-ind">${ok ? `Trouvé en ${j.essais.length} essai${j.essais.length > 1 ? 's' : ''} !` : der < j.x ? `${der} : c’est plus grand ⬆` : `${der} : c’est plus petit ⬇`}</div>` : '<div class="mys-ind">Proposez un nombre !</div>'}
       <div class="mys-h">${j.essais.map(e => `<span class="${e === j.x ? 'ok' : e < j.x ? 'pg' : 'pp'}">${e}</span>`).join('')}</div></div>`; if (ok) confettis(el); }
+  if (j.type === 'ecl' && j.op === 'flash') { el.innerHTML = `<div class="jeu-in"><h2>💬 Question flash <small>n° ${j.k} · à l’oral</small></h2>${/^[\d\s()×+−,²³⁰¹⁴⁵-]+$/.test(j.q) ? `<div class="ecl-c fl-q">${esc(j.q)} = <b>${j.voir ? esc(j.rep) : '?'}</b></div>` : `<div class="ecl-c fl-q">${fracQ(j.q)}</div><div class="ecl-c fl-q"><b>${j.voir ? esc(j.rep) : '?'}</b></div>`}</div>`; return; }
   if (j.type === 'ecl') el.innerHTML = `<div class="jeu-in"><h2>⚡ Calcul éclair <small>n° ${j.k}</small></h2><div class="ecl-c">${j.a} <i>${j.op}</i> ${j.b} = <b>${j.voir ? resEcl(j) : '?'}</b></div></div>`;
 }
-function rendreRecTel(){ const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (!el) return;
+function rendreFinTel(){ const el = $('#oFin'); if (!el) return; const c = cc(), fin = c && finSeance(c), on = D.cfg?.annonces !== false;
+  el.innerHTML = `<button class="btn mini${on ? ' plein' : ''}" id="annOn" type="button">${on ? '🔔 Annonces activées' : '🔕 Annonces coupées'}</button>${fin ? `<span class="aide">Fin de l’heure : ${pad(fin.getHours())}:${pad(fin.getMinutes())}${evalDuJour(c) ? ' · interro / DS aujourd’hui' : ''}</span>` : '<span class="aide">Pas de cours en ce moment d’après l’emploi du temps.</span>'}
+    <button class="btn mini" id="flashGo" type="button">💬 Questions flash</button><button class="btn mini" id="ramasGo" type="button">📋 Ordre de ramassage</button>`; }
+document.addEventListener('click', e => { const id = e.target.id; if (!['annOn', 'flashGo', 'ramasGo'].includes(id)) return;
+  if (id === 'annOn') { D.cfg = {...(D.cfg || {}), annonces:D.cfg?.annonces === false}; save('app/config', D.cfg); }
+  if (id === 'flashGo') { D.live.jeu = nouveauJeu('ecl', {op:'flash'}); save('app/live', D.live); }
+  if (id === 'ramasGo') { if (!cc()) return toast('Choisis d’abord une classe.'); ajouterFlot('ramas', {r:ramasseurs(cc())}); return; }
+  rendre(); });
+function rendreRecTel(){ rendreFinTel(); const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (!el) return;
   if (!c) { el.innerHTML = '<p class="aide">Choisis une classe.</p>'; ej.innerHTML = ''; return; }
   const R = rec(c.id), nA = Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL));
   el.innerHTML = `<div class="rec-g"><div class="rec-b"><span>🌳</span><b>${nA} / ${ANIMAUX.length}</b><small>animaux dans la forêt · ${R.cm} min de calme</small></div><div class="rec-b"><span>🛶</span><b>${VILLAGES[R.pir]}</b><small>${R.voy ? R.voy + ' voyage' + (R.voy > 1 ? 's' : '') + ' terminé' + (R.voy > 1 ? 's' : '') : 'la pirogue remonte le Maroni'}</small></div><div class="rec-b"><span>🏆</span><b>${R.best ?? '–'} %</b><small>record au Rapido</small></div><div class="rec-b"><span>🎟</span><b>${R.jet}</b><small>jeu${R.jet > 1 ? 'x' : ''} à choisir</small></div></div>
@@ -4163,7 +4185,7 @@ function rendreRecTel(){ const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (
   ej.innerHTML = `<div class="jeux-g">${Object.entries(JEUX).map(([k, x]) => `<button class="jeu-t${j?.type === k ? ' on' : ''}" data-jeu="${k}" type="button"><span>${x.ico}</span><b>${x.t}</b><small>${x.r}</small></button>`).join('')}</div>
     ${j ? `<div class="jeu-reg">${j.type === 'ceb' ? `<b>Cible ${j.cible}</b> · ${j.n.join(' · ')} <button class="btn mini" data-jeu="ceb" type="button">Nouveau tirage</button>`
       : j.type === 'mys' ? `<input type="number" id="mysP" placeholder="Nombre proposé" style="width:150px"><button class="btn mini plein" id="mysOk" type="button">Proposer</button>${[100, 1000].map(m => `<button class="btn mini${j.max === m ? ' plein' : ''}" data-jeu="mys" data-max="${m}" type="button">1 à ${m}</button>`).join('')}<span class="aide">(réponse : ${j.x})</span>`
-      : `<button class="btn mini plein" id="eclVoir" type="button">${j.voir ? 'Calcul suivant' : 'Voir la réponse'}</button>${['×', '+', '−'].map(o => `<button class="btn mini${j.op === o ? ' plein' : ''}" data-jeu="ecl" data-op="${o}" type="button">${o}</button>`).join('')}`}
+      : `<button class="btn mini plein" id="eclVoir" type="button">${j.voir ? 'Calcul suivant' : 'Voir la réponse'}</button>${['×', '+', '−', 'flash'].map(o => `<button class="btn mini${j.op === o ? ' plein' : ''}" data-jeu="ecl" data-op="${o}" type="button">${o === 'flash' ? '💬 Questions flash' : o}</button>`).join('')}${j.op === 'flash' ? `<span class="aide">(réponse : ${esc(j.rep)})</span>` : ''}`}
       <button class="btn mini danger" id="jeuFin" type="button">Fermer le jeu</button></div>` : ''}`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('#recMontrer,#recJeton,[data-jeu],#mysOk,#eclVoir,#jeuFin'); if (!b || !$('#tel')?.contains(b)) return; const c = cc(); if (!c) return;
@@ -4228,6 +4250,7 @@ const ICO = (() => { const K = '#26304A', s = `stroke="${K}" stroke-width="2.4" 
     des:['#F4B6C2', `<rect x="4" y="22" width="30" height="30" rx="6" fill="#fff" ${s}/><circle cx="12" cy="30" r="2.6" fill="${K}"/><circle cx="19" cy="37" r="2.6" fill="${K}"/><circle cx="26" cy="44" r="2.6" fill="${K}"/><g transform="rotate(14 46 24)"><rect x="31" y="9" width="28" height="28" rx="6" fill="#E85D5D" ${s}/><circle cx="38.5" cy="16.5" r="2.4" fill="#fff"/><circle cx="51.5" cy="16.5" r="2.4" fill="#fff"/><circle cx="38.5" cy="29.5" r="2.4" fill="#fff"/><circle cx="51.5" cy="29.5" r="2.4" fill="#fff"/></g>`],
     sondage:['#D5C3F2', `<path d="M6 56h52" ${s}/><rect x="10" y="34" width="10" height="22" rx="2" fill="#3A6FB0" ${s}/><rect x="27" y="14" width="10" height="42" rx="2" fill="#5FBF6B" ${s}/><rect x="44" y="26" width="10" height="30" rx="2" fill="#F28C28" ${s}/><path d="M27 8l4 4 8-8" fill="none" stroke="#2E8B57" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
     date:['#9AD9D6', `<rect x="6" y="10" width="52" height="48" rx="6" fill="#fff" ${s}/><path d="M6 16a6 6 0 0 1 6-6h40a6 6 0 0 1 6 6v8H6Z" fill="#E85D5D" ${s}/>${[18, 32, 46].map(x => `<rect x="${x - 2.5}" y="4" width="5" height="12" rx="2.5" fill="#fff" ${s}/>`).join('')}<text x="32" y="50" font-size="22" font-weight="900" text-anchor="middle" fill="${K}" font-family="Nunito,Arial">12</text>`],
+    ramas:['#B9C7F5', `<path d="M14 10h30l8 8v40H14Z" fill="#fff" ${s}/><path d="M10 14h30l8 8v40H10Z" fill="#fff" ${s}/><path d="M16 30h14M16 38h22M16 46h18" stroke="#9EC3E6" stroke-width="2"/><text x="17" y="26" font-size="9" font-weight="900" fill="#3A6FB0" font-family="Nunito,Arial">A→Z</text><circle cx="48" cy="48" r="11" fill="#5FBF6B" ${s}/><path d="M43 48l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
     video:['#F4B6C2', `<rect x="4" y="10" width="56" height="40" rx="9" fill="#fff" ${s}/><rect x="9" y="15" width="46" height="30" rx="6" fill="#E85D5D" ${s}/><path d="M27 22v16l13-8Z" fill="#fff" ${s}/><path d="M22 58h20" ${s} stroke-width="3"/>`],
     dessin:['#C7E9A6', `<rect x="4" y="6" width="56" height="40" rx="4" fill="#fff" ${s}/><path d="M10 36c6-14 12 4 18-8s10 4 14-4" fill="none" stroke="#3A6FB0" stroke-width="2.6" stroke-linecap="round"/><path d="M20 46l-6 14M44 46l6 14" ${s} stroke-width="3"/><g transform="rotate(40 48 30)"><rect x="44" y="14" width="8" height="26" rx="2" fill="#F7C948" ${s}/><path d="M44 40l4 7 4-7" fill="#FBC9A8" ${s}/></g>`],
     formes:['#FFE08A', `<path d="M18 6l14 24H4Z" fill="#E85D5D" ${s}/><rect x="34" y="8" width="24" height="24" rx="2" fill="#3A6FB0" ${s}/><circle cx="20" cy="46" r="13" fill="#5FBF6B" ${s}/><path d="M38 38h20l-5 20H43Z" fill="#F7C948" ${s}/>`],
@@ -4259,11 +4282,12 @@ const FLOT = {
   resp:{t:'Responsabilités', g:'v', w:62, h:56, o:() => ({jobs:'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents', a:[], t:0})},
   mode:{t:'Mode de travail', g:'v', w:40, h:56, o:() => ({m:'seul'})},
   groupes:{t:'Faire des groupes', g:'v', w:72, h:62, o:() => ({par:4, g:[], t:0})},
+  ramas:{t:'Ordre de ramassage', g:'v', w:70, h:80, o:() => ({r:[], t:0})},
   video:{t:'Lecteur vidéo', g:'v', w:56, h:58, o:() => ({url:'', loc:'', cmd:'', ct:0})},
   dessin:{t:'Tableau blanc', g:'t', w:60, h:62, o:() => ({fond:'quad', tr:[], s:'n'})},
   formes:{t:'Formes', g:'t', w:50, h:50, o:() => ({p:[]})},
 };
-const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
+const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'ramas', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
 const flots = () => (D.live.flot || []).filter(f => FLOT[f.type]);
 function majFlot(id, fn){ const L = (D.live.flot ||= []), x = L.find(y => y.id === id); if (!x) return; fn(x); save('app/live', D.live); }
 function ajouterFlot(type, extra = {}){
@@ -4493,7 +4517,51 @@ function sonsRoles(){ if (vue !== 'ecran' || MINI) return; const f = flots().fin
   const i = ((f.o.i || 0) % J.length + J.length) % J.length, job = J[i], cle = f.id + '|' + i + '|' + (f.o.dt || 0); if (cle === ROLE_SON.k) return; ROLE_SON.k = cle;
   clearInterval(ROLE_SON.iv); const L = SONS_ROLE[respRole(job)[1]] || [], cycle = () => L.forEach(([t, x]) => setTimeout(() => ROLE_SON.k === cle && bruit(t), x * 6000)); cycle(); ROLE_SON.iv = setInterval(cycle, 6000);
   if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${job.replace(/\s*\(.*\)/, '')}. ${respRole(job)[2]}`); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => ROLE_SON.k === cle && speechSynthesis.speak(u), 400); } }
+
+/* ---------- Ramassage des copies (interro, DS) : ordre alphabétique, deux ramasseurs ---------- */
+function ordreAlpha(c){ const B = D.bull?.[c.id]?.ordre || [], nom = new Map(B.map(x => [String(x.n || '').trim(), x.nom || ''])), ab = absents(c.id);
+  const L = eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n));
+  const tri = L.map(n => ({n, nom:nom.get(n) || ''})).sort((a, b) => (a.nom || a.n).localeCompare(b.nom || b.n, 'fr', {sensitivity:'base'}) || a.n.localeCompare(b.n, 'fr'));
+  return {pres:tri.filter(x => !ab.has(x.n)), abs:tri.filter(x => ab.has(x.n))}; }
+function ramasseurs(c, hasard){ const P = presents(c); if (!P.length) return [];
+  const S = D.prog['respSem_' + c.id], R = !hasard && S && S.sem === semaineIso() ? ['ramass', 'distrib'].map(k => S.a.find(x => new RegExp(k, 'i').test(x.j))?.n).filter(n => n && P.includes(n)) : [];
+  const reste = P.filter(n => !R.includes(n)); while (R.length < 2 && reste.length) R.push(reste.splice(Math.floor(Math.random() * reste.length), 1)[0]); return R.slice(0, 2); }
+const evalDuJour = c => !!c && D.dev.some(d => d.cls === c.id && d.date === TODAY() && /interro|controle/.test(d.type));
+function corpsRamas(f){ const c = cc(); if (!c) return '<div class="vd-vide">Choisis d’abord une classe.</div>';
+  const {pres, abs} = ordreAlpha(c), R = (f.o.r || []).length ? f.o.r : ramasseurs(c), m = Math.ceil(pres.length / 2), parts = [pres.slice(0, m), pres.slice(m)];
+  const nomC = x => `${esc(prenom(x.n))}${x.nom ? ' ' + esc(x.nom[0].toUpperCase()) + '.' : ''}`;
+  return `<div class="fl-barre"><button class="fl-b" data-framas="1" type="button">🔀 Changer les ramasseurs</button><span class="fl-sep"></span><span class="rm-ab">${abs.length ? `Absents : ${abs.map(nomC).join(', ')}` : 'Aucun absent'}</span></div>
+    <div class="rm" data-k="${f.o.t}">${parts.map((L, k) => `<div class="rm-c" style="--c:${k ? '#3A6FB0' : '#2E8B57'}"><h4><span>Ramasseur ${k + 1}</span> ${R[k] ? esc(prenom(R[k])) : '…'}</h4><ol start="${k ? m + 1 : 1}">${L.map(x => `<li>${nomC(x)}</li>`).join('')}</ol></div>`).join('')}</div>
+    <p class="rm-pied">Chaque ramasseur suit sa liste dans l’ordre. À la fin, le paquet du ramasseur 1 se pose <b>sur</b> celui du ramasseur 2 : les copies sont dans l’ordre alphabétique.</p>`; }
+
+/* ---------- Annonces de fin d'heure (sur l'écran de classe) ---------- */
+function finSeance(c){ const n = new Date(), j = n.getDay(), m = n.getHours() * 60 + n.getMinutes();
+  for (const s of c?.schedule || []) { if (s.week && s.week !== semaine()) continue; if (+s.day === j && m >= toMin(s.start) - 10 && m < toMin(s.end)) { const d = new Date(n); d.setHours(0, toMin(s.end), 0, 0); return d; } } return null; }
+function annoncer(titre, sous, dire, cle){ try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) {}
+  D.live.annonce = {t:Date.now(), titre, sous}; save('app/live', D.live); bruit('cloche');
+  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(dire); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 1300); } }
+function verifierFinHeure(){ if (vue !== 'ecran' || MINI || D.cfg?.annonces === false) return; const c = cc(), fin = finSeance(c); if (!fin) return;
+  const reste = (fin - Date.now()) / 60000, cle = k => `ann|${c.id}|${TODAY()}|${fin.getHours()}${fin.getMinutes()}|${k}`;
+  if (reste <= 0) return;
+  if (evalDuJour(c)) { if (reste <= 5.05) { annoncer('Ça sonne dans 5 minutes', 'Stylos posés : on ramasse les copies dans l’ordre alphabétique.', 'Attention : ça sonne dans cinq minutes. Posez vos stylos. Les deux ramasseurs commencent à ramasser les copies, dans l’ordre alphabétique affiché au tableau.', cle('ev5'));
+      if (!flots().some(x => x.type === 'ramas')) { const z = (D.live.flot ||= []); z.push({id:'ramas' + Date.now().toString(36), type:'ramas', x:15, y:12, w:70, h:80, o:{r:ramasseurs(c), t:Date.now()}}); save('app/live', D.live); } }
+    return; }
+  if (reste <= 5.05) annoncer('Il reste 5 minutes', 'Place aux questions flash, à l’oral !', 'Il reste cinq minutes. On range les cahiers : place aux questions flash, à l’oral !', cle('c5'));
+  else if (reste <= 10.05) annoncer('Il reste 10 minutes', 'On termine l’exercice en cours.', 'Il reste dix minutes. On termine l’exercice en cours.', cle('c10')); }
+function rendreAnnonce(){ const el = $('#eAnnonce'), A = D.live.annonce; if (!el) return; const on = A && Date.now() - A.t < 15000; el.hidden = !on; if (!on) return;
+  if (el.dataset.t !== String(A.t)) { el.dataset.t = A.t; el.innerHTML = `<span>⏰</span><div><b>${esc(A.titre)}</b><small>${esc(A.sous)}</small></div>`; setTimeout(rendreAnnonce, 15200); } }
+
+/* ---------- Questions flash à l'oral (fin d'heure) ---------- */
+const nf = x => String(Math.round(x * 1000) / 1000).replace('.', ',').replace('-', '−');
+const fracQ = t => esc(t).replace(/(\d+)\/(\d+)/g, '<span class="frq"><i>$1</i><i>$2</i></span>');
+function questionFlash(niv){ const r = n => Math.floor(Math.random() * n), pick = L => L[r(L.length)];
+  const Q6 = [() => { const a = 2 + r(8), b = 2 + r(8); return [`${a} × ${b}`, a * b]; }, () => { const a = 2 * (6 + r(40)); return [`La moitié de ${a}`, a / 2]; }, () => { const a = 11 + r(80), b = 9 + r(30); return [`${a} + ${b}`, a + b]; },
+    () => { const a = (12 + r(80)) / 10, k = pick([10, 100]); return [`${nf(a)} × ${k}`, a * k]; }, () => { const d = pick([2, 3, 4, 5, 10]), q = 2 + r(9); return [`1/${d} de ${d * q}`, q]; }, () => { const m = 1 + r(9); return [`${m} m = … cm`, m * 100]; }, () => { const a = 60 + r(40), b = 11 + r(40); return [`${a} − ${b}`, a - b]; }];
+  const Q3 = [() => { const a = 2 + r(12); return [`${a}²`, a * a]; }, () => { const a = -(2 + r(8)), b = 2 + r(8); return [`(${nf(a)}) × ${b}`, a * b]; }, () => { const p = pick([10, 20, 25, 50]), x = pick([40, 60, 80, 120, 200]); return [`${p} % de ${x}`, p * x / 100]; },
+    () => { const a = 2 + r(5), b = 1 + r(9), x = 2 + r(6); return [`${a}x + ${b} pour x = ${x}`, a * x + b]; }, () => { const a = pick([2, 3, 10]), n = a === 10 ? 2 + r(4) : 2 + r(3); return [`${a}${'⁰¹²³⁴⁵'[n]}`, a ** n]; }, () => { const a = -(1 + r(9)), b = -(1 + r(9)); return [`(${nf(a)}) + (${nf(b)})`, a + b]; }, () => { const d = pick([4, 5, 10]), q = 2 + r(9); return [`3/${d} de ${d * q}`, 3 * q]; }];
+  const [q, rep] = pick(niv === '3e' || niv === '4e' ? Q3 : Q6)(); return {q, r:nf(rep)}; }
 function corpsVie(f){ const o = f.o;
+  if (f.type === 'ramas') return corpsRamas(f);
   if (f.type === 'resp') { const J = respJobs(o), S0 = cc() && D.prog['respSem_' + cc().id], A = new Map(((o.a || []).length ? o.a : (S0 && S0.sem === semaineIso() ? S0.a : [])).map(x => [x.j, x.n]));
     if (o.vue === 'roles' && J.length) { const i = ((o.i || 0) % J.length + J.length) % J.length, j = J[i];
       return `<div class="fl-barre"><button class="fl-b" data-frv="liste" type="button">← Tous les responsables</button><button class="fl-b" data-fri="-1" type="button">◀</button><b class="fl-nb">${i + 1} / ${J.length}</b><button class="fl-b" data-fri="1" type="button">▶</button><span class="fl-sep"></span><button class="fl-b" data-frdt="1" type="button">🔊 Réécouter</button><button class="fl-b${o.son === false ? '' : ' on'}" data-frson="1" type="button">${o.son === false ? '🔇 Son coupé' : '🔉 Son'}</button></div>
@@ -4522,7 +4590,7 @@ function fairGroupes(f){ const c = cc(); if (!c) return toast('Choisis d’abord
   for (let i = L.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [L[i], L[k]] = [L[k], L[i]]; }
   const n = Math.max(1, Math.round(L.length / f.o.par)), G = Array.from({length:n}, () => []); L.forEach((x, i) => G[i % n].push(x)); f.o.g = G; f.o.t = Date.now(); }
 function corpsFlot2(f){
-  if (['resp', 'mode', 'groupes', 'video'].includes(f.type)) return corpsVie(f);
+  if (['resp', 'mode', 'groupes', 'video', 'ramas'].includes(f.type)) return corpsVie(f);
   const o = f.o, tourne = `<button class="fl-b" data-frot="-1" type="button" title="Tourner de 1°">↺</button><b class="fl-nb">${((Math.round(o.a) % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button" title="Tourner de 1°">↻</button><button class="fl-b" data-frot0="1" type="button">Droit</button>`;
   if (['regle', 'equerre', 'rapp'].includes(f.type)) return `<div class="fl-barre">${tourne}</div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument(f.type, o)}</div>`;
   if (f.type === 'compas') return `<div class="fl-barre">${tourne}<span class="fl-sep"></span><button class="fl-b" data-fcr="-0.5" type="button">−</button><b class="fl-nb">${o.r} cm</b><button class="fl-b" data-fcr="0.5" type="button">+</button><button class="fl-b${o.cer ? ' on' : ''}" data-fcer="1" type="button">Cercle</button></div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument('compas', o)}</div>`;
@@ -4674,6 +4742,7 @@ function actionFlot(id, t){
   if (b.dataset.ftir) return go(f => { const L = eleves(cc()).map(n => (n || '').trim()).filter(n => n && !estAesh(n)); let R = L.filter(n => !f.o.deja.includes(n)); if (!R.length) { f.o.deja = []; R = L; } if (!R.length) return; f.o.nom = R[Math.floor(Math.random() * R.length)]; f.o.deja.push(f.o.nom); f.o.t = Date.now(); });
   if (b.dataset.ftirz) return go(f => { f.o.deja = []; f.o.nom = ''; });
   if (b.dataset.fresp) return go(tirerResp);
+  if (b.dataset.framas) return go(f => { f.o.r = cc() ? ramasseurs(cc(), true) : []; f.o.t = Date.now(); });
   if (b.dataset.frv) return go(f => { f.o.vue = b.dataset.frv; });
   if (b.dataset.frdt) return go(f => { f.o.dt = Date.now(); });
   if (b.dataset.frson) return go(f => { f.o.son = f.o.son === false; f.o.dt = Date.now(); });
@@ -5334,7 +5403,7 @@ document.addEventListener('click', e => { if (e.target.id !== 'appelFait') retur
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6942,6 +7011,7 @@ $('#fiche').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#fiche').hidden) fermerFiche(); });
 setInterval(() => { auto(); rendre(); }, 30000);
+setInterval(() => { try { verifierFinHeure(); } catch (e) {} }, 15000);
 
 construireOutilsEcran();
 /* ---------------- Démarrage ---------------- */
@@ -6956,7 +7026,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796516166',t0=Date.now(),vue=false;
+<script>(function(){var V='1796548882',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
