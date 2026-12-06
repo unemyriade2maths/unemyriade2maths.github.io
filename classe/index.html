@@ -584,6 +584,13 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 @keyframes annIn{from{transform:translate(-50%,-140%)}to{transform:translateX(-50%)}}@keyframes annSec{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
 .frq{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.05;text-align:center;margin:0 .08em}.frq i{font-style:normal;padding:0 .12em}.frq i:first-child{border-bottom:.09em solid #26304A;color:#0070C0}.frq i:last-child{color:#00A04F}
 .ecl-c.fl-q{font-size:clamp(44px,6.5vw,110px);text-align:center;line-height:1.15}
+
+#eFinCours{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(244,248,245,.96)}#eFinCours[hidden]{display:none}
+.fc-in{width:min(96%,1300px);display:flex;flex-direction:column;align-items:center;gap:14px;animation:feteIn .5s cubic-bezier(.2,1.3,.4,1)}.fc-in h2{margin:0;font:900 clamp(28px,4vw,60px) Nunito,sans-serif;color:#C76A0E}
+.fc-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;width:100%}
+.fc-c{background:#fff;border-radius:20px;border:4px solid var(--c);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:gpIn .5s var(--d) both}
+.fc-v{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden}.fc-v svg{width:100%;height:100%}.fc-c span{font:800 clamp(14px,1.5vw,22px) Nunito,sans-serif;color:#445;text-align:center}.fc-c b{font:900 clamp(26px,3.4vw,52px) Nunito,sans-serif;color:var(--c)}
+.fc-in>p{margin:0;font:800 clamp(16px,1.9vw,28px) Nunito,sans-serif;color:#2C3440}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -725,7 +732,7 @@ body.mini #eMascotte{display:none}
       <canvas id="eCv" hidden></canvas><div id="eSl" class="slhost" hidden></div><div id="eVid"></div>
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
-      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
+      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
       <div id="eFin" hidden>Temps écoulé !</div>
@@ -4169,8 +4176,9 @@ function rendreJeuEcran(){ const el = $('#eJeu'), j = D.live.jeu; if (!el) retur
 }
 function rendreFinTel(){ const el = $('#oFin'); if (!el) return; const c = cc(), fin = c && finSeance(c), on = D.cfg?.annonces !== false;
   el.innerHTML = `<button class="btn mini${on ? ' plein' : ''}" id="annOn" type="button">${on ? '🔔 Annonces activées' : '🔕 Annonces coupées'}</button>${fin ? `<span class="aide">Fin de l’heure : ${pad(fin.getHours())}:${pad(fin.getMinutes())}${evalDuJour(c) ? ' · interro / DS aujourd’hui' : ''}</span>` : '<span class="aide">Pas de cours en ce moment d’après l’emploi du temps.</span>'}
-    <button class="btn mini" id="flashGo" type="button">💬 Questions flash</button><button class="btn mini" id="ramasGo" type="button">📋 Ordre de ramassage</button>`; }
-document.addEventListener('click', e => { const id = e.target.id; if (!['annOn', 'flashGo', 'ramasGo'].includes(id)) return;
+    <button class="btn mini" id="flashGo" type="button">💬 Questions flash</button><button class="btn mini" id="finGo" type="button">🔔 Fin du cours</button><button class="btn mini" id="ramasGo" type="button">📋 Ordre de ramassage</button>`; }
+document.addEventListener('click', e => { const id = e.target.id; if (!['annOn', 'flashGo', 'ramasGo', 'finGo'].includes(id)) return;
+  if (id === 'finGo') { if (!cc()) return toast('Choisis d’abord une classe.'); D.live.finDemande = Date.now(); save('app/live', D.live); return; }
   if (id === 'annOn') { D.cfg = {...(D.cfg || {}), annonces:D.cfg?.annonces === false}; save('app/config', D.cfg); }
   if (id === 'flashGo') { D.live.jeu = nouveauJeu('ecl', {op:'flash'}); save('app/live', D.live); }
   if (id === 'ramasGo') { if (!cc()) return toast('Choisis d’abord une classe.'); ajouterFlot('ramas', {r:ramasseurs(cc())}); return; }
@@ -4279,7 +4287,7 @@ const FLOT = {
   des:{t:'Dés', g:'v', w:30, h:26, o:() => ({n:2, v:[3, 5], t:0})},
   sondage:{t:'Sondage', g:'v', w:44, h:44, o:() => ({q:'', v:{A:0, B:0, C:0, D:0}})},
   date:{t:'Date du jour', g:'v', w:22, h:34, o:() => ({})},
-  resp:{t:'Responsabilités', g:'v', w:62, h:56, o:() => ({jobs:'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents', a:[], t:0})},
+  resp:{t:'Responsabilités', g:'v', w:62, h:56, o:() => ({jobs:'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents, Éteindre les ventilateurs et la lumière, Inspecteur de la classe', a:[], t:0})},
   mode:{t:'Mode de travail', g:'v', w:40, h:56, o:() => ({m:'seul'})},
   groupes:{t:'Faire des groupes', g:'v', w:72, h:62, o:() => ({par:4, g:[], t:0})},
   ramas:{t:'Ordre de ramassage', g:'v', w:70, h:80, o:() => ({r:[], t:0})},
@@ -4436,7 +4444,7 @@ function svgInstrument(t, o){
   return '';
 }
 
-const RESP_IC = [[/ramass/i, '📥'], [/copie|distrib/i, '📄'], [/secr|date/i, '✍️'], [/tableau|effac/i, '🧽'], [/temps|chrono|heure/i, '⏱️'], [/absent|cours/i, '📚'], [/mat[ée]riel|range/i, '📐'], [/lumi/i, '💡'], [/fen[êe]tre/i, '🪟'], [/porte/i, '🚪'], [/calcul/i, '🧮'], [/silence|bruit/i, '🤫']];
+const RESP_IC = [[/ventil/i, '🌀'], [/inspect/i, '🔎'], [/ramass/i, '📥'], [/copie|distrib/i, '📄'], [/secr|date/i, '✍️'], [/tableau|effac/i, '🧽'], [/temps|chrono|heure/i, '⏱️'], [/absent|cours/i, '📚'], [/mat[ée]riel|range/i, '📐'], [/lumi/i, '💡'], [/fen[êe]tre/i, '🪟'], [/porte/i, '🚪'], [/calcul/i, '🧮'], [/silence|bruit/i, '🤫']];
 const respIc = j => (RESP_IC.find(([r]) => r.test(j)) || [0, '⭐'])[1];
 const respJobs = o => String(o.jobs || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean).slice(0, 12);
 const MODES = [['seul', 'Seul', 'Je travaille seul, en silence', '#2E8B57'], ['deux', 'À deux', 'Je chuchote avec mon voisin', '#3A6FB0'], ['groupe', 'En groupe', 'On parle à voix basse dans le groupe', '#8A4FA3'], ['classe', 'Toute la classe', 'Je lève la main pour parler', '#F28C28'], ['ecoute', 'J’écoute', 'Stylo posé, les yeux vers le tableau', '#C00000']];
@@ -4458,6 +4466,8 @@ const GRCOUL = ['#2E8B57', '#3A6FB0', '#F28C28', '#8A4FA3', '#C00000', '#0F7A7A'
 
 /* rôles des responsables : description + petite animation */
 const RESP_DESC = [
+  [/ventil/i, 'ventil', 'À la fin du cours, j’éteins tous les ventilateurs et la lumière. Je vérifie que plus rien ne tourne avant de sortir.'],
+  [/inspect/i, 'inspecteur', 'Avant la sonnerie, je fais le tour de la classe : je ramasse les papiers par terre, je vérifie que les tables sont propres et les chaises rangées.'],
   [/ramass/i, 'ramasser', 'Quand le professeur le demande, je passe dans les rangs, je ramasse les copies toujours dans le même sens et je pose le paquet sur le bureau.'],
   [/copie|distrib/i, 'distribuer', 'Au signal du professeur, je prends les feuilles sur le bureau et j’en donne une à chaque élève, rang par rang. Je rends les feuilles en trop au professeur.'],
   [/secr|date/i, 'secretaire', 'En début d’heure, j’écris la date du jour au tableau, en haut à gauche, proprement et sans faute.'],
@@ -4496,12 +4506,19 @@ function sceneResp(j){ const k = respRole(j)[1], D6 = 'dur="6s" repeatCount="ind
       + `<g><animateTransform attributeName="transform" type="translate" values="260 18;150 18;150 18" keyTimes="0;.35;1" ${D6}/>${debout(P[2], H[2], C[2], `<rect x="6" y="68" width="10" height="16" rx="3" fill="#8A4FA3"/>`)}</g>`
       + `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;56 0;56 0" keyTimes="0;.42;.6;1" ${D6}/><rect x="80" y="70" width="18" height="22" rx="2" fill="#3A6FB0" stroke="#26304A" stroke-width="1"/><path d="M84 76h10M84 80h10M84 84h7" stroke="#fff" stroke-width="1.2"/></g>`
       + `<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.62;.64;1" ${D6}/><path d="M36 14h64a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H64l-6 7v-7H36a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6Z" fill="#fff" stroke="#2E8B57" stroke-width="1.5"/><text x="68" y="30" font-size="11" font-weight="900" text-anchor="middle" fill="#1F6F3D" font-family="Nunito,Arial">Bon retour !</text></g>`;
+  if (k === 'ventil') g += `<path d="M120 0v20" stroke="#26304A" stroke-width="3"/><circle cx="120" cy="22" r="5" fill="#26304A"/><g transform="translate(120 22) scale(1 .45)"><g><animateTransform attributeName="transform" type="rotate" values="0;720;1080;1150;1150" keyTimes="0;.35;.55;.7;1" ${D6}/>${[0, 120, 240].map(a => `<ellipse rx="30" ry="7" cx="30" fill="#9C7240" stroke="#26304A" stroke-width="1" transform="rotate(${a})"/>`).join('')}</g><circle r="6" fill="#C99A5B"/></g>
+      <rect x="28" y="40" width="16" height="24" rx="3" fill="#fff" stroke="#26304A" stroke-width="1.5"/><rect x="32" y="44" width="8" height="16" rx="2" fill="#E8EEF7"/><rect x="33" y="45" width="6" height="7" rx="1.5" fill="#5FBF6B"><animate attributeName="y" values="45;45;52;52" keyTimes="0;.5;.52;1" ${D6}/><animate attributeName="fill" values="#5FBF6B;#5FBF6B;#E85D5D;#E85D5D" keyTimes="0;.5;.52;1" ${D6}/></rect>
+      <g><circle cx="200" cy="28" r="9" fill="#FFE27A"><animate attributeName="fill" values="#FFE27A;#FFE27A;#E8E2D6;#E8E2D6" keyTimes="0;.6;.62;1" ${D6}/></circle><rect x="196" y="36" width="8" height="5" fill="#9AA3B5"/><path d="M200 8v6M184 14l4 4M216 14l-4 4" stroke="#F7C948" stroke-width="2" stroke-linecap="round"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.6;.62;1" ${D6}/></path></g>
+      <g><animateTransform attributeName="transform" type="translate" values="150 18;58 18;58 18" keyTimes="0;.4;1" ${D6}/>${debout(P[1], H[1], C[1], `<path d="M-9 72q-8-6-10-12" stroke="${H[1]}" stroke-width="5" stroke-linecap="round" fill="none"/>`)}</g>`;
+  if (k === 'inspecteur') { const T = [.22, .44, .66]; g += fenetre + `<rect x="200" y="84" width="18" height="20" rx="2" fill="#5FBF6B" stroke="#26304A" stroke-width="1.5"/><rect x="198" y="82" width="22" height="4" rx="1.5" fill="#3E8E4A"/>`
+      + [40, 95, 150].map((x, i) => `<path d="M${x} 112l10-5 8 6-10 5Z" fill="#fff" stroke="#9fb3c8" stroke-width="1"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;${T[i]};${T[i] + .02};.97;1" ${D6}/></path>`).join('')
+      + `<g><animateTransform attributeName="transform" type="translate" values="0 18;44 18;44 18;99 18;99 18;154 18;154 18;196 18" keyTimes="0;.18;.24;.4;.46;.62;.68;.9" ${D6}/>${debout(P[3], H[2], C[3], `<g transform="translate(12 64)"><circle r="6" fill="#DCEBFA" stroke="#26304A" stroke-width="2"/><path d="M4 4l6 6" stroke="#26304A" stroke-width="3" stroke-linecap="round"/></g>`)}</g>`; }
   if (k === 'autre') g += fenetre + `<g transform="translate(120 18)">${debout(P[1], H[0], C[1], `<path d="M8 72q10-10 6-26" stroke="${H[0]}" stroke-width="5" stroke-linecap="round" fill="none"/>`, false)}</g><text x="150" y="40" font-size="18" text-anchor="middle">⭐</text>`;
   return `<svg viewBox="0 0 240 135" class="rs-anim" preserveAspectRatio="xMidYMid slice">${g}</svg>`; }
 /* sons des rôles : bruitages synthétisés + voix qui lit le rôle (écran de classe seulement) */
 const ROLE_SON = {id:null, k:'', iv:null};
 const SONS_ROLE = {distribuer:[['papier', .3], ['papier', .52], ['papier', .74]], ramasser:[['papier', .3], ['papier', .52], ['papier', .74]], effacer:[['frotte', .02], ['frotte', .22], ['frotte', .4], ['frotte', .58]],
-  temps:[...Array.from({length:8}, (_, n) => ['tic', n * .08]), ['cloche', .64]], secretaire:Array.from({length:10}, (_, n) => ['craie', .12 + n * .058]), absents:[['pas', .05], ['pas', .15], ['pas', .25], ['cloche', .62]], autre:[['cloche', .1]]};
+  temps:[...Array.from({length:8}, (_, n) => ['tic', n * .08]), ['cloche', .64]], secretaire:Array.from({length:10}, (_, n) => ['craie', .12 + n * .058]), absents:[['pas', .05], ['pas', .15], ['pas', .25], ['cloche', .62]], ventil:[['frotte', .05], ['frotte', .2], ['frotte', .35], ['tic', .51], ['tic', .61]], inspecteur:[['pas', .05], ['pas', .12], ['papier', .22], ['papier', .44], ['papier', .66], ['pas', .8]], autre:[['cloche', .1]]};
 function bruit(type){ try { actx ??= new AudioContext(); const t = actx.currentTime, gn = actx.createGain(); gn.connect(actx.destination);
   if (type === 'papier' || type === 'frotte') { const n = actx.createBufferSource(), b = actx.createBuffer(1, actx.sampleRate * .35, actx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b;
     const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = type === 'papier' ? 3200 : 900; f.Q.value = type === 'papier' ? .9 : .6; n.connect(f); f.connect(gn);
@@ -4540,12 +4557,27 @@ function finSeance(c){ const n = new Date(), j = n.getDay(), m = n.getHours() * 
 function annoncer(titre, sous, dire, cle){ try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) {}
   D.live.annonce = {t:Date.now(), titre, sous}; save('app/live', D.live); bruit('cloche');
   if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(dire); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 1300); } }
-function verifierFinHeure(){ if (vue !== 'ecran' || MINI || D.cfg?.annonces === false) return; const c = cc(), fin = finSeance(c); if (!fin) return;
+
+const FIN_COURS = /effac|tableau|ventil|lumi|inspect|chaise|range|fen[êe]tre/i, finJob = j => FIN_COURS.test(j) && !/secr|date|absent/i.test(j);
+const phraseFin = j => /effac|tableau/i.test(j) ? 'tu effaces le tableau' : /ventil|lumi/i.test(j) ? 'tu éteins les ventilateurs et la lumière' : /inspect/i.test(j) ? 'inspecteur de la classe : tu fais le tour et tu ramasses les papiers par terre' : 'à toi : ' + j.toLowerCase();
+function annoncerFinCours(c, cle){ try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) {}
+  const S = D.prog['respSem_' + c.id], ab = absents(c.id); let L = (S && S.sem === semaineIso() ? S.a : []).filter(x => finJob(x.j) && x.n);
+  if (L.some(x => ab.has(x.n))) { attribuerResp(c, false); L = D.prog['respSem_' + c.id].a.filter(x => finJob(x.j) && x.n); }
+  D.live.finCours = {t:Date.now(), cls:c.id, a:L}; save('app/live', D.live); bruit('cloche');
+  const dire = 'Le cours se termine bientôt. ' + (L.length ? L.map(x => `${prenom(x.n)}, ${phraseFin(x.j)}.`).join(' ') : 'On range la classe.') + ' Tous les autres : on range ses affaires et on remet sa chaise.';
+  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(dire); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 1300); } }
+function rendreFinCours(){ const el = $('#eFinCours'), F = D.live.finCours; if (!el) return; const on = F && F.cls === cc()?.id && !F.vu && Date.now() - F.t < 120000; el.hidden = !on; if (!on) return;
+  if (el.dataset.t === String(F.t)) return; el.dataset.t = F.t; setTimeout(rendreFinCours, 120500);
+  el.innerHTML = `<div class="fc-in"><h2>🔔 Fin du cours</h2><div class="fc-g">${F.a.map((x, i) => `<div class="fc-c" style="--d:${i * 150}ms;--c:${GRCOUL[i % GRCOUL.length]}"><div class="fc-v">${sceneResp(x.j)}</div><span>${respIc(x.j)} ${esc(x.j)}</span><b>${esc(prenom(x.n))}</b></div>`).join('')}</div><p>Tous les autres : on range ses affaires et on remet sa chaise.</p></div>`; }
+function verifierFinHeure(){ if (vue === 'ecran' && !MINI && D.live.finDemande && D.live.finDemande !== verifierFinHeure.d && Date.now() - D.live.finDemande < 60000) { verifierFinHeure.d = D.live.finDemande; if (cc()) annoncerFinCours(cc(), 'fin|manuel|' + D.live.finDemande); }
+  if (vue !== 'ecran' || MINI || D.cfg?.annonces === false) return; const c = cc(), fin = finSeance(c); if (!fin) return;
   const reste = (fin - Date.now()) / 60000, cle = k => `ann|${c.id}|${TODAY()}|${fin.getHours()}${fin.getMinutes()}|${k}`;
   if (reste <= 0) return;
-  if (evalDuJour(c)) { if (reste <= 5.05) { annoncer('Ça sonne dans 5 minutes', 'Stylos posés : on ramasse les copies dans l’ordre alphabétique.', 'Attention : ça sonne dans cinq minutes. Posez vos stylos. Les deux ramasseurs commencent à ramasser les copies, dans l’ordre alphabétique affiché au tableau.', cle('ev5'));
+  if (reste <= (evalDuJour(c) ? 2.05 : 3.05)) annoncerFinCours(c, cle('fin'));
+  if (evalDuJour(c)) { if (reste <= 2.05) return; if (reste <= 5.05) { annoncer('Ça sonne dans 5 minutes', 'Stylos posés : on ramasse les copies dans l’ordre alphabétique.', 'Attention : ça sonne dans cinq minutes. Posez vos stylos. Les deux ramasseurs commencent à ramasser les copies, dans l’ordre alphabétique affiché au tableau.', cle('ev5'));
       if (!flots().some(x => x.type === 'ramas')) { const z = (D.live.flot ||= []); z.push({id:'ramas' + Date.now().toString(36), type:'ramas', x:15, y:12, w:70, h:80, o:{r:ramasseurs(c), t:Date.now()}}); save('app/live', D.live); } }
     return; }
+  if (reste <= 3.05) return;
   if (reste <= 5.05) annoncer('Il reste 5 minutes', 'Place aux questions flash, à l’oral !', 'Il reste cinq minutes. On range les cahiers : place aux questions flash, à l’oral !', cle('c5'));
   else if (reste <= 10.05) annoncer('Il reste 10 minutes', 'On termine l’exercice en cours.', 'Il reste dix minutes. On termine l’exercice en cours.', cle('c10')); }
 function rendreAnnonce(){ const el = $('#eAnnonce'), A = D.live.annonce; if (!el) return; const on = A && Date.now() - A.t < 15000; el.hidden = !on; if (!on) return;
@@ -5381,9 +5413,9 @@ const aVenir = cls => D.dev.filter(d => d.cls === cls && d.date >= TODAY()).sort
 
 
 /* ---------- Responsables de la classe : tirés pour la semaine, affichés en haut de l'écran une fois l'appel fait ---------- */
-const RESP_DEF = 'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents';
+const RESP_DEF = 'Distribuer les copies, Ramasser les copies, Effacer le tableau, Gardien du temps, Secrétaire (date au tableau), Cours pour les absents, Éteindre les ventilateurs et la lumière, Inspecteur de la classe';
 const semaineIso = () => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j1 = new Date(d.getFullYear(), 0, 4); return d.getFullYear() + '-S' + (1 + Math.round(((d - j1) / 864e5 - 3 + (j1.getDay() + 6) % 7) / 7)); };
-const respJobsCls = cid => respJobs({jobs:D.prog['respJobs_' + cid] || RESP_DEF});
+const respJobsCls = cid => { const v = D.prog['respJobs_' + cid]; return respJobs({jobs:!v || v.trim() === RESP_DEF.split(', Éteindre')[0] ? RESP_DEF : v}); };
 const presents = c => { const ab = absents(c.id); return eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n) && !ab.has(n)); };
 function attribuerResp(c, tout){ const J = respJobsCls(c.id), P = presents(c); if (!J.length || !P.length) return;
   const cle = 'respSem_' + c.id, sem = semaineIso(); let S = D.prog[cle]; if (!S || S.sem !== sem || tout) S = {sem, a:[]};
@@ -5403,7 +5435,7 @@ document.addEventListener('click', e => { if (e.target.id !== 'appelFait') retur
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6848,6 +6880,7 @@ document.getElementById('ecran').addEventListener('pointerdown', () => { if (!so
 $('#eSon').addEventListener('click', e => { e.stopPropagation(); activerSon(); });
 $('#stage').addEventListener('click', e => {
   if (e.target.id === 'eSon') return;
+  if (!$('#eFinCours').hidden) { if (D.live.finCours) { D.live.finCours.vu = true; save('app/live', D.live); } $('#eFinCours').hidden = true; return; }
   if (!$('#eFete').hidden) { if (D.live.fete) { D.live.fete.vu = true; save('app/live', D.live); } $('#eFete').hidden = true; return; }
   if (!$('#eTirage').hidden) { $('#eTirage').hidden = true; return; }
   if (D.live.showPlan) { D.live.showPlan = false; save('app/live', D.live); rendre(); return; }
@@ -7026,7 +7059,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796548882',t0=Date.now(),vue=false;
+<script>(function(){var V='1796549111',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
