@@ -628,6 +628,15 @@ body.depot [data-p="progression"]{outline:4px dashed var(--vert);outline-offset:
 
 .corb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.corb li{display:flex;align-items:center;gap:8px;background:#F7F9F8;border-radius:12px;padding:8px 10px}.corb li div{flex:1;display:flex;flex-direction:column}.corb small{color:#667;font-weight:700}
 body:not(.vue-tel) #impBox{display:none}
+
+.t-perso{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 14px;margin:-4px -4px 8px;border-radius:14px;background:#E7F3EA;font:700 14px Nunito,sans-serif;color:#1F6F3D}.t-perso span{margin-right:auto}
+body.perso .t-perso{background:#FFE9D2;color:#8A4A0B;box-shadow:0 0 0 3px #F28C28 inset;position:sticky;top:0;z-index:50}
+body.perso #oEcranBox .ou-ecran-in{border-color:#F28C28;box-shadow:0 0 0 3px #FFE9D2}
+body.mini.perso-mini #stage{outline:4px dashed #F28C28;outline-offset:-4px}
+
+body.espace-grand .ou-droite{position:fixed;inset:12px;z-index:300;background:#fff;border-radius:18px;box-shadow:0 10px 50px rgba(0,0,0,.35);padding:10px;overflow:auto}
+body.espace-grand .ou-droite .ou-ecran-in{max-height:calc(100vh - 120px);aspect-ratio:16/9;margin:8px auto}
+body.espace-grand.perso .ou-droite{top:62px}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -788,6 +797,7 @@ body.mini #eMascotte{display:none}
 
 <!-- ============ Télécommande ============ -->
 <section id="tel" data-onglet="classe" hidden>
+  <div id="tPerso" class="t-perso"></div>
   <div class="t-haut"><p class="logo">Une myriade de <span>maths</span></p><span class="sp"></span><small id="tHeure"></small><button class="btn mini plein" id="tInstall" type="button" hidden>⬇ Installer</button><button class="btn mini" id="tQR" type="button" hidden>📱 Connecter mon téléphone</button><button class="btn mini" id="tPiloter" type="button" hidden>🔗 Piloter mon ordinateur</button><span id="tPilote" class="pilote-pill" hidden>📱 Tu pilotes l’ordinateur <button type="button" id="tPiloteFin">Quitter</button></span><button class="btn mini" id="tChanger" type="button" title="Changer d’appareil">⇄</button></div>
   <nav class="onglets" role="tablist">
     <button role="tab" data-onglet="classe" aria-selected="true" type="button">Classe</button>
@@ -850,7 +860,7 @@ body.mini #eMascotte{display:none}
   <div class="panneau" data-p="outils" hidden>
     <section class="ou-sec"><div class="ou-tete"><h3>Au tableau, par-dessus la diapo</h3><span class="aide">La diapo reste derrière. Au tableau on ne voit que l’objet. Tu le règles ici ; sur l’écran, passe la souris dessus : ✥ pour le déplacer, le coin en bas à droite pour la taille.</span></div>
       <div class="ou-haut"><div class="ou-gauche"><div id="oFlot" class="ou-cats"></div><div id="oOuverts" class="ou-ouverts"></div></div>
-      <aside class="ou-droite"><details class="ou-ecran" id="oEcranBox" open><summary>📺 L’écran de classe, en direct</summary><div class="ou-ecran-in"><iframe id="oEcran" title="Écran de classe" loading="lazy"></iframe></div><p class="aide">Ce que voient les élèves. Tu peux aussi y déplacer et régler les outils.</p></details></aside></div></section>
+      <aside class="ou-droite"><details class="ou-ecran" id="oEcranBox" open><summary>📺 L’écran de classe, en direct</summary><div class="ou-ecran-in"><iframe id="oEcran" title="Écran de classe" loading="lazy"></iframe></div><p class="aide">Ce que voient les élèves. Tu peux aussi y déplacer et régler les outils. <button class="btn mini" id="oGrand" type="button">⤢ Agrandir</button></p></details></aside></div></section>
     <section class="ou-sec"><div class="ou-tete"><h3>Vie de classe</h3></div>
       <div class="ou-cartes">
         <div class="ou-carte"><h4>🌿 Calme de la classe</h4><div id="oCalme" class="panneau" style="gap:10px"></div></div>
@@ -4272,10 +4282,27 @@ document.addEventListener('click', e => { const b = e.target.closest('#recMontre
   else if (b.id === 'jeuFin') D.live.jeu = null;
   save('app/live', D.live); rendre(); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'mysP') { e.preventDefault(); $('#mysOk').click(); } }, true);
+
+function basculerPerso(on){ if (MINI) return;
+  if (on) { const base = clone(D.liveReel || D.live || {}), prev = D.persoDoc || {};
+    const P = {...base, flot:prev.flot || [], inter:prev.inter || null, jeu:prev.jeu || null, fete:null, annonce:null, finCours:null, accueil:false};
+    try { sessionStorage.setItem('perso', '1'); } catch (e) {} PERSO = true; D.liveReel = base; D.live = P; save('app/live', P); toast('Mon espace : les élèves ne voient rien de ce que tu fais.'); }
+  else { try { sessionStorage.setItem('perso', '0'); } catch (e) {} PERSO = false; D.live = clone(D.liveReel || D.live); toast('Retour au direct : l’écran de classe suit de nouveau la télécommande.'); }
+  rendre(); }
+function projeterPerso(revenir){ if (!PERSO) return; const P = clone(D.live), R = D.liveReel || {};
+  const out = {...R, flot:P.flot || [], inter:P.inter || null, outils:P.outils, jeu:P.jeu || null, cls:P.cls, mode:P.mode, deck:P.deck, page:P.page, rap:P.rap, accueil:false, at:Date.now()};
+  PERSO = false; save('app/live', out); PERSO = true; D.liveReel = out; toast('Projeté sur l’écran de classe.'); if (revenir) basculerPerso(false); else rendre(); }
+function rendrePersoBar(){ const el = $('#tPerso'); if (!el || MINI) return; const sig = PERSO ? 'p' : 'd'; if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  document.body.classList.toggle('perso', PERSO);
+  el.innerHTML = PERSO ? `<span>🔒 <b>Mon espace</b> · les élèves ne voient pas ce que tu fais ici</span><button class="btn mini plein" id="persoProj" type="button">📺 Projeter sur l’écran de classe</button><button class="btn mini" id="persoProjR" type="button">Projeter et revenir au direct</button><button class="btn mini" id="persoOff" type="button">Revenir au direct</button>`
+    : `<span>📺 <b>En direct</b> · ce que tu fais s’affiche au tableau</span><button class="btn mini" id="persoOn" type="button">🔒 Préparer dans mon espace</button>`; }
+document.addEventListener('click', e => { if (e.target.id === 'oGrand') { const g = document.body.classList.toggle('espace-grand'); e.target.textContent = g ? '✕ Réduire' : '⤢ Agrandir'; return; } });
+document.addEventListener('click', e => { const id = e.target.id; if (id === 'persoOn') basculerPerso(true); else if (id === 'persoOff') basculerPerso(false); else if (id === 'persoProj') projeterPerso(false); else if (id === 'persoProjR') projeterPerso(true); });
 function rendreOutilsTel(){
   if (!rendreOutilsTel.v) { rendreOutilsTel.v = 1; if (innerWidth < 1000 && $('#oEcranBox')) $('#oEcranBox').open = false; }
   rendreRecTel();
-  const fr = $('#oEcran'); if (fr && !fr.src && !MINI && $('#oEcranBox').open) fr.src = location.pathname + '?mini=1#ecran';
+  const fr = $('#oEcran'), want = location.pathname + '?mini=1' + (PERSO ? '&perso=1' : '') + '#ecran'; if (fr && !MINI && $('#oEcranBox').open && fr.dataset.want !== want) { fr.dataset.want = want; fr.src = want; }
+  const sm = $('#oEcranBox summary'); if (sm) sm.textContent = PERSO ? '🔒 Mon espace (les élèves ne le voient pas)' : '📺 L’écran de classe, en direct';
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
   const tuileTel = k => { const fav = favs().includes(k); return `<button class="ac-t ou-t" data-oflot="${k}" type="button">${ICO[k]}<span>${esc(nomOutil(k))}</span><i class="ac-fav${fav ? ' on' : ''}" data-ofav="${k}" title="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${fav ? '♥' : '♡'}</i></button>`; };
   const sigT = JSON.stringify(favs()); if ($('#oFlot').dataset.sig !== sigT) { $('#oFlot').dataset.sig = sigT;
@@ -4965,6 +4992,7 @@ const estAesh = n => /^aesh\b/i.test(String(n || '').trim());
 /* Écritures : une seule à la fois par document, la dernière version gagne */
 const W = {};
 function save(path, data){ if (E2) return; // l'écran 2 ne fait qu'afficher
+  if (PERSO && path === 'app/live') path = 'app/perso';
   (W[path] ??= {}).data = clone(data); run(path); }
 async function run(path){
   const w = W[path]; if (w.busy) return; w.busy = true;
@@ -4978,7 +5006,8 @@ const errSnap = () => toast('Connexion perdue. Vérifie le partage de connexion.
 function abonner(){
   db.collection('cls').onSnapshot(s => { D.cls = {}; s.docs.forEach(d => { D.cls[d.id] = {...d.data(), id:d.id}; }); pret.cls = true; auto(); rendre(); }, errSnap);
   db.collection('pos').onSnapshot(s => { s.docs.forEach(d => { if (!occupe('pos/' + d.id)) D.pos[d.id] = d.data(); }); rendre(); }, errSnap);
-  db.doc('app/live').onSnapshot(s => { if (!occupe('app/live')) { D.live = E2 ? vueE2(s.data() || {}) : (s.data() || {}); appliquerMinuteur(); verifTirage(); } pret.live = true; auto(); rendre(); }, errSnap);
+  db.doc('app/perso').onSnapshot(s => { D.persoDoc = s.data() || null; if (PERSO && !occupe('app/perso')) { D.live = D.persoDoc || clone(D.liveReel || {}); pret.live = true; rendre(); } }, errSnap);
+  db.doc('app/live').onSnapshot(s => { D.liveReel = s.data() || {}; if (PERSO) { pret.live = true; rendre(); return; } if (!occupe('app/live')) { D.live = E2 ? vueE2(s.data() || {}) : (s.data() || {}); appliquerMinuteur(); verifTirage(); } pret.live = true; auto(); rendre(); }, errSnap);
   db.collection('stats').onSnapshot(s => { s.docs.forEach(d => { if (!occupe('stats/' + d.id)) D.stats[d.id] = d.data(); }); rendre(); }, errSnap);
   db.collection('ev').where('day', '==', TODAY()).onSnapshot(s => { D.ev = s.docs.map(d => ({...d.data(), id:d.id})); rendre(); }, errSnap);
   db.collection('ret').onSnapshot(s => { D.ret = s.docs.map(d => ({...d.data(), id:d.id})); rendre(); }, errSnap);
@@ -5034,6 +5063,8 @@ function prochaine(){
 let dernierAuto = null;
 const E2 = /^#ecran2/.test(location.hash) || (() => { try { return sessionStorage.getItem('e2') === '1'; } catch (e) { return false; } })();
 const MINI = (window !== window.top && /[?&]mini=1/.test(location.search)) || E2; // l'écran 2 est un écran « muet » : pas de micro, de voix ni d'annonces
+/* « Mon espace » : un écran de classe privé. Tout ce que la télécommande fait va dans app/perso ; « Projeter » le copie sur l'écran de classe */
+let PERSO = MINI ? /[?&]perso=1/.test(location.search) : (() => { try { return sessionStorage.getItem('perso') === '1'; } catch (e) { return false; } })();
 /* écran 2 (télé) : il montre l'écran 1, une autre diapo, ou rien */
 function vueE2(L){ const e = L.e2 || {};
   if (e.src === 'diapo' && e.deck) return {...L, cls:e.cls || L.cls, deck:e.deck, page:e.page || 1, rap:false, rj:null, mode:'cours', flot:[], fete:null, jeu:null, annonce:null, finCours:null, accueil:false, tri:null};
@@ -6161,6 +6192,7 @@ function rendreTel(){
   if (onglet === 'plan') { pucesClasses('#tClasses2', D.live.cls); pucesModes('#tModes2'); }
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
   try { suivreCahier(); } catch (e) {}
+  try { rendrePersoBar(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
   if (onglet === 'outils') rendreOutilsTel();
   if (onglet === 'progression') rendreProgression();
@@ -7070,6 +7102,7 @@ $('#tPiloteFin').onclick = () => { try { sessionStorage.removeItem('pilote'); } 
 $('#qrFermer').onclick = () => { $('#qrModal').hidden = true; };
 function montrer(v){
   vue = v; ['choix', 'ecran', 'tel'].forEach(id => { $('#' + id).hidden = true; });
+  if (v === 'ecran' && !MINI && PERSO) { PERSO = false; D.live = D.liveReel || D.live; }
   document.body.classList.toggle('vue-tel', v === 'telecommande');
   if (v === 'ecran') $('#ecran').hidden = false; else if (v === 'telecommande') $('#tel').hidden = false; else $('#choix').hidden = false;
   if (v === 'ecran' && !MINI) { try { navigator.wakeLock?.request('screen').catch(() => {}); } catch (e) {} }
@@ -7277,7 +7310,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796554028',t0=Date.now(),vue=false;
+<script>(function(){var V='1796554197',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
