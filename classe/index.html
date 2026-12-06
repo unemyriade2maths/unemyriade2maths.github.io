@@ -4679,7 +4679,8 @@ function corpsVie(f){ const o = f.o;
   if (f.type === 'groupes') { const G = o.g || [];
     return `<div class="fl-barre">${[2, 3, 4, 5, 6].map(n => `<button class="fl-b${o.par === n ? ' on' : ''}" data-fpar="${n}" type="button">par ${n}</button>`).join('')}<button class="fl-b on" data-fgrp="1" type="button">Faire les groupes</button></div>
       <div class="gp-g" data-k="${o.t}">${G.length ? G.map((g, i) => `<div class="gp-c" style="--c:${GRCOUL[i % GRCOUL.length]};--d:${i * 90}ms"><b>Groupe ${i + 1}</b>${g.map(n => `<span>${esc(prenom(n))}</span>`).join('')}</div>`).join('') : `<p class="gp-vide">${cc() ? 'Choisis la taille des groupes, puis « Faire les groupes ».' : 'Choisis d’abord une classe.'}</p>`}</div>`; }
-  if (f.type === 'video') { const id = ytId(o.url), direct = /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(o.url || ''), loc = o.loc && VIDLOC[f.id], grand = vue === 'ecran' && !MINI;
+  if (f.type === 'video') { if (o.aid && !VIDLOC[f.id] && vue === 'ecran') { VIDLOC[f.id] = 'att'; srcVideo(o.aid).then(u => { VIDLOC[f.id] = u; const w = document.querySelector(`#eFlots .fl[data-id="${f.id}"]`); if (w) w.dataset.sig = ''; rendre(); }); }
+    const id = ytId(o.url), direct = /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(o.url || ''), loc = o.loc && VIDLOC[f.id] !== 'att' && VIDLOC[f.id], grand = vue === 'ecran' && !MINI;
     const barre = `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="url" value="${esc(o.url)}" placeholder="Colle un lien YouTube…">${vue === 'ecran' && !MINI ? '<label class="fl-b">📁 Fichier<input type="file" accept="video/*" data-fvfile="1" hidden></label>' : ''}<button class="fl-b" data-fvid="play" type="button">▶ Lecture</button><button class="fl-b" data-fvid="pause" type="button">⏸ Pause</button></div>`;
     let corps = '<div class="vd-vide">🎬<br>Colle un lien YouTube, ou choisis un fichier vidéo sur l’ordinateur de la classe.</div>';
     if (id) corps = grand ? `<iframe class="vd" src="https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&rel=0&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>` : `<div class="vd-mini"><img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" alt=""><span>▶</span></div>`;
@@ -5658,6 +5659,7 @@ function accordeon(id, titre, num, sous, opt = {}){
     if (!opt.rapido) h += `
       <div class="acc-s"><b>📝 Pronote (PDF)</b><ul>${P.map((f, i) => `<li><span>📄 ${esc(f.nom)}</span><button class="btn mini" data-prdl="${i}" type="button">Ouvrir</button><button class="btn mini danger" data-prsup="${i}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Aucun PDF.</li>'}</ul>
         <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter des PDF<input type="file" id="pPronote" accept="application/pdf,.pdf" multiple></span></div>
+      <div class="acc-s"><b>🎬 Vidéos</b><ul>${(ch.videos || []).map((v, i) => `<li><span>🎬 ${esc(v.nom)}</span><button class="btn mini plein" data-vidtab="${i}" type="button">Au tableau</button><button class="btn mini danger" data-vidsup="${i}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Pose des vidéos dans le dossier « Vidéos » du chapitre (📁 Dossier de dépôt).</li>'}</ul></div>
       <div class="acc-s"><b>🔗 Liens</b><ul>${Ls.map((l, i) => `<li><span><a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t || l.u)}</a></span><button class="btn mini danger" data-lsup="${i}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Aucun lien.</li>'}</ul>
         <div class="ligne-flex" style="flex-wrap:wrap"><input type="text" id="pLienT" placeholder="Nom (ex. Vidéo pgcd)" style="flex:1;min-width:140px;min-height:36px"><input type="text" inputmode="url" id="pLienU" placeholder="https://…" style="flex:2;min-width:180px;min-height:36px"><button class="btn mini plein" id="pLienAj" type="button">+ Ajouter le lien</button></div></div>
       ${opt.cours ? '<span class="tag devoir" style="align-self:flex-start">Chapitre en cours</span>' : `<button class="btn mini" id="pMettre" type="button" style="align-self:flex-start">Mettre ce chapitre en cours</button>`}
@@ -5780,7 +5782,8 @@ function mettreCorbeille(chap, deck, pourquoi){ if (!deck) return; const C = D.p
 function ouvrirCorbeille(){ const C = D.prog.corbeille || [], nomChap = k => /^banque-/.test(k) ? 'Banque Rapido ' + k.slice(7) : chapInfo(k)?.t || k;
   modale('🗑 Corbeille', C.length ? `<p class="aide">Les séances retirées et les anciennes versions restent ici. « Remettre » les replace dans leur chapitre.</p><ul class="corb">${C.map((x, i) => `<li><div><b>${esc(x.deck.name)}</b><small>${esc(nomChap(x.chap))} · ${x.pourquoi} le ${new Date(x.t).toLocaleDateString('fr-FR')}</small></div><button class="btn mini plein" data-corb="${i}" type="button">Remettre</button></li>`).join('')}</ul>` : '<p class="aide">La corbeille est vide.</p>'); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-corb]'); if (!b) return; const C = D.prog.corbeille || [], x = C[+b.dataset.corb]; if (!x) return;
-  const ch = D.chap[x.chap] ??= {decks:[]}; let d = x.deck; if ((ch.decks || []).some(y => y.name === d.name)) d = {...d, name:d.name + ' (version du ' + new Date(x.t).toLocaleDateString('fr-FR') + ')'};
+  const ch = D.chap[x.chap] ??= {decks:[]}; if (x.deck.video) { ch.videos = [...(ch.videos || []), {id:x.deck.id, nom:x.deck.name}]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); ouvrirCorbeille(); rendre(); return; }
+  let d = x.deck; if ((ch.decks || []).some(y => y.name === d.name)) d = {...d, name:d.name + ' (version du ' + new Date(x.t).toLocaleDateString('fr-FR') + ')'};
   ch.decks = [...(ch.decks || []), d]; save('chap/' + x.chap, ch); C.splice(+b.dataset.corb, 1); save('app/prog', D.prog); toast('Remise dans « ' + (chapInfo(x.chap)?.t || 'le chapitre') + ' ».'); ouvrirCorbeille(); rendre(); });
 function modale(titre, html){ let d = $('#gModal'); if (!d) { d = document.createElement('div'); d.id = 'gModal'; d.className = 'modal-qr'; document.body.append(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-gfer]')) d.hidden = true; }); }
   d.hidden = false; d.innerHTML = `<div class="qr-boite" style="max-width:560px;width:100%;align-items:stretch;text-align:left;max-height:86vh;overflow:auto"><b style="color:var(--vert);font:800 22px var(--titre)">${titre}</b>${html}<button class="btn" data-gfer="1" type="button">Fermer</button></div>`; }
@@ -5789,11 +5792,14 @@ function modale(titre, html){ let d = $('#gModal'); if (!d) { d = document.creat
 const DEP = {h:null, perm:false};
 const idbDep = (mode, fn) => new Promise((ok, ko) => { const r = indexedDB.open('myriade-depot', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onerror = () => ko(r.error);
   r.onsuccess = () => { const tx = r.result.transaction('h', mode), q = fn(tx.objectStore('h')); tx.oncomplete = () => ok(q?.result); tx.onerror = () => ko(tx.error); }; });
+const normDos = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^\s*\d+\s*[-.)·]?\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function chapParNom(n, dossier){ const d = normDos(dossier); if (d.length < 3) return null; if (/^banque|rapido/.test(d)) return 'banque-' + n;
+  const L = progDe(n), x = L.find(c => normDos(c.t) === d) || L.find(c => normDos(c.t).startsWith(d) || d.startsWith(normDos(c.t))) || L.find(c => normDos(c.t).includes(d)); return x?.id || null; }
 const nomDossier = t => String(t).replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60);
 function niveauxDep(){ return [...new Set(classes().map(niveauDe).filter(Boolean))].sort(); }
 async function preparerDossiers(h){ const map = {};
   for (const n of niveauxDep()) { const dn = await h.getDirectoryHandle(n, {create:true});
-    for (const [i, x] of progDe(n).entries()) { const nom = pad(i + 1) + ' ' + nomDossier(x.t); await dn.getDirectoryHandle(nom, {create:true}); map[n + '/' + nom] = x.id; }
+    for (const [i, x] of progDe(n).entries()) { const nom = pad(i + 1) + ' ' + nomDossier(x.t), dc = await dn.getDirectoryHandle(nom, {create:true}); await dc.getDirectoryHandle('Vidéos', {create:true}); map[n + '/' + nom] = x.id; }
     const bq = 'Banque Rapido'; await dn.getDirectoryHandle(bq, {create:true}); map[n + '/' + bq] = 'banque-' + n; }
   D.prog.depotMap = map; save('app/prog', D.prog); }
 async function choisirDepot(){ if (!window.showDirectoryPicker) return modale('📁 Dossier de dépôt', '<p class="aide">Cette fonction marche sur l’ordinateur, dans <b>Chrome</b> ou <b>Edge</b> (ou dans Myriade.exe ouvert avec l’un d’eux).</p>');
@@ -5805,10 +5811,13 @@ async function scannerDepot(manuel){ if (!window.showDirectoryPicker || MINI) re
   try { if (Date.now() - (+localStorage.getItem('depotVerrou') || 0) < 50000 && !manuel) return; localStorage.setItem('depotVerrou', Date.now()); } catch (e) {}
   const map = D.prog.depotMap || {}, vu = D.prog.depotVu || {}, nouveaux = [];
   for await (const [n, dn] of DEP.h.entries()) { if (dn.kind !== 'directory') continue;
-    for await (const [c, dc] of dn.entries()) { if (dc.kind !== 'directory') continue; const id = map[n + '/' + c]; if (!id) continue;
+    for await (const [c, dc] of dn.entries()) { if (dc.kind !== 'directory') continue; const id = map[n + '/' + c] || chapParNom(n, c); if (!id) continue;
+      for await (const [sv, dv] of dc.entries()) { if (dv.kind !== 'directory' || !/^vid[ée]o/i.test(sv)) continue;
+        for await (const [f, fh] of dv.entries()) { if (fh.kind !== 'file' || !/\.(mp4|webm|mov|m4v)$/i.test(f)) continue;
+          const fi = await fh.getFile(), cle = `${n}/${c}/${sv}/${f}|${fi.size}|${fi.lastModified}`; if (vu[cle] || IMP.items.some(x => x.depot === cle)) continue; nouveaux.push({f:fi, id, cle, video:true}); } }
       for await (const [f, fh] of dc.entries()) { if (fh.kind !== 'file' || !/\.(pptx|pdf)$/i.test(f) || f.startsWith('~$')) continue;
         const fi = await fh.getFile(), cle = `${n}/${c}/${f}|${fi.size}|${fi.lastModified}`; if (vu[cle] || IMP.items.some(x => x.depot === cle)) continue; nouveaux.push({f:fi, id, cle}); } } }
-  if (nouveaux.length) { if (IMP.items.length && !IMP.run) IMP.items = []; nouveaux.forEach(x => IMP.items.push({f:x.f, id:x.id, nom:x.f.name, depot:x.cle, etat:'attente', msg:'Nouveau dans le dossier'})); rendreImp(); if (!IMP.run) pomperImp(); }
+  if (nouveaux.length) { if (IMP.items.length && !IMP.run) IMP.items = []; nouveaux.forEach(x => IMP.items.push({f:x.f, id:x.id, nom:x.f.name, depot:x.cle, video:x.video, etat:'attente', msg:'Nouveau dans le dossier'})); rendreImp(); if (!IMP.run) pomperImp(); }
   else if (manuel) toast('Rien de nouveau dans le dossier de dépôt.');
   try { localStorage.removeItem('depotVerrou'); } catch (e) {} }
 async function infoDepot(){ const ok = await droitDepot(false);
@@ -5821,6 +5830,10 @@ document.addEventListener('click', async e => { const id = e.target.id;
   else if (id === 'depScan') { $('#gModal').hidden = true; scannerDepot(true); } else if (id === 'depMaj') { await preparerDossiers(DEP.h); toast('Dossiers de chapitres mis à jour.'); } });
 setInterval(() => { if (!document.hidden) scannerDepot(false).catch(() => {}); }, 60000);
 setTimeout(() => scannerDepot(false).catch(() => {}), 4000);
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-vidtab],[data-vidsup]'); if (!b) return; const ch = D.chap[progSel]; if (!ch) return;
+  if (b.dataset.vidtab !== undefined) { const v = (ch.videos || [])[+b.dataset.vidtab]; if (v) { ajouterFlot('video', {aid:v.id, loc:v.nom, url:''}); toast('Vidéo ouverte au tableau.'); } }
+  else deuxFois(b, 'Confirmer', () => { const v = ch.videos.splice(+b.dataset.vidsup, 1)[0]; save('chap/' + progSel, ch); mettreCorbeille(progSel, {id:v.id, name:v.nom, video:true}, 'retirée'); rendre(); }); });
 /* Import de plusieurs fichiers : une file d'attente, un fichier à la fois, avec l'état de chacun */
 const IMP = {items:[], run:false, t:null};
 function joindreChapitre(files, cible){
@@ -5844,6 +5857,10 @@ async function pomperImp(){ IMP.run = true; let it;
 async function importerUn(it){ const f = it.f, id = it.id;
   const ajouter = deck => { const ch = D.chap[id] ??= {decks:[]}, L = [...(ch.decks || [])], k = L.findIndex(x => x.name === deck.name);
     if (k >= 0) { mettreCorbeille(id, L[k], 'ancienne version'); L[k] = deck; it.msg2 = 'Prêt · l’ancienne version est gardée dans la corbeille'; } else L.push(deck); ch.decks = L; save('chap/' + id, ch); if (it.depot) { (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); } };
+  if (it.video || /\.(mp4|webm|mov|m4v)$/i.test(f.name)) { it.msg = 'Envoi de la vidéo…'; rendreImp();
+    const a = await avecReessai(() => assets.upload(f)), ch = D.chap[id] ??= {decks:[]}, nom = f.name.replace(/\.[^.]+$/, ''), L = [...(ch.videos || [])], k = L.findIndex(v => v.nom === nom);
+    if (k >= 0) { mettreCorbeille(id, {...L[k], name:L[k].nom, video:true}, 'ancienne version'); L[k] = {id:a.id, nom}; } else L.push({id:a.id, nom});
+    ch.videos = L; save('chap/' + id, ch); if (it.depot) { (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); } return; }
   if (/\.json$/i.test(f.name)) { await importerPaquet(f, id); return; }
   if (/\.ppt$/i.test(f.name)) throw new Error('ancien format : dans PowerPoint, enregistre-le en .pptx');
   if (/\.pptx$/i.test(f.name)) { IMP.prog = m => { it.msg = m.replace(/«[^»]*»\s*:?\s*/, ''); rendreImp(); };
@@ -7251,7 +7268,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796553110',t0=Date.now(),vue=false;
+<script>(function(){var V='1796553554',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
