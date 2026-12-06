@@ -30,6 +30,7 @@ details.tous summary{font-weight:800;color:var(--vert);cursor:pointer;padding:4p
 </div>
 <script src="assets/data.js"></script>
 <script src="assets/automaths.js"></script>
+<script src="assets/icones.js"></script>
 <script>
 const k = new URLSearchParams(location.search).get('n') || '3e';
 const n = NIVEAUX[k] || NIVEAUX['3e'];
@@ -42,15 +43,15 @@ const cur = n.enCours ? chapitre(n.enCours) : null;
 const prec = idx > 0 ? prog[idx - 1] : null, suiv = idx >= 0 && idx < prog.length - 1 ? prog[idx + 1] : null;
 let h = '';
 if (cur) h += `<a class="carte-chap" href="chapitre.html?c=${n.enCours}"><span class="pastille">Chapitre en cours</span><h2>${cur.titre}</h2><p class="go">Ouvrir le chapitre →</p></a>`;
-const tuile = (href, ico, t, st) => `<a class="tuile" href="${href}"><span class="ti">${ico}</span><strong>${t}</strong>${st ? `<small>${st}</small>` : ''}</a>`;
-h += '<div class="tuiles">';
-if (cur) h += tuile(cur.pronote || `chapitre.html?c=${n.enCours}`, '📘', 'Cours classe', 'les diapos vues en classe');
-if (cur) h += tuile(`exercices.html?c=${n.enCours}&p=1#lecon`, '💡', 'Cours interactif', 'la leçon pas à pas');
-if (cur) h += tuile(`chapitre.html?c=${n.enCours}`, '✏️', 'Exercices interactifs', 'corrigés pas à pas');
-h += tuile(`topchrono.html?n=${k}`, '⏱', 'Top Chrono', '5 questions · 6 min');
-if (typeof AUTO_FICHES !== 'undefined' && AUTO_FICHES[k]) h += tuile(`automatismes.html?n=${k}`, '📄', 'Automatisme', 'de la semaine');
-h += tuile('cahier.html', '📒', 'Cahier de texte', 'devoirs et contrôles');
-h += tuile('cartes.html', '🦋', 'Mon album', 'mes cartes gagnées');
+const tuile = (href, ico, t, st) => `<a class="tuile-i" href="${href}">${ICONES[ico] || ''}<strong>${t}</strong>${st ? `<small>${st}</small>` : ''}</a>`;
+h += '<div class="tuiles-i">';
+if (cur) h += tuile(cur.pronote || `chapitre.html?c=${n.enCours}`, 'cours', 'Cours classe', 'les diapos vues en classe');
+if (cur) h += tuile(`exercices.html?c=${n.enCours}&p=1#lecon`, 'interactif', 'Cours interactif', 'la leçon pas à pas');
+if (cur) h += tuile(`chapitre.html?c=${n.enCours}`, 'exos', 'Exercices interactifs', 'corrigés pas à pas');
+h += tuile(`topchrono.html?n=${k}`, 'chrono', 'Top Chrono', '5 questions · 6 min');
+if (typeof AUTO_FICHES !== 'undefined' && AUTO_FICHES[k]) h += tuile(`automatismes.html?n=${k}`, 'auto', 'Automatisme', 'de la semaine');
+h += tuile('cahier.html', 'cahier', 'Cahier de texte', 'devoirs et contrôles');
+h += tuile('cartes.html', 'album', 'Mon album', 'mes cartes gagnées');
 h += '</div>';
 if (prog.length) {
   h += '<details class="bloc tous"><summary>Tous les chapitres de l’année</summary>';

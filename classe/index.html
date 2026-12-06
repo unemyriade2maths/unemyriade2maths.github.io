@@ -591,6 +591,19 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fc-c{background:#fff;border-radius:20px;border:4px solid var(--c);box-shadow:0 8px 24px rgba(0,0,0,.12);padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:gpIn .5s var(--d) both}
 .fc-v{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden}.fc-v svg{width:100%;height:100%}.fc-c span{font:800 clamp(14px,1.5vw,22px) Nunito,sans-serif;color:#445;text-align:center}.fc-c b{font:900 clamp(26px,3.4vw,52px) Nunito,sans-serif;color:var(--c)}
 .fc-in>p{margin:0;font:800 clamp(16px,1.9vw,28px) Nunito,sans-serif;color:#2C3440}
+
+#eAccueil{position:absolute;inset:0;z-index:3;background:#F3F6FA;overflow:auto;border-radius:inherit}#eAccueil[hidden]{display:none}
+.ac{max-width:1500px;margin:0 auto;padding:22px 30px 40px;display:flex;flex-direction:column;gap:22px}
+.ac-h{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.ac-h h1{margin:0;font:900 clamp(30px,3.4vw,52px) Nunito,sans-serif;color:#1F3A5F}.ac-h p{margin:2px 0 0;font:800 clamp(15px,1.4vw,22px) Nunito,sans-serif;color:#5B6B80}
+.ac-next{background:#fff;border-radius:20px;box-shadow:0 4px 14px rgba(31,58,95,.1);padding:12px 22px;display:flex;flex-direction:column;align-items:flex-end}.ac-next small{font:800 13px Nunito,sans-serif;color:#7A8AA0}.ac-next b{font:900 24px Nunito,sans-serif;color:#2E8B57}.ac-next span{font:800 15px Nunito,sans-serif;color:#1F3A5F}
+.ac section{background:rgba(255,255,255,.75);border-radius:26px;padding:16px 22px 20px}.ac h2{margin:0 0 12px;font:900 clamp(18px,1.6vw,26px) Nunito,sans-serif;color:#26304A}
+.ac-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.ac-t{position:relative;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 4px;border-radius:18px;font:800 15px Nunito,sans-serif;color:#26304A;text-align:center;transition:transform .15s}
+.ac-t:hover{transform:translateY(-3px)}.ac-t:focus-visible{outline:3px solid #3A6FB0}.ac-t .ico{width:min(120px,100%);height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 8px rgba(38,48,74,.2))}
+.ac-fav{position:absolute;top:2px;right:10px;font-style:normal;font-size:22px;color:#26304A;line-height:1;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%}.ac-fav.on{color:#E2557A}.ac-fav:hover{background:#fff}
+.ac-cls{display:flex;flex-wrap:wrap;gap:12px}.ac-c{border:0;cursor:pointer;background:#fff;border-left:8px solid var(--c);border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.08);padding:12px 20px;display:flex;flex-direction:column;align-items:flex-start;font-family:Nunito,sans-serif}.ac-c b{font:900 20px Nunito,sans-serif;color:#26304A}.ac-c small{font:800 13px Nunito,sans-serif;color:var(--c)}.ac-c:hover{transform:translateY(-2px)}
+.ac-vide{margin:0;font:700 15px Nunito,sans-serif;color:#7A8AA0}
+#ecran.accueil #eMascotte,#ecran.accueil #eResp,#ecran.accueil #eClasse,#ecran.accueil #eSeance,#ecran.accueil #eDeck,#ecran.accueil #eExo{display:none!important}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -733,6 +746,7 @@ body.mini #eMascotte{display:none}
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
       <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
+      <div id="eAccueil" hidden></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
       <div id="eFin" hidden>Temps écoulé !</div>
@@ -898,7 +912,7 @@ body.mini #eMascotte{display:none}
   <textarea id="prTexte" style="min-height:70px"></textarea>
   <p class="aide" id="prAide"></p>
   <div id="prFichiers" class="pr-fich"></div>
-  <div class="duo"><button class="btn plein" id="prCopier" type="button">Copier le texte</button><button class="btn" id="prFermer" type="button">Fermer</button></div>
+  <div class="duo"><button class="btn plein" id="prCopier" type="button">Copier le texte</button><button class="btn" id="prFait" type="button">✓ C’est reporté</button><button class="btn" id="prFermer" type="button">Fermer</button></div>
 </div></div>
 <div id="codeModal" class="modal-qr" hidden><div class="qr-boite" style="max-width:420px">
   <b style="color:var(--vert);font:800 22px var(--titre)">🔒 Charger mes classes</b>
@@ -4176,8 +4190,9 @@ function rendreJeuEcran(){ const el = $('#eJeu'), j = D.live.jeu; if (!el) retur
 }
 function rendreFinTel(){ const el = $('#oFin'); if (!el) return; const c = cc(), fin = c && finSeance(c), on = D.cfg?.annonces !== false;
   el.innerHTML = `<button class="btn mini${on ? ' plein' : ''}" id="annOn" type="button">${on ? '🔔 Annonces activées' : '🔕 Annonces coupées'}</button>${fin ? `<span class="aide">Fin de l’heure : ${pad(fin.getHours())}:${pad(fin.getMinutes())}${evalDuJour(c) ? ' · interro / DS aujourd’hui' : ''}</span>` : '<span class="aide">Pas de cours en ce moment d’après l’emploi du temps.</span>'}
-    <button class="btn mini" id="flashGo" type="button">💬 Questions flash</button><button class="btn mini" id="finGo" type="button">🔔 Fin du cours</button><button class="btn mini" id="ramasGo" type="button">📋 Ordre de ramassage</button>`; }
-document.addEventListener('click', e => { const id = e.target.id; if (!['annOn', 'flashGo', 'ramasGo', 'finGo'].includes(id)) return;
+    <button class="btn mini" id="flashGo" type="button">💬 Questions flash</button><button class="btn mini" id="finGo" type="button">🔔 Fin du cours</button><button class="btn mini${D.live.accueil ? ' plein' : ''}" id="accGo" type="button">🏠 ${D.live.accueil ? 'Accueil affiché' : 'Écran d’accueil'}</button><button class="btn mini" id="ramasGo" type="button">📋 Ordre de ramassage</button>`; }
+document.addEventListener('click', e => { const id = e.target.id; if (!['annOn', 'flashGo', 'ramasGo', 'finGo', 'accGo'].includes(id)) return;
+  if (id === 'accGo') { D.live.accueil = !D.live.accueil; if (!D.live.accueil) D.live.manuelAt = Date.now(); else D.live.flot = []; save('app/live', D.live); rendre(); return; }
   if (id === 'finGo') { if (!cc()) return toast('Choisis d’abord une classe.'); D.live.finDemande = Date.now(); save('app/live', D.live); return; }
   if (id === 'annOn') { D.cfg = {...(D.cfg || {}), annonces:D.cfg?.annonces === false}; save('app/config', D.cfg); }
   if (id === 'flashGo') { D.live.jeu = nouveauJeu('ecl', {op:'flash'}); save('app/live', D.live); }
@@ -4209,7 +4224,7 @@ function rendreOutilsTel(){
   rendreRecTel();
   const fr = $('#oEcran'); if (fr && !fr.src && !MINI && $('#oEcranBox').open) fr.src = location.pathname + '?mini=1#ecran';
   const o = D.live.outils || {}, sc = D.live.score || {on:false, eq:[]};
-  $('#oFlot').innerHTML = GROUPES.map(([g, t, L]) => `<p class="ou-g">${t}</p>` + L.map(k => k === 'cmp' ? `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>` : `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${FLOT[k].t}</button>`).join('')).join('');
+  $('#oFlot').innerHTML = (favs().length ? `<p class="ou-g">♥ Mes favoris</p>` + favs().map(k => `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${esc(nomOutil(k))}</button>`).join('') : '') + GROUPES.map(([g, t, L]) => `<p class="ou-g">${t}</p>` + L.map(k => k === 'cmp' ? `<button class="ou-tuile" data-oflot="cmp" type="button">${ICO.cmp}Comparer 2 fractions</button>` : `<button class="ou-tuile" data-oflot="${k}" type="button">${ICO[k]}${FLOT[k].t}</button>`).join('')).join('');
   const L = flots();
   const ouv = $('#oOuverts'), sigO = JSON.stringify(L);
   if (ouv.dataset.sig !== sigO && !(ouv.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) { ouv.dataset.sig = sigO;
@@ -4965,7 +4980,10 @@ function auto(){
   if (MINI || !pret.cls || !pret.live) return;
   proposerCode();
   if (!D.live.cls && classes().length) { const q = prochaine(); choisirClasse(q ? q.c.id : classes()[0].id, q ? q.mode : 'cours'); return; }
-  const p = prevue(); if (!p) return;
+  const p = prevue();
+  if (!p) { const libre = Date.now() - (D.live.manuelAt || 0) > 3600e3 && Date.now() - (D.live.at || 0) > 5 * 60e3;
+    if (!D.live.accueil && libre) { D.live.accueil = true; save('app/live', D.live); rendre(); } return; }
+  if (D.live.accueil && (D.live.manuelAt || 0) < p.debut) { D.live.accueil = false; dernierAuto = null; save('app/live', D.live); }
   const cle = p.c.id + p.mode + '@' + p.debut; if (cle === dernierAuto) return; dernierAuto = cle;
   if ((D.live.cls !== p.c.id || modeDe() !== p.mode) && (D.live.at || 0) < p.debut) choisirClasse(p.c.id, p.mode, rapidosDe(p.c).length > 0 || banqueDe(p.c).length > 0); // le cours commence par le Rapido
 }
@@ -5436,10 +5454,33 @@ function rendreRespEcran(){ const el = $('#eResp'); if (!el) return; const c = c
 document.addEventListener('click', e => { if (e.target.id !== 'appelFait') return; const c = cc(); if (!c) return toast('Choisis d’abord une classe.');
   const S = attribuerResp(c, false); D.live.appel = {cls:c.id, day:TODAY(), t:Date.now()}; D.live.respCache = false; save('app/live', D.live); rendre();
   const nb = absents(c.id).size; toast(`Appel fait${nb ? ` · ${nb} absent${nb > 1 ? 's' : ''}` : ''} : les responsables sont en haut de l’écran${S?.remp?.length && S.remp.length < S.a.length ? ' (remplaçants tirés pour les absents)' : ''}.`); });
+
+/* ---------- Écran d'accueil (hors cours) : tuiles d'outils, favoris, écrans des classes ---------- */
+const favs = () => (D.cfg?.fav || []).filter(k => FLOT[k] || k === 'cmp');
+const nomOutil = k => k === 'cmp' ? 'Comparer 2 fractions' : FLOT[k].t;
+function ouvrirOutilAccueil(k){ const avant = flots().length;
+  if (k === 'cmp') { ajouterFlot('frac', {n:4, k:[0, 1, 2]}); ajouterFlot('frac', {n:8, k:[0, 1, 2, 3, 4, 5]}); const L = flots(); Object.assign(L[L.length - 2], {x:8, y:14}); Object.assign(L[L.length - 1], {x:52, y:14}); }
+  else { ajouterFlot(k); const L = flots(), f = L[L.length - 1]; if (avant === 0) { f.x = Math.round((100 - f.w) / 2); f.y = Math.round((100 - f.h) / 2); } }
+  save('app/live', D.live); rendre(); }
+function tuileAcc(k){ const fav = favs().includes(k); return `<button class="ac-t" data-acflot="${k}" type="button">${ICO[k]}<span>${esc(nomOutil(k))}</span><i class="ac-fav${fav ? ' on' : ''}" data-acfav="${k}" title="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${fav ? '♥' : '♡'}</i></button>`; }
+function rendreAccueil(){ const el = $('#eAccueil'); if (!el) return; const on = vue === 'ecran' && !!D.live.accueil; el.hidden = !on; $('#ecran').classList.toggle('accueil', on); if (!on) { el.dataset.sig = ''; return; }
+  const n = new Date(), q = prochaine(), F = favs(), sig = JSON.stringify([F, classes().map(c => c.id), n.getHours(), n.getMinutes(), q?.c?.id]); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  const jour = n.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long'}), salut = n.getHours() < 12 ? 'Bonjour' : n.getHours() < 18 ? 'Bon après-midi' : 'Bonsoir';
+  const quand = q ? `${q.t.toDateString() === n.toDateString() ? 'aujourd’hui' : q.t.toLocaleDateString('fr-FR', {weekday:'long'})} à ${pad(q.t.getHours())}:${pad(q.t.getMinutes())}` : '';
+  el.innerHTML = `<div class="ac">
+    <header class="ac-h"><div><h1>${salut} !</h1><p>${jour[0].toUpperCase() + jour.slice(1)} · ${pad(n.getHours())}:${pad(n.getMinutes())}${conge() ? ' · ' + conge() : ''}</p></div>${q ? `<div class="ac-next"><small>Prochain cours</small><b>${esc(q.c.name)}</b><span>${quand}</span></div>` : ''}</header>
+    <section><h2>Écrans des classes</h2><div class="ac-cls">${classes().map((c, i) => `<button class="ac-c" data-accls="${c.id}" type="button" style="--c:${GRCOUL[i % GRCOUL.length]}"><b>${esc(c.name)}</b><small>Ouvrir l’écran</small></button>`).join('')}</div></section>
+    <section><h2>♥ Mes favoris</h2>${F.length ? `<div class="ac-g">${F.map(tuileAcc).join('')}</div>` : '<p class="ac-vide">Touche le ♡ d’un outil pour le retrouver ici.</p>'}</section>
+    ${GROUPES.map(([g, t, L]) => `<section><h2>${t}</h2><div class="ac-g">${L.map(tuileAcc).join('')}</div></section>`).join('')}
+  </div>`; }
+document.addEventListener('click', e => { const z = e.target.closest('#eAccueil'); if (!z) return; e.stopPropagation();
+  const fv = e.target.closest('[data-acfav]'); if (fv) { const k = fv.dataset.acfav, F = favs(); D.cfg = {...(D.cfg || {}), fav:F.includes(k) ? F.filter(x => x !== k) : [...F, k]}; save('app/config', D.cfg); $('#eAccueil').dataset.sig = ''; rendre(); return; }
+  const t = e.target.closest('[data-acflot]'); if (t) return ouvrirOutilAccueil(t.dataset.acflot);
+  const c = e.target.closest('[data-accls]'); if (c) { D.live.accueil = false; D.live.manuelAt = Date.now(); D.live.flot = []; choisirClasse(c.dataset.accls); } }, true);
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); rendreAccueil(); if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -5773,6 +5814,17 @@ function resumeDuJour(c, jour){
   return PR.decks.length ? 'Fait ce jour : ' : '';
   return lignes.join('\n');
 }
+
+/* Pronote : les séances projetées et pas encore reportées apparaissent toutes seules */
+const frJour = j => new Date(j + 'T12:00').toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'short'});
+function pronoteAFaire(){ const out = [], lim = (() => { const d = new Date(); d.setDate(d.getDate() - 10); return isoJ(d); })();
+  for (const [k, j] of Object.entries(D.jour || {})) { const c = D.cls[j.cls]; if (!c || !j.day || j.day < lim || D.prog['prOK_' + k]) continue;
+    if (j.day === TODAY() && prevue()?.c?.id === c.id) continue; // le cours n'est pas fini
+    if (Object.keys(j.s || {}).length || Object.keys(j.r || {}).length) out.push({c, j:j.day, k}); }
+  return out.sort((a, b) => a.j.localeCompare(b.j)); }
+function ouvrirPronoteJour(cid, jour){ ouvrirPronote(); $('#prClasse').value = cid; $('#prJour').value = jour; remplirPronote(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-prouvrir]'); if (!b) return; const [c, j] = b.dataset.prouvrir.split('|'); ouvrirPronoteJour(c, j); });
+function marquerPronote(){ const c = $('#prClasse').value, j = $('#prJour').value; if (!c || !j) return; D.prog['prOK_' + c + '_' + j] = Date.now(); save('app/prog', D.prog); rendre(); }
 function ouvrirPronote(){
   const sel = $('#prClasse'); sel.innerHTML = classes().map(c => `<option value="${c.id}"${c.id === D.live.cls ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
   $('#prJour').value = TODAY(); remplirPronote(); $('#pronote').hidden = false;
@@ -5793,6 +5845,7 @@ $('#prFichiers').innerHTML = `<b style="color:var(--vert)">PDF à déposer sur P
 }
 $('#prClasse').onchange = $('#prJour').onchange = remplirPronote;
 $('#prFermer').onclick = () => { $('#pronote').hidden = true; };
+$('#prFait').onclick = () => { marquerPronote(); $('#pronote').hidden = true; toast('Séance notée comme reportée dans Pronote.'); };
 $('#prFichiers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'prCaptures') { imprimerSeance(); return; }
   if (b.dataset.prf) { const [ck, k] = b.dataset.prf.split('|'); const f = pdfPronote(ck)[+k]; if (f) telechargerFichier(f); } });
@@ -5920,8 +5973,8 @@ function rendreTel(){
   // rappels de retenue (2 jours avant la date limite)
   const lim = iso(new Date(Date.now() + 2 * 864e5));
   const urgents = D.ret.filter(r => !r.done && r.deadline <= lim).sort((a, b) => a.deadline.localeCompare(b.deadline));
-  $('#tRappels').innerHTML = urgents.map(r => `<div class="rappel">⚠ Déposer au collège le travail de retenue de ${esc(r.name)} (${esc(r.clsName || '')}) avant ${frD(r.deadline)}</div>`).join('');
-  $('#tRappels').hidden = !urgents.length;
+  $('#tRappels').innerHTML = pronoteAFaire().map(x => `<div class="rappel pr-rap">📝 Pronote à remplir : <b>${esc(x.c.name)}</b> · ${frJour(x.j)} <button class="btn mini plein" data-prouvrir="${x.c.id}|${x.j}" type="button">Ouvrir</button></div>`).join('') + urgents.map(r => `<div class="rappel">⚠ Déposer au collège le travail de retenue de ${esc(r.name)} (${esc(r.clsName || '')}) avant ${frD(r.deadline)}</div>`).join('');
+  $('#tRappels').hidden = !urgents.length && !pronoteAFaire().length;
   if (onglet === 'classe') {
     const w = semaine();
     const cg = conge(), auto = SEMAINES[isoJ(lundiDe(new Date()))];
@@ -6964,7 +7017,7 @@ $('#tel').addEventListener('click', e => {
     const j = a === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= ch.decks.length) return;
     [ch.decks[i], ch.decks[j]] = [ch.decks[j], ch.decks[i]]; save('chap/' + progSel, ch); rendre(); }
   else if (b.dataset.mode) choisirClasse(D.live.cls, b.dataset.mode);
-  else if (b.dataset.cls) { choisirClasse(b.dataset.cls); $('#tirageRes').hidden = true; }
+  else if (b.dataset.cls) { D.live.accueil = false; D.live.manuelAt = Date.now(); choisirClasse(b.dataset.cls); $('#tirageRes').hidden = true; }
   else if (b.dataset.bil) { bilanCls = b.dataset.bil; rendre(); }
   else if (b.dataset.edit) { editId = b.dataset.edit; editRendu = false; rendre(); }
   else if (b.id === 'rNouv') { const id = uid(); const n = {name:'Nouvelle classe', color:COULEURS[classes().length % COULEURS.length], rows:5, cols:6, seuil:3, students:[], schedule:[], decks:[]};
@@ -7063,7 +7116,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796550054',t0=Date.now(),vue=false;
+<script>(function(){var V='1796550732',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
