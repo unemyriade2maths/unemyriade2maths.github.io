@@ -5426,8 +5426,25 @@ function diapoDe(d, page){ if (!d?.ns) return page - 1; let i = 0, r = page - 1;
 function debutDiapo(d, i){ if (!d?.ns) return i + 1; let p = 1; for (let k = 0; k < i; k++) p += d.ns[k]; return p; }
 function finDiapo(d, page){ if (!d?.ns) return page; const i = diapoDe(d, page); return debutDiapo(d, i) + d.ns[i] - 1; }
 function nomEntree(d, page){ const S = sections(d), x = S.find(y => page >= y.p && page <= y.fin); if (!x) return 'Diapo ' + (diapoDe(d, page) + 1); let e = null; for (const y of x.it) if (y.p <= page) e = y; return x.k + (e ? ' · ' + e.n : ''); }
-function voir(page){ const d = deckCourant(); if (!d) return; page = Math.max(1, Math.min(page, d.pages)); AP = page === (D.live.page || 1) ? null : {deck:d.id, page}; rendre(); }
-function voirPas(dl){ const d = deckCourant(); if (!d) return; const i = diapoDe(d, AP ? AP.page : (D.live.page || 1)) + dl, n = d.ns ? d.ns.length : d.pages; if (i < 0 || i >= n) return; voir(debutDiapo(d, i)); }
+/* Aperçu d'un autre fichier (ex. un Rapido pendant la séance) : AP.ext = true, rien ne change au tableau */
+function deckVu(){ return AP?.ext ? trouverDeck(AP.deck) : deckCourant(); }
+function autresDecks(c){ // fichiers qu'on peut regarder sans changer le mode : Rapidos (fichiers PowerPoint) et séances
+  if (!c) return [];
+  const act = new Set(decksActifs(c).map(x => x.id)), G = [];
+  const rap = ((D.chap[rapidoId(c)]?.decks) || []).filter(x => !act.has(x.id));
+  if (rap.length) G.push(['⚡ Rapidos', rap]);
+  if (enRapido()) { const se = decksDe(c, modeDe()).filter(x => !act.has(x.id)); if (se.length) G.push(['📘 Séances', se]); }
+  return G;
+}
+function afficherVu(){ // « Afficher en classe » depuis l'aperçu
+  const d = deckVu(); if (!d || !AP) return; const p = debutDiapo(d, diapoDe(d, AP.page)), ext = AP.ext; AP = null;
+  if (ext) { const c = cc(); const estRap = ((D.chap[rapidoId(c)]?.decks) || []).some(x => x.id === d.id);
+    if (estRap && D.live.rj) D.live.rj = null; // un fichier Rapido choisi à la main passe avant le Rapido du jour
+    D.live.rap = estRap; }
+  placer(d.id, p);
+}
+function voir(page){ const d = deckVu(); if (!d) return; page = Math.max(1, Math.min(page, d.pages)); AP = !AP?.ext && page === (D.live.page || 1) ? null : {deck:d.id, page, ext:!!AP?.ext}; rendre(); }
+function voirPas(dl){ const d = deckVu(); if (!d) return; const i = diapoDe(d, AP ? AP.page : (D.live.page || 1)) + dl, n = d.ns ? d.ns.length : d.pages; if (i < 0 || i >= n) return; voir(debutDiapo(d, i)); }
 const nomCourt = n => { const m = String(n || '').match(/(s[ée]ance|rapido)\s*n?°?\s*(\d+)/i); return m ? (m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()).replace('Seance', 'Séance') + ' ' + m[2] : n; };
 function remplir(sel, html){ if (sel.dataset.h !== html) { sel.dataset.h = html; sel.innerHTML = html; } }
 function deckCourant(){ const c = cc(); return c && decksActifs(c).find(d => d.id === D.live.deck); }
@@ -6188,25 +6205,29 @@ function rendreTel(){
       : `<b style="color:${w ? 'var(--vert)' : 'var(--rouge)'}">${w ? 'Semaine ' + w : 'Quelle semaine sommes-nous ?'}</b>`
       + ['A', 'B'].map(x => `<button class="puce" data-sem="${x}" aria-pressed="${w === x}" type="button">Semaine ${x}</button>`).join('');
     pucesClasses('#tClasses', D.live.cls); pucesModes('#tModes'); rendreVue(); rendreCompteRap();
-    const decks = c ? decksActifs(c) : [], d = deckCourant();
-    $('#tDeck').innerHTML = decks.map(x => `<option value="${x.id}"${x.id === D.live.deck ? ' selected' : ''}>${esc(nomCourt(x.name))}</option>`).join('') || '<option value="">—</option>';
+    const decks = c ? decksActifs(c) : [], dL = deckCourant();
+    if (AP?.ext && !trouverDeck(AP.deck)) AP = null;
+    const sel = AP?.ext ? AP.deck : D.live.deck, opt = x => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${esc(nomCourt(x.name))}</option>`;
+    const autres = autresDecks(c);
+    $('#tDeck').innerHTML = (autres.length ? `<optgroup label="${enRapido() ? '⚡ En classe' : '📘 En classe'}">${decks.map(opt).join('')}</optgroup>` + autres.map(([l, L]) => `<optgroup label="${l} · aperçu">${L.map(x => opt(x).replace('value="', 'value="x:')).join('')}</optgroup>`).join('') : decks.map(opt).join('')) || '<option value="">—</option>';
+    const d = AP?.ext ? trouverDeck(AP.deck) : dL;
     $('#tSeanceNom').textContent = c ? c.name + (enRapido() ? ' · ⚡ Rapido' : modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : 'Aucune classe';
     const live = D.live.page || 1;
-    if (AP && (!d || AP.deck !== d.id)) AP = null;
+    if (AP && !AP.ext && (!d || AP.deck !== d.id)) AP = null;
     const vu = AP ? AP.page : live;
     $('#tel').classList.toggle('t-apercu-on', !!AP); $('#tApBan').hidden = !AP;
-    if (AP) $('#tApNom').textContent = nomEntree(d, AP.page);
+    if (AP) $('#tApNom').textContent = (AP.ext ? nomCourt(d.name) + ' · ' : '') + nomEntree(d, AP.page);
     $('#tPage').textContent = d ? (AP ? 'Aperçu · ' : 'En classe · ') + libellePage(d, vu) : '';
-    $('#tProg i').style.width = d ? Math.round(100 * live / (d.pages || 1)) + '%' : '0';
-    $('#tExo').hidden = true; { const h = htmlSections(d, live, AP?.page); $('#tSections').hidden = !h; if ($('#tSections').dataset.h !== h) { $('#tSections').dataset.h = h; $('#tSections').innerHTML = h; } }
+    $('#tProg i').style.width = dL ? Math.round(100 * live / (dL.pages || 1)) + '%' : '0';
+    $('#tExo').hidden = true; { const h = htmlSections(d, AP?.ext ? 0 : live, AP?.page); $('#tSections').hidden = !h; if ($('#tSections').dataset.h !== h) { $('#tSections').dataset.h = h; $('#tSections').innerHTML = h; } }
     $('#tModif').hidden = d?.kind !== 'pptx' || !!AP;
     // aperçu : la diapo regardée est montrée complète (sans animation)
     const pv = AP ? finDiapo(d, AP.page) : live;
     if (d?.kind === 'pptx') { $('#tCv').hidden = true; $('#tCv').dataset.cle = ''; $('#tMsg').hidden = true; $('#tSl').hidden = false; afficherPptx($('#tSl'), $('#tApercuBox'), d, pv, {media:!AP, muet:true}).catch(() => {}); }
     else { $('#tSl').hidden = true; viderLecteur($('#tSl')); dessiner($('#tCv'), $('#tApercuBox'), $('#tMsg'), d?.id, pv, c ? 'Pas encore de diapos pour ce chapitre : onglet Progression' : 'Choisis une classe'); }
     // ensuite
-    const nx = d ? (d.index || []).find(e => e.p > live) : null;
-    $('#tEnsuite').innerHTML = nx ? `Ensuite :<br><b>${esc(nomEntree(d, nx.p))}</b><br><small>diapo ${diapoDe(d, nx.p) + 1}</small>` : (d ? 'Dernière partie de la séance' : '');
+    const nx = dL ? (dL.index || []).find(e => e.p > live) : null;
+    $('#tEnsuite').innerHTML = nx ? `Ensuite :<br><b>${esc(nomEntree(dL, nx.p))}</b><br><small>diapo ${diapoDe(dL, nx.p) + 1}</small>` : (dL ? 'Dernière partie de la séance' : '');
   }
   if (onglet === 'plan') { pucesClasses('#tClasses2', D.live.cls); pucesModes('#tModes2'); }
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
@@ -7188,7 +7209,7 @@ $('#tel').addEventListener('click', e => {
   if (onglet === 'bulletin' && clicBulletin(b)) return;
   if ((onglet === 'interactif' || b.dataset.iastop) && b.closest('[data-p="interactif"]') && !b.closest('#iaTri')) { iaClic(b); return; }
   if (b.dataset.secp) { voir(+b.dataset.secp); return; }
-  if (b.id === 'tAfficher') { const d = deckCourant(); if (d && AP) { const p = debutDiapo(d, diapoDe(d, AP.page)); AP = null; placer(d.id, p); } return; }
+  if (b.id === 'tAfficher') { afficherVu(); return; }
   if (b.id === 'tDirect') { AP = null; rendre(); return; }
   if (b.id === 'tApPrec') { voirPas(-1); return; }
   if (b.id === 'tApSuiv') { voirPas(1); return; }
@@ -7295,7 +7316,8 @@ $('#tel').addEventListener('change', e => { if (e.target.id === 'bulDocx' && e.t
   if (t.id === 'pPronote' && t.files?.length) { joindrePronote(progSel, [...t.files]); t.value = ''; return; }
   if (t.id === 'pLien') { const ch = D.chap[progSel] ??= {decks:[]}; ch.lien = t.value.trim(); save('chap/' + progSel, ch); toast('Lien enregistré'); return; }
   if (t.id === 'tExo') { const d = deckCourant(); if (d && t.value) placer(d.id, +t.value); t.blur(); return; }
-  if (t.id === 'tDeck' && t.value) { const p = D.pos[clePos(D.live.cls)]?.pages?.[t.value] || 1; placer(t.value, p); }
+  if (t.id === 'tDeck' && t.value.startsWith('x:')) { AP = {deck:t.value.slice(2), page:1, ext:true}; rendre(); }
+  else if (t.id === 'tDeck' && t.value) { AP = null; const p = D.pos[clePos(D.live.cls)]?.pages?.[t.value] || 1; placer(t.value, p); }
   else if (t.dataset.cr !== undefined) edit.schedule[+t.dataset.cr][t.dataset.k] = t.dataset.k === 'day' ? +t.value : t.value;
   else if (t.id === 'pPdf') { joindreChapitre(t.files); t.value = ''; }
   else if (t.id === 'pBanque') { joindreChapitre(t.files, 'banque-' + t.dataset.n); t.value = ''; }
