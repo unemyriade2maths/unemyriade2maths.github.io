@@ -655,6 +655,18 @@ body.nu .e-main{padding:0}body.nu #stage{border-radius:0;background:#fff}
 .ia-ecran .ou-ecran-in{aspect-ratio:16/9;max-width:1100px;border-width:3px}
 .ia-ecran summary{font-size:15px}
 .perso-ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+#eNote{position:absolute;inset:0;z-index:24;background:#F6F9F7;display:flex;align-items:stretch;justify-content:center;overflow:auto}#eNote[hidden]{display:none}
+.ne-in{width:100%;max-width:1500px;padding:16px 26px 12px;display:flex;flex-direction:column;gap:10px}
+.ne-in h2{margin:0;font:900 clamp(24px,2.8vw,44px) Nunito,sans-serif;color:#1F6F3D}.ne-in h2 span{color:#26304A;margin-left:10px}.ne-d{margin:0;font:800 clamp(14px,1.3vw,20px) Nunito,sans-serif;color:#667}
+.ne-g{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-content:start}
+.ne-c{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:14px;padding:8px 12px;border-left:8px solid var(--c);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ne-c b{font:900 clamp(16px,1.6vw,26px) Nunito,sans-serif;color:#26304A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ne-c i{font:900 clamp(20px,2vw,32px) Nunito,sans-serif;font-style:normal;color:#fff;background:var(--c);border-radius:10px;min-width:1.6em;text-align:center;padding:0 6px}
+.ne-c:not(.fait) i{background:none;color:#B5C0BA}.ne-c.abs{opacity:.45}.ne-c.abs i{font-size:14px;color:#889;background:none}
+.ne-leg{margin:0;display:flex;flex-wrap:wrap;gap:6px 16px;font:700 12.5px Nunito,sans-serif;color:#556}.ne-leg span{display:inline-flex;align-items:center;gap:5px}.ne-leg i{font-style:normal;color:#fff;font-weight:900;border-radius:6px;min-width:18px;text-align:center;padding:0 4px}
+.nt-l{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;margin:6px 0}.nt-r{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:10px;background:#F7F9F8}.nt-r b{flex:1;min-width:90px;font-size:15px}.nt-r.abs{opacity:.5}
+.nt-b{width:36px;height:34px;border-radius:9px;border:2px solid var(--c);background:#fff;color:#26304A;font:900 16px Nunito,sans-serif;cursor:pointer}.nt-b.on{background:var(--c);color:#fff}
+.nt-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#667;margin:4px 0}.nt-leg b{color:#26304A}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -796,7 +808,7 @@ body.mini #eMascotte{display:none}
       <canvas id="eCv" hidden></canvas><div id="eSl" class="slhost" hidden></div><div id="eVid"></div>
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
-      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
+      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eNote" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
       <div id="eAccueil" hidden></div><div id="eNoir" hidden><p class="logo">Une myriade de <span>maths</span></p></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
@@ -860,8 +872,9 @@ body.mini #eMascotte{display:none}
       <span hidden><button id="tPrec" type="button"></button><button id="tSuiv" type="button"></button><span id="tMiniBox"><span id="tMini"></span></span><span id="tEnsuite"></span></span>
       <span hidden><input type="number" id="tAller"><button id="tAllerBtn" type="button"></button><button id="tPanneau" type="button"></button></span>
     </div>
+    <div class="t-d carte" id="tNote" hidden></div>
     <div class="t-d carte">
-      <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
+      <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini plein" id="noteGo" type="button">📝 Noter un exercice</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
       <div class="tableau">Bureau · tableau</div>
       <div id="planBoite"><div id="plan"></div></div>
       <div class="legende"><span><span class="bd tut">+</span> participation</span><span><span class="bd bav">B</span> bavardages</span><span><span class="bd neg">C</span> oubli de matériel</span><span><span class="bd bav">Z</span> rêvasse</span><span><span class="bd neg">N</span> ne prend pas le cours</span><span><span class="bd neg">R</span> retard</span><span><span class="bd neg">M</span> travail maison</span><span><span class="bd neg">T</span> pas de travail</span><span><span class="bd neg">P</span> perturbe</span><span><span class="bd tut">★</span> tuteur</span><span><span class="bd app">?</span> appels</span></div>
@@ -4278,6 +4291,60 @@ async function brancherTele(){ let lien = '';
 function alerteE2(lien){ let d = $('#e2Modal'); if (!d) { d = document.createElement('div'); d.id = 'e2Modal'; d.className = 'modal-qr'; document.body.append(d); }
   d.hidden = false; d.innerHTML = `<div class="qr-boite" style="max-width:460px"><b style="color:var(--vert);font:800 22px var(--titre)">📡 Brancher la télé</b><p class="aide">Sur la télé, ouvre le navigateur internet (connecté au même réseau que l’ordinateur) et scanne ce code ou tape l’adresse :</p><div id="e2Qr" style="align-self:center"></div><input readonly value="${esc(lien)}" style="width:100%" onclick="this.select()"><p class="aide">La télé devient l’écran 2 : tu choisis ce qu’elle montre depuis ton téléphone.</p><button class="btn plein" type="button" onclick="this.closest('.modal-qr').hidden=true">Fermer</button></div>`;
   try { new QRCode($('#e2Qr'), {text:lien, width:200, height:200}); } catch (x) {} }
+
+/* ---------- Noter un exercice en classe (0 à 5), affiche au tableau, fichier de notes ---------- */
+const NOTE_LEG = [[0, 'n’a rien fait', '#9AA3B0'], [1, 'a essayé', '#E85D5D'], [2, 'début de méthode', '#F28C28'], [3, 'méthode presque acquise', '#E0B020'], [4, 'la méthode est acquise', '#7CB342'], [5, 'méthode acquise et résultat correct', '#2E8B57']];
+function refExercice(c){ const d = deckCourant(), page = D.live.page || 1, ix = d?.index || []; let ex = ''; ix.forEach(e => { if (e.p <= page && /^\s*(ex|exo|exercice)/i.test(e.l)) ex = e.l; });
+  const se = (String(d?.name || '').match(/s[ée]ance\s*(\d+)/i) || [])[1], ch = chapInfo(chapCourant(c))?.t || '';
+  return [ex.replace(/^\s*(exo|exercice)\s*/i, 'Ex '), se ? 'Séance ' + se : '', ch].filter(Boolean).join(' · '); }
+function ordreNote(c, mode){ const ab = absents(c.id); let L = [];
+  if (mode !== 'alpha') { try { for (const ligne of dispo(c)) for (const i of ligne) { const n = i && (eleves(c)[i - 1] || '').trim(); if (n && !estAesh(n) && !L.includes(n)) L.push(n); } } catch (e) {} }
+  const tous = eleves(c).map(n => (n || '').trim()).filter(n => n && !estAesh(n));
+  if (mode === 'alpha' || !L.length) { const B = D.bull?.[c.id]?.ordre || [], nom = new Map(B.map(x => [String(x.n || '').trim(), x.nom || ''])); L = tous.slice().sort((a, b) => (nom.get(a) || a).localeCompare(nom.get(b) || b, 'fr', {sensitivity:'base'})); }
+  tous.forEach(n => { if (!L.includes(n)) L.push(n); });
+  return L.map(n => ({n, abs:ab.has(n)})); }
+const notesDe = cid => D.prog['notes_' + cid] ||= [];
+function noteEnCours(){ const N = D.live.note, c = cc(); return N && c && N.cls === c.id ? N : null; }
+function enregistrerNote(N){ const L = notesDe(N.cls), k = L.findIndex(x => x.id === N.id), e = {id:N.id, date:N.date, ref:N.ref, n:{...N.n}};
+  if (k >= 0) L[k] = e; else L.push(e); save('app/prog', D.prog); }
+function rendreNoteTel(){ const el = $('#tNote'); if (!el || vue !== 'telecommande') return; const N = noteEnCours(), c = cc(); el.hidden = !N; if (!N) return;
+  const L = ordreNote(c, N.ordre), fait = L.filter(x => N.n[x.n] != null).length;
+  el.innerHTML = `<h4 class="t-titre">📝 Exercice noté <span class="sp"></span><button class="btn mini${N.cache ? '' : ' plein'}" id="noteAff" type="button">${N.cache ? 'Afficher au tableau' : 'Au tableau ✓'}</button><button class="btn mini" id="noteFin" type="button">Terminer</button></h4>
+    <div class="ligne-flex"><input id="noteRef" value="${esc(N.ref)}" placeholder="Ex 5 · Séance 4 · Arithmétique" style="flex:1;min-width:200px"><span class="seg">${[['plan', 'Plan de classe'], ['alpha', 'A → Z']].map(([k, t]) => `<button class="${(N.ordre || 'plan') === k ? 'on' : ''}" data-nordre="${k}" type="button">${t}</button>`).join('')}</span></div>
+    <p class="aide">${frJour(N.date)} · ${fait} / ${L.filter(x => !x.abs).length} élèves notés. Touche la note de chaque élève (touche de nouveau pour l’enlever).</p>
+    <div class="nt-l">${L.map(x => `<div class="nt-r${x.abs ? ' abs' : ''}"><b>${esc(prenom(x.n))}</b>${x.abs ? '<small>absent</small>' : NOTE_LEG.map(([v, t, col]) => `<button class="nt-b${N.n[x.n] === v ? ' on' : ''}" style="--c:${col}" data-nel="${esc(x.n)}" data-nv="${v}" type="button" title="${t}">${v}</button>`).join('')}</div>`).join('')}</div>
+    <p class="nt-leg">${NOTE_LEG.map(([v, t]) => `<span><b>${v}</b> ${t}</span>`).join('')}</p>
+    <div class="ligne-flex"><button class="btn mini" id="noteCsv" type="button">⬇ Fichier de notes (Excel)</button><span class="aide" id="noteFich"></span></div>`;
+  infoFichierNotes(); }
+function rendreNoteEcran(){ const el = $('#eNote'); if (!el) return; const N = noteEnCours(); el.hidden = !N || !!N.cache; if (el.hidden) { el.dataset.sig = ''; return; }
+  const c = cc(), L = ordreNote(c, N.ordre), sig = JSON.stringify([N, L]); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = `<div class="ne-in"><h2>📝 Exercice noté <span>${esc(N.ref || '')}</span></h2><p class="ne-d">${frJour(N.date)} · ${esc(c.name)}</p>
+    <div class="ne-g">${L.map(x => { const v = N.n[x.n], col = v != null ? NOTE_LEG[v][2] : ''; return `<div class="ne-c${x.abs ? ' abs' : ''}${v != null ? ' fait' : ''}" style="--c:${col || '#cfd8d2'}"><b>${esc(prenom(x.n))}</b><i>${x.abs ? 'abs.' : v != null ? v : '·'}</i></div>`; }).join('')}</div>
+    <p class="ne-leg">${NOTE_LEG.map(([v, t, col]) => `<span><i style="background:${col}">${v}</i>${t}</span>`).join('')}</p></div>`; }
+/* fichier : une ligne par élève, une colonne par exercice noté (date + référence) */
+function csvNotes(c){ const E = notesDe(c.id), L = ordreNote(c, 'alpha').map(x => x.n), q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lignes = [['Élève', ...E.map(e => `${e.date.split('-').reverse().join('/')} – ${e.ref}`)].map(q).join(';')];
+  L.forEach(n => lignes.push([q(n), ...E.map(e => e.n[n] ?? '')].join(';')));
+  lignes.push(''); lignes.push(q('Légende : ' + NOTE_LEG.map(([v, t]) => `${v} = ${t}`).join(' ; ')));
+  return '﻿' + lignes.join('\r\n'); }
+const nomFichierNotes = c => `Notes ${c.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`;
+async function ecrireFichiersNotes(){ if (MINI || !window.showDirectoryPicker) return; if (!(await droitDepot(false).catch(() => false))) return;
+  for (const c of classes()) { const E = D.prog['notes_' + c.id]; if (!E?.length) continue; const txt = csvNotes(c), cle = 'notesSig_' + c.id; if (localStorage.getItem(cle) === String(txt.length) + txt.slice(-40)) continue;
+    try { const dn = await DEP.h.getDirectoryHandle('Notes', {create:true}), fh = await dn.getFileHandle(nomFichierNotes(c), {create:true}), w = await fh.createWritable(); await w.write(new Blob([txt], {type:'text/csv'})); await w.close(); localStorage.setItem(cle, String(txt.length) + txt.slice(-40)); localStorage.setItem('notesEcrit_' + c.id, Date.now()); } catch (e) {} } }
+function infoFichierNotes(){ const el = $('#noteFich'), c = cc(); if (!el || !c) return; const t = +localStorage.getItem('notesEcrit_' + c.id) || 0;
+  el.textContent = t ? `Enregistré dans « Myriade maths › Notes › ${nomFichierNotes(c)} » à ${new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}.` : 'Le fichier se remplit tout seul dans « Myriade maths › Notes » quand l’application est ouverte sur l’ordinateur relié au dossier.'; }
+setInterval(() => ecrireFichiersNotes().catch(() => {}), 15000);
+document.addEventListener('click', e => { const b = e.target.closest('#noteGo,#noteAff,#noteFin,#noteCsv,[data-nordre],[data-nel]'); if (!b || !$('#tel').contains(b)) return; const c = cc(); if (!c) return toast('Choisis d’abord une classe.');
+  let N = noteEnCours();
+  if (b.id === 'noteGo') { if (!N) { N = D.live.note = {id:'n' + Date.now().toString(36), cls:c.id, date:TODAY(), ref:refExercice(c), n:{}, ordre:'plan'}; enregistrerNote(N); } else N.cache = false; }
+  else if (!N) return;
+  else if (b.id === 'noteAff') N.cache = !N.cache;
+  else if (b.id === 'noteFin') { enregistrerNote(N); D.live.note = null; toast('Notes enregistrées.'); }
+  else if (b.id === 'noteCsv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvNotes(c)], {type:'text/csv'})); a.download = nomFichierNotes(c); document.body.append(a); a.click(); a.remove(); return; }
+  else if (b.dataset.nordre) N.ordre = b.dataset.nordre;
+  else if (b.dataset.nel) { const v = +b.dataset.nv; if (N.n[b.dataset.nel] === v) delete N.n[b.dataset.nel]; else N.n[b.dataset.nel] = v; enregistrerNote(N); }
+  save('app/live', D.live); rendre(); });
+document.addEventListener('change', e => { if (e.target.id !== 'noteRef') return; const N = noteEnCours(); if (!N) return; N.ref = e.target.value.trim(); enregistrerNote(N); save('app/live', D.live); rendre(); });
 function rendreRecTel(){ rendreFinTel(); const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (!el) return;
   if (!c) { el.innerHTML = '<p class="aide">Choisis une classe.</p>'; ej.innerHTML = ''; return; }
   const R = rec(c.id), nA = Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL));
@@ -5641,7 +5708,7 @@ document.addEventListener('click', e => { const z = e.target.closest('#eAccueil'
 function rendreEcran(){
   $('#eHeure').textContent = heure() + (semaine() ? ' · sem. ' + semaine() : '');
   if (!db) return;
-  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); rendreAccueil(); if ($('#eNoir')) $('#eNoir').hidden = !D.live.e2noir; if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
+  rendreOutilsEcran(); rendreInterEcran(); rendreFlotsEcran(); rendreFete(); rendreJeuEcran(); rendreRespEcran(); rendreNoteEcran(); sonsRoles(); rendreAnnonce(); rendreFinCours(); rendreAccueil(); if ($('#eNoir')) $('#eNoir').hidden = !D.live.e2noir; if (D.live.finDemande && D.live.finDemande !== verifierFinHeure.d) verifierFinHeure();
   const c = cc(), d = deckCourant();
   $('#eClasse').hidden = !c; $('#eClasse').textContent = c ? c.name + (modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : '';
   const chT = c && enRapido() ? '⚡ Rapido' : c && modeDe() === 'cours' && chapCourant(c) ? chapInfo(chapCourant(c))?.t : '';
@@ -6264,6 +6331,7 @@ function rendreTel(){
   if (onglet === 'plan') { pucesClasses('#tClasses2', D.live.cls); pucesModes('#tModes2'); }
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
   try { suivreCahier(); } catch (e) {}
+  try { rendreNoteTel(); } catch (e) {}
   try { rendrePersoBar(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
   if (onglet === 'outils') rendreOutilsTel();
@@ -7388,7 +7456,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796984597',t0=Date.now(),vue=false;
+<script>(function(){var V='1797004448',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
