@@ -5406,13 +5406,18 @@ async function rapidosDuSite(){
 setTimeout(rapidosDuSite, 6000); setInterval(rapidosDuSite, 6 * 3600e3);
 function decksActifs(c){ return enRapido() ? rapidosDe(c) : decksDe(c, modeDe()); }
 function clePos(cls){ return enRapido() ? cls + '_rapido' : posKey(cls, modeDe()); }
+/* La séance mémorisée n'existe plus (PowerPoint réimporté, nouvelle version…) : on la retrouve au lieu de repartir à la séance 1 */
+function retrouverDeck(c, decks, p){
+  if (p.nom) { const d = decks.find(x => x.name === p.nom); if (d) return d.id; }
+  let k = -1; for (const [cle, j] of Object.entries(D.jour || {})) { if (j.cls !== c.id) continue; for (const id of Object.keys(j.s || {})) { const i = decks.findIndex(d => d.id === id); if (i > k) k = i; } }
+  return k >= 0 ? decks[k].id : null; }
 function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
   const c = D.cls[id]; if (!c) return;
   if (rap && banqueDe(c).length && !rjPret(c)) { preparerRap(c).then(ok => { if (ok) choisirClasse(id, mode, true); }); return; }
   D.live.mode = mode; D.live.rap = !!(rap && rapidosDe(c).length);
   const p = D.pos[clePos(id)] || {}, decks = decksActifs(c);
-  const deck = decks.some(d => d.id === p.deck) ? p.deck : (decks[0]?.id || null);
-  let page = deck ? ((p.pages || {})[deck] || 1) : 1;
+  const deck = decks.some(d => d.id === p.deck) ? p.deck : (retrouverDeck(c, decks, p) || decks[0]?.id || null);
+  let page = deck ? ((p.pages || {})[deck] || (deck !== p.deck && p.nom && decks.find(d => d.id === deck)?.name === p.nom ? p.page : 0) || 1) : 1;
   if (D.live.rap && deck) page = pageRapSite(c, decks.find(d => d.id === deck), page); // Rapidos du site : on commence à la série de la semaine
   Object.assign(D.live, {cls:id, mode, deck, page, at:Date.now()});
   save('app/live', D.live); rendre();
@@ -5559,7 +5564,7 @@ function noter(deckId, page){
 function placer(deck, page){
   if (!D.live.cls) return; const id = clePos(D.live.cls);
   noter(D.live.deck, D.live.page || 1); noter(deck, page);
-  const p = D.pos[id] ??= {pages:{}}; p.pages ??= {}; p.deck = deck; p.pages[deck] = page;
+  const p = D.pos[id] ??= {pages:{}}; p.pages ??= {}; p.deck = deck; p.pages[deck] = page; const dn = decksActifs(cc() || {}).find(x => x.id === deck); if (dn) { p.nom = dn.name; p.page = page; }
   save('pos/' + id, p);
   Object.assign(D.live, {deck, page}); save('app/live', D.live); rendre();
 }
@@ -6027,7 +6032,7 @@ async function pomperImp(){ IMP.run = true; let it;
   if (!IMP.items.some(x => x.etat === 'ko')) IMP.t = setTimeout(() => { IMP.items = []; rendreImp(); }, 8000); }
 async function importerUn(it){ const f = it.f, id = it.id;
   const ajouter = deck => { const ch = D.chap[id] ??= {decks:[]}, L = [...(ch.decks || [])], k = L.findIndex(x => x.name === deck.name);
-    if (k >= 0) { mettreCorbeille(id, L[k], 'ancienne version'); L[k] = deck; it.msg2 = 'Prêt · l’ancienne version est gardée dans la corbeille'; } else L.push(deck); ch.decks = L; save('chap/' + id, ch); if (it.depot) { (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); } };
+    if (k >= 0) { mettreCorbeille(id, L[k], 'ancienne version'); const ancien = L[k].id; for (const [kp, P] of Object.entries(D.pos)) if (P?.deck === ancien) { P.deck = deck.id; if (P.pages?.[ancien]) P.pages[deck.id] = Math.min(P.pages[ancien], deck.pages || 999); save('pos/' + kp, P); } L[k] = deck; it.msg2 = 'Prêt · l’ancienne version est gardée dans la corbeille'; } else L.push(deck); ch.decks = L; save('chap/' + id, ch); if (it.depot) { (D.prog.depotVu ||= {})[it.depot] = Date.now(); save('app/prog', D.prog); } };
   if (it.pronote) { it.msg = 'Envoi pour Pronote…'; rendreImp();
     const a = await avecReessai(() => assets.upload(f)), ch = D.chap[id] ??= {decks:[]}, L = [...(ch.pronote || [])], k = L.findIndex(v => v.nom === f.name);
     if (k >= 0) { mettreCorbeille(id, {id:L[k].id, name:L[k].nom, pronote:true}, 'ancienne version'); L[k] = {id:a.id, nom:f.name}; } else L.push({id:a.id, nom:f.name});
@@ -7456,7 +7461,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1797004448',t0=Date.now(),vue=false;
+<script>(function(){var V='1797008073',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
