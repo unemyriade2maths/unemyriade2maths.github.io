@@ -116,6 +116,16 @@ label.champ{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size
   #tel[data-onglet=classe] .place .p{font-size:10.5px}#tel[data-onglet=classe] .place .n{font-size:9px}
   #tel[data-onglet=classe] .legende{font-size:11px}
 }
+/* Écran d'ordinateur moyen (portable, zoom Windows 125 %) : le plan reste à droite au lieu de passer tout en bas */
+@media (min-width:760px) and (max-width:1099.98px){
+  #tel[data-onglet=classe] .t-grille{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,46%);align-items:start;gap:14px}
+  #tel[data-onglet=classe] .t-g{grid-column:1;grid-row:1}
+  #tel[data-onglet=classe] .t-c{grid-column:1;grid-row:2}
+  #tel[data-onglet=classe] .t-d{grid-column:2;grid-row:1 / span 2;position:sticky;top:8px}
+  #tel[data-onglet=classe] #plan{min-width:0;gap:3px}
+  #tel[data-onglet=classe] #planBoite{overflow:visible;margin:0}
+  #tel[data-onglet=classe] .place{min-height:52px;padding:2px 1px}
+}
 
 .sec-prog{height:8px;background:#e6efe8;border-radius:4px;overflow:hidden}.sec-prog i{display:block;height:100%;background:var(--vert-moyen)}
 .sec-l{display:flex;flex-direction:column;gap:2px;max-height:70vh;overflow:auto}
@@ -7324,7 +7334,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796984382',t0=Date.now(),vue=false;
+<script>(function(){var V='1796984597',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
