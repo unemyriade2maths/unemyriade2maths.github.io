@@ -6587,7 +6587,7 @@ async function iaClic(b){
   if (b.dataset.iaprep) { basculerPerso(true); return iaClic({dataset:{iaproj:b.dataset.iaprep}}); }
   if (b.dataset.iaproj) { const an = b.dataset.iaproj === 'trianim'; D.live.inter = an ? null : b.dataset.iaproj; D.live.outils = {...(D.live.outils || {}), triOn:an}; save('app/live', D.live); rendre(); rendreInteractif(); return true; }
   if (b.dataset.iastop) { D.live.inter = null; D.live.outils = {...(D.live.outils || {}), triOn:false}; save('app/live', D.live); rendre(); if (onglet === 'interactif') rendreInteractif(); return true; }
-  if (b.dataset.iasup) { if (!confirm('Retirer cette ressource ?')) return true; const r = iaPerso().find(x => x.id === b.dataset.iasup); D.cfg.inter = iaPerso().filter(x => x.id !== b.dataset.iasup); save('app/config', D.cfg); if (r?.asset) assets?.delete(r.asset).catch(() => {}); rendreInteractif(); return true; }
+  if (b.dataset.iasup) { const id = b.dataset.iasup; deuxFois(b, 'Confirmer', () => { const r = iaPerso().find(x => x.id === id); D.cfg.inter = iaPerso().filter(x => x.id !== id); save('app/config', D.cfg); if (r?.asset) assets?.delete(r.asset).catch(() => {}); rendreInteractif(); }); return true; }
   if (b.id === 'iaAdd') { iaAjout = true; rendreInteractif(); $('#iaT')?.focus(); return true; }
   if (b.id === 'iaNon') { iaAjout = false; rendreInteractif(); return true; }
   if (b.id === 'iaOk') { const t = $('#iaT').value.trim(), u = $('#iaU').value.trim(), f = $('#iaPdf').files?.[0], ch = $('#iaCh').value;
@@ -7214,7 +7214,7 @@ $('#tel').addEventListener('click', e => {
   else if (b.id === 'pPlusTard') deplacerChap(progNiv, progSel, 1);
   else if (b.id === 'pDefaut') progParDefaut(progNiv);
   else if (b.dataset.prdl) { const f = pdfPronote(progSel)[+b.dataset.prdl]; if (f) telechargerFichier(f); }
-  else if (b.dataset.prsup) { if (confirm('Retirer ce PDF ?')) retirerPronote(progSel, +b.dataset.prsup); }
+  else if (b.dataset.prsup) { const i = +b.dataset.prsup; deuxFois(b, 'Confirmer', () => retirerPronote(progSel, i)); }
   else if (b.dataset.cd !== undefined) { const i = +b.dataset.cd, a = b.dataset.act, ch = D.chap[progSel]; if (!ch) return;
     if (a === 'suppr') return deuxFois(b, 'Confirmer', () => { const d = ch.decks.splice(i, 1)[0]; save('chap/' + progSel, ch); mettreCorbeille(progSel, d, 'retirée'); rendre(); toast('Séance mise dans la corbeille : tu peux la remettre.');
       const c = cc(); if (c && D.live.deck === d.id) choisirClasse(c.id, modeDe()); });
@@ -7324,7 +7324,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1796555570',t0=Date.now(),vue=false;
+<script>(function(){var V='1796984382',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
