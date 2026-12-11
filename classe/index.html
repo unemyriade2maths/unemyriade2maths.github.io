@@ -5308,6 +5308,35 @@ function rendreCompteRap(){
 }
 
 const enRapido = () => !!D.live.rap;
+/* ---------- Rapidos publiés sur le site (rapidos/rapidos.json) : importés tout seuls, ouverts à la série de la semaine ---------- */
+let rapSite = null, rapImport = false;
+function rapSiteSeries(c, d){ const L = rapSite?.[niveauDe(c)] || []; return d?.site ? L.filter(s => s.fichier === d.site) : []; }
+function pageRapSite(c, d, page){
+  const L = rapSiteSeries(c, d); if (!L.length) return page;
+  let s = L[0]; for (const x of L) if (x.date <= TODAY()) s = x;
+  const p0 = debutDiapo(d, s.diapos[0]); return page < p0 ? p0 : page;
+}
+function rapSiteSuivant(c, d, page){
+  const P = rapSiteSeries(c, d).flatMap(s => s.diapos).map(i => debutDiapo(d, i)).sort((a, b) => a - b);
+  return P.find(p => p > page) || null;
+}
+async function rapidosDuSite(){
+  if (rapImport) return; rapImport = true;
+  try {
+    const r = await fetch('../rapidos/rapidos.json', {cache:'no-store'}); if (!r.ok) return;
+    rapSite = await r.json();
+    for (const [niv, L] of Object.entries(rapSite)) {
+      const id = 'rapido-' + niv, ch = D.chap[id] ??= {decks:[]};
+      for (const f of [...new Set(L.map(s => s.fichier))]) {
+        if ((ch.decks || []).some(x => x.site === f)) continue;
+        const b = await (await fetch('../rapidos/' + niv + '/' + encodeURIComponent(f), {cache:'no-store'})).blob();
+        const deck = await importerPptx(new File([b], 'Rapidos ' + niv + ' – ' + f.replace(/\.pptx$/i, '').replace('periode-', 'Période ') + '.pptx'));
+        deck.site = f; ch.decks = [...(ch.decks || []), deck]; save('chap/' + id, ch); for (const c of classes()) if (niveauDe(c) === niv) { const k = c.id + '_rapido', p = D.pos[k] ??= {pages:{}}; p.deck = deck.id; save('pos/' + k, p); } // les Rapidos du site deviennent ceux de la classe toast('⚡ Rapidos ' + niv + ' ajoutés depuis le site'); rendre();
+      }
+    }
+  } catch (e) {} finally { rapImport = false; }
+}
+setTimeout(rapidosDuSite, 6000); setInterval(rapidosDuSite, 6 * 3600e3);
 function decksActifs(c){ return enRapido() ? rapidosDe(c) : decksDe(c, modeDe()); }
 function clePos(cls){ return enRapido() ? cls + '_rapido' : posKey(cls, modeDe()); }
 function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
@@ -5316,7 +5345,9 @@ function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
   D.live.mode = mode; D.live.rap = !!(rap && rapidosDe(c).length);
   const p = D.pos[clePos(id)] || {}, decks = decksActifs(c);
   const deck = decks.some(d => d.id === p.deck) ? p.deck : (decks[0]?.id || null);
-  Object.assign(D.live, {cls:id, mode, deck, page: deck ? ((p.pages || {})[deck] || 1) : 1, at:Date.now()});
+  let page = deck ? ((p.pages || {})[deck] || 1) : 1;
+  if (D.live.rap && deck) page = pageRapSite(c, decks.find(d => d.id === deck), page); // Rapidos du site : on commence à la série de la semaine
+  Object.assign(D.live, {cls:id, mode, deck, page, at:Date.now()});
   save('app/live', D.live); rendre();
 }
 
@@ -5666,7 +5697,8 @@ function basculer(rap){
   if (rap && !rapidosDe(c).length && !banqueDe(c).length) return toast('Ajoute d’abord tes Rapidos : onglet Progression › ⚡ Rapidos.');
   if (!rap && enRapido()) { // Rapido terminé : la prochaine fois, on commence le suivant
     const d = deckCourant(), ds = rapidosDe(c), i = ds.indexOf(d);
-    if (d && (D.live.page || 1) >= d.pages && i + 1 < ds.length) { const k = clePos(c.id), p = D.pos[k] ??= {pages:{}}; p.pages ??= {}; p.deck = ds[i + 1].id; p.pages[ds[i + 1].id] = 1; save('pos/' + k, p); }
+    if (d?.site) { const nx = rapSiteSuivant(c, d, D.live.page || 1); if (nx) { const k = clePos(c.id), p = D.pos[k] ??= {pages:{}}; p.pages ??= {}; p.deck = d.id; p.pages[d.id] = nx; save('pos/' + k, p); } }
+    else if (d && (D.live.page || 1) >= d.pages && i + 1 < ds.length) { const k = clePos(c.id), p = D.pos[k] ??= {pages:{}}; p.pages ??= {}; p.deck = ds[i + 1].id; p.pages[ds[i + 1].id] = 1; save('pos/' + k, p); }
   }
   choisirClasse(c.id, modeDe(), rap);
 }
