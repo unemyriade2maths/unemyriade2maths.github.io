@@ -667,6 +667,7 @@ body.nu .e-main{padding:0}body.nu #stage{border-radius:0;background:#fff}
 .nt-l{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;margin:6px 0}.nt-r{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:10px;background:#F7F9F8}.nt-r b{flex:1;min-width:90px;font-size:15px}.nt-r.abs{opacity:.5}
 .nt-b{width:36px;height:34px;border-radius:9px;border:2px solid var(--c);background:#fff;color:#26304A;font:900 16px Nunito,sans-serif;cursor:pointer}.nt-b.on{background:var(--c);color:#fff}
 .nt-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#667;margin:4px 0}.nt-leg b{color:#26304A}
+#tReprise{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .ou-ecran{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:10px 12px}.ou-ecran summary{font-weight:800;color:var(--vert);cursor:pointer}
 .ou-ecran-in{position:relative;aspect-ratio:16/10;max-width:900px;margin:10px auto 4px;border-radius:12px;overflow:hidden;border:2px solid #d6e5da}.ou-ecran-in iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 body.mini #eMascotte{display:none}
@@ -858,7 +859,8 @@ body.mini #eMascotte{display:none}
     <div class="t-g carte" data-p="classe">
       <div class="duo t-mode" id="tVue"></div>
       <div class="rc" id="tRapC" hidden></div>
-      <div class="ligne-flex"><span id="tSeanceNom" hidden>Diaporama</span><select id="tDeck" aria-label="Séance" style="flex:1;min-height:38px"></select></div>
+      <div class="ligne-flex"><span id="tSeanceNom" hidden>Diaporama</span><select id="tDeck" aria-label="Séance" style="flex:1;min-height:38px"></select><button class="btn mini" id="arretGo" type="button" title="Garder la diapo affichée pour reprendre au prochain cours">🏁 Fin de cours</button></div>
+      <div id="tReprise" hidden></div>
       <select id="tExo" aria-label="Aller à un exercice" hidden></select>
       <div id="tSections" hidden></div>
     </div>
@@ -4334,6 +4336,9 @@ async function ecrireFichiersNotes(){ if (MINI || !window.showDirectoryPicker) r
 function infoFichierNotes(){ const el = $('#noteFich'), c = cc(); if (!el || !c) return; const t = +localStorage.getItem('notesEcrit_' + c.id) || 0;
   el.textContent = t ? `Enregistré dans « Myriade maths › Notes › ${nomFichierNotes(c)} » à ${new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}.` : 'Le fichier se remplit tout seul dans « Myriade maths › Notes » quand l’application est ouverte sur l’ordinateur relié au dossier.'; }
 setInterval(() => ecrireFichiersNotes().catch(() => {}), 15000);
+// à la sonnerie (dernière minute du créneau), l'écran de classe garde tout seul la diapo affichée
+setInterval(() => { try { if (vue !== 'ecran' || MINI || E2) return; const c = cc(), fin = c && finSeance(c); if (!fin) return; const reste = (fin - Date.now()) / 60000;
+  const k = `arret|${c.id}|${TODAY()}|${fin.getHours()}${fin.getMinutes()}`; if (reste <= 1.05 && !localStorage.getItem(k)) { localStorage.setItem(k, '1'); arretCours(c, true); } } catch (e) {} }, 15000);
 document.addEventListener('click', e => { const b = e.target.closest('#noteGo,#noteAff,#noteFin,#noteCsv,[data-nordre],[data-nel]'); if (!b || !$('#tel').contains(b)) return; const c = cc(); if (!c) return toast('Choisis d’abord une classe.');
   let N = noteEnCours();
   if (b.id === 'noteGo') { if (!N) { N = D.live.note = {id:'n' + Date.now().toString(36), cls:c.id, date:TODAY(), ref:refExercice(c), n:{}, ordre:'plan'}; enregistrerNote(N); } else N.cache = false; }
@@ -4345,6 +4350,25 @@ document.addEventListener('click', e => { const b = e.target.closest('#noteGo,#n
   else if (b.dataset.nel) { const v = +b.dataset.nv; if (N.n[b.dataset.nel] === v) delete N.n[b.dataset.nel]; else N.n[b.dataset.nel] = v; enregistrerNote(N); }
   save('app/live', D.live); rendre(); });
 document.addEventListener('change', e => { if (e.target.id !== 'noteRef') return; const N = noteEnCours(); if (!N) return; N.ref = e.target.value.trim(); enregistrerNote(N); save('app/live', D.live); rendre(); });
+
+/* ---------- Fin de cours : la diapo affichée est gardée pour reprendre au prochain cours ---------- */
+function arretCours(c, auto){ if (!c || PERSO || E2) return; const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
+  let deck = p.deck, page = p.pages?.[p.deck] || 1;
+  if (D.live.cls === c.id && !enRapido() && modeDe() === 'cours' && D.live.deck) { deck = D.live.deck; page = D.live.page || 1; }
+  if (!deck) return; const d = decksDe(c, 'cours').find(x => x.id === deck);
+  Object.assign(p, {deck, nom:d?.name || p.nom, page, arret:{deck, page, nom:d?.name || '', chap:chapCourant(c), t:Date.now(), auto:!!auto}}); p.pages[deck] = page; save('pos/' + k, p);
+  if (!auto) toast(`🏁 Gardé pour le prochain cours : ${nomCourt(d?.name || 'séance')} · ${libellePage(d, page)}`); }
+function rendreReprise(){ const el = $('#tReprise'), c = cc(); if (!el) return; const A = c && D.pos[posKey(c.id, 'cours')]?.arret;
+  const d = A && decksDe(c, 'cours').find(x => x.id === A.deck) || (A && A.chap && (D.chap[A.chap]?.decks || []).find(x => x.id === A.deck));
+  const ici = A && D.live.deck === A.deck && (D.live.page || 1) === A.page;
+  el.hidden = !A || !d || ici || enRapido() || modeDe() !== 'cours'; if (el.hidden) return;
+  const quand = new Date(A.t), j = quand.toDateString() === new Date().toDateString() ? 'aujourd’hui' : quand.toLocaleDateString('fr-FR', {weekday:'long'});
+  el.innerHTML = `<button class="btn mini plein" id="repriseGo" type="button">↩ Reprendre où on s’était arrêté : ${esc(nomCourt(d.name))} · ${libellePage(d, A.page)}</button><small class="aide"> (fin du cours ${j} à ${pad(quand.getHours())}:${pad(quand.getMinutes())})</small>`; }
+document.addEventListener('click', e => { const c = cc(); if (!c) return;
+  if (e.target.id === 'arretGo') arretCours(c, false);
+  if (e.target.id === 'repriseGo') { const A = D.pos[posKey(c.id, 'cours')]?.arret; if (!A) return; const n = niveauDe(c);
+    if (n && A.chap && A.chap !== chapCourant(c) && D.chap[A.chap]?.decks?.some(x => x.id === A.deck)) { D.prog[n] = A.chap; save('app/prog', D.prog); }
+    D.live.mode = 'cours'; D.live.rap = false; placer(A.deck, A.page); toast('Reprise à la diapo du dernier cours.'); } });
 function rendreRecTel(){ rendreFinTel(); const c = cc(), el = $('#oRec'), ej = $('#oJeux'); if (!el) return;
   if (!c) { el.innerHTML = '<p class="aide">Choisis une classe.</p>'; ej.innerHTML = ''; return; }
   const R = rec(c.id), nA = Math.min(ANIMAUX.length, Math.floor(R.cm / MIN_ANIMAL));
@@ -4748,6 +4772,7 @@ function annoncer(titre, sous, dire, cle){ try { if (localStorage.getItem(cle)) 
 const FIN_COURS = /effac|tableau|ventil|lumi|inspect|chaise|range|fen[êe]tre/i, finJob = j => FIN_COURS.test(j) && !/secr|date|absent/i.test(j);
 const phraseFin = j => /effac|tableau/i.test(j) ? 'tu effaces le tableau' : /ventil|lumi/i.test(j) ? 'tu éteins les ventilateurs et la lumière' : /inspect/i.test(j) ? 'inspecteur de la classe : tu fais le tour et tu ramasses les papiers par terre' : 'à toi : ' + j.toLowerCase();
 function annoncerFinCours(c, cle){ try { if (localStorage.getItem(cle)) return; localStorage.setItem(cle, '1'); } catch (e) {}
+  arretCours(c, true);
   const S = D.prog['respSem_' + c.id], ab = absents(c.id); const Jc = respJobsCls(c.id); let L = (S && S.sem === semaineIso() ? S.a : []).filter(x => finJob(x.j) && x.n && Jc.includes(x.j));
   if (L.some(x => ab.has(x.n))) { attribuerResp(c, false); L = D.prog['respSem_' + c.id].a.filter(x => finJob(x.j) && x.n && Jc.includes(x.j)); }
   D.live.finCours = {t:Date.now(), cls:c.id, a:L}; save('app/live', D.live); bruit('cloche');
@@ -5416,7 +5441,8 @@ function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
   if (rap && banqueDe(c).length && !rjPret(c)) { preparerRap(c).then(ok => { if (ok) choisirClasse(id, mode, true); }); return; }
   D.live.mode = mode; D.live.rap = !!(rap && rapidosDe(c).length);
   const p = D.pos[clePos(id)] || {}, decks = decksActifs(c);
-  const deck = decks.some(d => d.id === p.deck) ? p.deck : (retrouverDeck(c, decks, p) || decks[0]?.id || null);
+  const A = p.arret && decks.some(d => d.id === p.arret.deck) ? p.arret : null;
+  const deck = decks.some(d => d.id === p.deck) ? p.deck : A ? A.deck : (retrouverDeck(c, decks, p) || decks[0]?.id || null);
   let page = deck ? ((p.pages || {})[deck] || (deck !== p.deck && p.nom && decks.find(d => d.id === deck)?.name === p.nom ? p.page : 0) || 1) : 1;
   if (D.live.rap && deck) page = pageRapSite(c, decks.find(d => d.id === deck), page); // Rapidos du site : on commence à la série de la semaine
   Object.assign(D.live, {cls:id, mode, deck, page, at:Date.now()});
@@ -6337,6 +6363,7 @@ function rendreTel(){
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
   try { suivreCahier(); } catch (e) {}
   try { rendreNoteTel(); } catch (e) {}
+  try { rendreReprise(); } catch (e) {}
   try { rendrePersoBar(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
   if (onglet === 'outils') rendreOutilsTel();
@@ -7461,7 +7488,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='1797008073',t0=Date.now(),vue=false;
+<script>(function(){var V='202612111403',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
