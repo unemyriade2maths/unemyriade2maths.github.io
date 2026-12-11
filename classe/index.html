@@ -691,6 +691,7 @@ body.mini #eMascotte{display:none}
 .fl-sond{flex:1;display:flex;flex-direction:column;gap:2cqmin;background:#fff;border-radius:16px;padding:3cqmin}.fl-sond p{margin:0;font:800 5.5cqmin Nunito,sans-serif;text-align:center}.fl-sond small{text-align:center;color:#888;font-size:2.8cqmin}
 .fl-bars{flex:1;display:flex;gap:4cqmin;align-items:stretch;min-height:0}.fl-bars button{flex:1;border:0;background:#F4F6F8;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;padding:1cqmin}
 .fl-bars .bar{width:80%;border-radius:8px 8px 0 0;min-height:2px;display:flex;align-items:flex-start;justify-content:center;transition:height .3s}.fl-bars em{font:800 5cqmin Arial;color:#fff;font-style:normal}.fl-bars b{font:900 7cqmin Arial}
+.fl-minut{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}.fl-minut svg{height:100%;max-width:100%}.fl-minut .arc{stroke:#2E8B57;transition:stroke-dashoffset .25s linear}.fl-minut b{position:absolute;font:800 13cqmin/1 Nunito,Arial,sans-serif;color:#26304A;font-variant-numeric:tabular-nums}.fl-minut.bas .arc{stroke:#F28C28}.fl-minut.bas b{color:#C25E00}.fl-minut.fini .arc{stroke:#E85D5D}.fl-minut.fini b{color:#E85D5D;animation:cligne .5s infinite alternate}
 .fl-date{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:3cqmin;box-shadow:0 1cqmin 0 #d9d2c3,0 2cqmin 5cqmin rgba(0,0,0,.18);position:relative;overflow:hidden;border-top:9cqh solid #C0392B;padding-top:2cqh}.eph{position:absolute;top:-6.5cqh;left:0;right:0;display:flex;justify-content:space-around}.eph i{width:3cqw;height:4cqh;border-radius:1cqmin;background:#7A1F17}.eph-h{font:800 min(11cqw,11cqh) Nunito,sans-serif;color:#C0392B}.eph-n{font:900 min(48cqw,44cqh)/.95 Nunito,sans-serif;color:#1F2A37}.eph-m{font:700 min(9cqw,9cqh) Nunito,sans-serif;color:#557}
 .fl-pastille{width:30px;min-width:30px;border-radius:50%!important;background:var(--c)!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #ccc}.fl-pastille.on{box-shadow:0 0 0 3px #1F6F3D}
 .fl-tb{flex:1;min-height:0;position:relative;border-radius:10px;border:2px solid #cdd8d0}.fl-tb canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
@@ -4468,6 +4469,7 @@ const ICO = (() => { const K = '#26304A', s = `stroke="${K}" stroke-width="2.4" 
     ramas:['#B9C7F5', `<path d="M14 10h30l8 8v40H14Z" fill="#fff" ${s}/><path d="M10 14h30l8 8v40H10Z" fill="#fff" ${s}/><path d="M16 30h14M16 38h22M16 46h18" stroke="#9EC3E6" stroke-width="2"/><text x="17" y="26" font-size="9" font-weight="900" fill="#3A6FB0" font-family="Nunito,Arial">A→Z</text><circle cx="48" cy="48" r="11" fill="#5FBF6B" ${s}/><path d="M43 48l4 4 7-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
     video:['#F4B6C2', `<rect x="4" y="10" width="56" height="40" rx="9" fill="#fff" ${s}/><rect x="9" y="15" width="46" height="30" rx="6" fill="#E85D5D" ${s}/><path d="M27 22v16l13-8Z" fill="#fff" ${s}/><path d="M22 58h20" ${s} stroke-width="3"/>`],
     dessin:['#C7E9A6', `<rect x="4" y="6" width="56" height="40" rx="4" fill="#fff" ${s}/><path d="M10 36c6-14 12 4 18-8s10 4 14-4" fill="none" stroke="#3A6FB0" stroke-width="2.6" stroke-linecap="round"/><path d="M20 46l-6 14M44 46l6 14" ${s} stroke-width="3"/><g transform="rotate(40 48 30)"><rect x="44" y="14" width="8" height="26" rx="2" fill="#F7C948" ${s}/><path d="M44 40l4 7 4-7" fill="#FBC9A8" ${s}/></g>`],
+    minut:['#FFD6A5', `<circle cx="32" cy="36" r="22" fill="#fff" ${s}/><path d="M32 36V14a22 22 0 0 1 19 11Z" fill="#E85D5D" ${s}/><path d="M26 6h12M32 6v8" ${s} stroke-width="3"/><path d="M50 14l4-4" ${s} stroke-width="3"/><circle cx="32" cy="36" r="2.5" fill="#26304A"/>`],
     formes:['#FFE08A', `<path d="M18 6l14 24H4Z" fill="#E85D5D" ${s}/><rect x="34" y="8" width="24" height="24" rx="2" fill="#3A6FB0" ${s}/><circle cx="20" cy="46" r="13" fill="#5FBF6B" ${s}/><path d="M38 38h20l-5 20H43Z" fill="#F7C948" ${s}/>`],
   };
   A.div = A.op;
@@ -4498,11 +4500,20 @@ const FLOT = {
   mode:{t:'Mode de travail', g:'v', w:40, h:56, o:() => ({m:'seul'})},
   groupes:{t:'Faire des groupes', g:'v', w:72, h:62, o:() => ({par:4, g:[], t:0})},
   ramas:{t:'Ordre de ramassage', g:'v', w:70, h:80, o:() => ({r:[], t:0})},
+  minut:{t:'Minuteur', g:'v', w:34, h:50, o:() => ({dur:300, etat:'arret', reste:300, fin:0})},
   video:{t:'Lecteur vidéo', g:'v', w:56, h:58, o:() => ({url:'', loc:'', cmd:'', ct:0})},
   dessin:{t:'Tableau blanc', g:'t', w:60, h:62, o:() => ({fond:'quad', tr:[], s:'n'})},
   formes:{t:'Formes', g:'t', w:50, h:50, o:() => ({p:[]})},
 };
-const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'ramas', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
+const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['minut', 'voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'ramas', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
+
+/* Minuteur (outil) : le compte à rebours se calcule depuis l'heure de fin, partagée entre téléphone et écran */
+const MIN_SON = new Set();
+const minReste = o => o.etat === 'run' ? Math.max(0, (o.fin - Date.now()) / 1000) : o.etat === 'fini' ? 0 : (o.reste ?? o.dur);
+const minClasse = (o, r) => (o.etat === 'fini' || (o.etat === 'run' && r <= 0)) ? 'fini' : (o.etat === 'run' && r <= 30 ? 'bas' : '');
+setInterval(() => { document.querySelectorAll('.fl-minut').forEach(el => { const o = {fin:+el.dataset.fin, reste:+el.dataset.reste, dur:+el.dataset.dur, etat:el.dataset.etat}, r = minReste(o), C = 2 * Math.PI * 44;
+  el.querySelector('b').textContent = fmt(r); el.querySelector('.arc').style.strokeDashoffset = C * (1 - (o.dur ? r / o.dur : 0)); el.className = 'fl-minut ' + minClasse(o, r);
+  if (o.etat === 'run' && r <= 0 && r > -5 && !MIN_SON.has(o.fin)) { MIN_SON.add(o.fin); if (vue === 'ecran' && !MINI) { try { bip(); } catch (e) {} } } }); }, 250);
 const flots = () => (D.live.flot || []).filter(f => FLOT[f.type]);
 function majFlot(id, fn){ const L = (D.live.flot ||= []), x = L.find(y => y.id === id); if (!x) return; fn(x); save('app/live', D.live); }
 function ajouterFlot(type, extra = {}){
@@ -4861,6 +4872,10 @@ function corpsFlot2(f){
   if (f.type === 'feu') return `<button class="fl-feu" data-ffeu="1" type="button" aria-label="Changer la couleur">${['r', 'o', 'v'].map(c => `<span class="fv"><i class="${c}${o.c === c ? ' on' : ''}"></i></span>`).join('')}</button>`;
   if (f.type === 'tirage') { const L2 = eleves(cc()).map(n => (n || '').trim()).filter(n => n && !estAesh(n)), reste = L2.filter(n => !o.deja.includes(n));
     return `<div class="fl-barre"><button class="fl-b on" data-ftir="1" type="button">Tirer au sort</button><button class="fl-b" data-ftirz="1" type="button">Recommencer</button><span class="fl-nb">${reste.length} sur ${L2.length}</span></div><div class="fl-tir"><div class="tir-carte" data-k="${o.t}" data-noms="${esc(JSON.stringify(L2.slice(0, 40)))}"><b>${esc(o.nom || (L2.length ? '?' : 'Choisis une classe'))}</b></div><small>${o.deja.length ? `déjà passés : ${o.deja.length}` : ''}</small></div>`; }
+  if (f.type === 'minut') { const r = minReste(o), fr = o.dur ? r / o.dur : 0, C = 2 * Math.PI * 44;
+    return `<div class="fl-barre">${[1, 2, 3, 5, 10, 15].map(m => `<button class="fl-b${o.dur === m * 60 ? ' on' : ''}" data-fmin="${m}" type="button">${m} min</button>`).join('')}</div>
+      <div class="fl-minut ${minClasse(o, r)}" data-fin="${o.fin || 0}" data-reste="${o.reste}" data-dur="${o.dur}" data-etat="${o.etat}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#E8EDF3" stroke-width="9"/><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - fr)}" transform="rotate(-90 50 50)"/></svg><b>${fmt(r)}</b></div>
+      <div class="fl-barre"><button class="fl-b on" data-fmgo="1" type="button">${o.etat === 'run' && r > 0 ? '⏸ Pause' : '▶ Lancer'}</button><button class="fl-b" data-fmplus="60" type="button">+1 min</button><button class="fl-b" data-fmraz="1" type="button">↺ Remettre</button></div>`; }
   if (f.type === 'des') return `<div class="fl-barre">${[1, 2, 3].map(n => `<button class="fl-b${o.n === n ? ' on' : ''}" data-fdn="${n}" type="button">${n} dé${n > 1 ? 's' : ''}</button>`).join('')}<button class="fl-b on" data-fde="1" type="button">Lancer</button></div><div class="fl-des" data-k="${o.t}">${o.v.slice(0, o.n).map((v, i) => `<svg viewBox="0 0 100 100" style="--d:${i * 80}ms"><defs><linearGradient id="de${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#DCE4EC"/></linearGradient></defs><rect x="6" y="8" width="88" height="88" rx="20" fill="#AFBFCF"/><rect x="4" y="4" width="88" height="88" rx="20" fill="url(#de${i})" stroke="#8FA3B8" stroke-width="2"/>${PIPS[v].map(([x, y]) => `<circle cx="${x - 2}" cy="${y - 2}" r="8.5" fill="#1F2A37"/>`).join('')}</svg>`).join('')}${o.n > 1 ? `<b class="de-s">${o.v.slice(0, o.n).reduce((a, b) => a + b, 0)}</b>` : ''}</div>`;
   if (f.type === 'sondage') { const L = Object.entries(o.v), mx = Math.max(1, ...L.map(x => x[1])), tot = L.reduce((a, x) => a + x[1], 0), C = {A:'#3A6FB0', B:'#2E8B57', C:'#F28C28', D:'#8A4FA3'};
     return `<div class="fl-barre"><input class="fl-in fl-in-q" data-fv="q" value="${esc(o.q)}" placeholder="La question…"><button class="fl-b" data-fvide="1" type="button">Remettre à 0</button></div>
@@ -4997,6 +5012,10 @@ function actionFlot(id, t){
   if (b.dataset.fpar) return go(f => { f.o.par = +b.dataset.fpar; });
   if (b.dataset.fgrp) return go(fairGroupes);
   if (b.dataset.fvid) return go(f => { f.o.cmd = b.dataset.fvid; f.o.ct = Date.now(); });
+  if (b.dataset.fmin) return go(f => { const d = +b.dataset.fmin * 60; Object.assign(f.o, {dur:d, reste:d, etat:'arret', fin:0}); });
+  if (b.dataset.fmgo) return go(f => { const o = f.o; if (o.etat === 'run' && minReste(o) > 0) Object.assign(o, {reste:minReste(o), etat:'pause', fin:0}); else { const r = o.etat === 'fini' || o.etat === 'run' || o.reste <= 0 ? o.dur : o.reste; Object.assign(o, {etat:'run', fin:Date.now() + r * 1000}); } });
+  if (b.dataset.fmplus) return go(f => { const o = f.o, a = +b.dataset.fmplus; o.dur += a; if (o.etat === 'run') o.fin += a * 1000; else { o.reste = (o.etat === 'fini' ? 0 : o.reste) + a; o.etat = 'pause'; } });
+  if (b.dataset.fmraz) return go(f => { Object.assign(f.o, {reste:f.o.dur, etat:'arret', fin:0}); });
   if (b.dataset.fdn) return go(f => { f.o.n = +b.dataset.fdn; });
   if (b.dataset.fde) return go(f => { f.o.v = [0, 0, 0].map(() => 1 + Math.floor(Math.random() * 6)); f.o.t = Date.now(); });
   if (b.dataset.fvote) return go(f => { f.o.v[b.dataset.fvote]++; });
@@ -7488,7 +7507,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612111403',t0=Date.now(),vue=false;
+<script>(function(){var V='202612111527',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
