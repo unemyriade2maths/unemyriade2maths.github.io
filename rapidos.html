@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head><script src="assets/acces.js"></script>
+<meta charset="utf-8">
+<meta name="robots" content="index, follow, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapidos – Une myriade de maths</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2E8B57">
+<style>
+#contenu{max-width:560px}
+.ra-s{margin:18px 0 6px;font-family:'Baloo 2',sans-serif;font-size:20px;color:var(--encre)}
+.ra-s small{display:block;font-family:inherit;font-size:14px;color:var(--gris);font-weight:800}
+.ra-l{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-weight:800}
+.ra-l span{flex:1}
+.ra-b{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid var(--vert);color:var(--vert);background:#fff;font-size:15px}
+.ra-b.plein{background:var(--vert);color:#fff}
+.ra-vide{color:var(--gris);font-weight:700}
+.ra-conseil{background:#FFF7EC;border:2px solid #F4B183;border-radius:14px;padding:10px 14px;font-weight:700;margin:8px 0 4px}
+</style>
+</head>
+<body>
+<header class="entete">
+  <div class="page" style="padding-bottom:0">
+    <a id="retour" href="index.html">← Ma classe</a>
+    <small>LES AUTOMATISMES</small>
+    <h1>Mes Rapidos</h1>
+  </div>
+</header>
+<div class="page zone-exos" id="contenu"></div>
+<script src="assets/rapidos.js"></script>
+<script>
+const k = new URLSearchParams(location.search).get('n') || '3e', L = (RAPIDOS[k] || []).slice().sort((a, b) => b.serie - a.serie);
+document.getElementById('retour').href = 'niveau.html?n=' + k;
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const auj = iso(new Date()), MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const jour = s => { const [y, m, d] = s.split('-'); return +d + ' ' + MOIS[+m - 1]; };
+const pdf = (n, cor) => `rapidos/${k}/${n}${cor ? '.COR' : ''}.pdf`;
+const faits = L.filter(s => s.date <= auj);
+let h = `<p class="ra-conseil">Refais le Rapido sans calculatrice en 6 minutes, puis corrige-toi avec la correction. Note tes erreurs dans la marge.</p>`;
+if (!faits.length) h += `<p class="ra-vide">Les Rapidos arriveront ici à partir du ${jour(L[L.length - 1]?.date || auj)}.</p>`;
+for (const s of faits) {
+  h += `<h2 class="ra-s">Série ${s.serie}<small>semaine du ${jour(s.date)} · ${s.seq}</small></h2>`;
+  h += s.nums.map(n => `<div class="ra-l"><span>Rapido ${n}</span><a class="ra-b" href="${pdf(n)}" target="_blank" rel="noopener">Énoncé</a><a class="ra-b plein" href="${pdf(n, true)}" target="_blank" rel="noopener">Correction</a></div>`).join('');
+}
+document.getElementById('contenu').innerHTML = h;
+</script>
+</body>
+</html>
