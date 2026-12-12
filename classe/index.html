@@ -691,6 +691,14 @@ body.mini #eMascotte{display:none}
 .fl-sond{flex:1;display:flex;flex-direction:column;gap:2cqmin;background:#fff;border-radius:16px;padding:3cqmin}.fl-sond p{margin:0;font:800 5.5cqmin Nunito,sans-serif;text-align:center}.fl-sond small{text-align:center;color:#888;font-size:2.8cqmin}
 .fl-bars{flex:1;display:flex;gap:4cqmin;align-items:stretch;min-height:0}.fl-bars button{flex:1;border:0;background:#F4F6F8;border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;padding:1cqmin}
 .fl-bars .bar{width:80%;border-radius:8px 8px 0 0;min-height:2px;display:flex;align-items:flex-start;justify-content:center;transition:height .3s}.fl-bars em{font:800 5cqmin Arial;color:#fff;font-style:normal}.fl-bars b{font:900 7cqmin Arial}
+.sr-img{position:relative;width:100%;height:100%;min-height:100%;aspect-ratio:16/9;overflow:hidden;border-radius:inherit;background:#E9EEF3}
+.sr-img::before{content:'';position:absolute;inset:-20px;background:var(--f) center/cover;filter:blur(14px) brightness(.9)}
+.sr-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:srZoom 8s ease-in-out infinite alternate}
+.sr-img.deux img:last-of-type{animation:srZoom 8s ease-in-out infinite alternate,srAlt 4s steps(1) infinite}
+@keyframes srZoom{to{transform:scale(1.06)}}@keyframes srAlt{0%{opacity:0}50%{opacity:1}}
+.sr-nom{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:#fff;border:3px solid #26304A;border-radius:999px;padding:2px 14px;font:800 clamp(14px,2.4cqw,28px) Nunito,Arial,sans-serif;color:#26304A;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){.sr-img img{animation:none!important}}
+.fc-c>b{text-align:center}
 .fc-vid{background:#E9EEF3}.fc-vid video{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}
 .fl-minut{flex:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:0}.fl-minut svg{height:100%;max-width:100%}.fl-minut .arc{stroke:#2E8B57;transition:stroke-dashoffset .25s linear}.fl-minut b{position:absolute;font:800 13cqmin/1 Nunito,Arial,sans-serif;color:#26304A;font-variant-numeric:tabular-nums}.fl-minut.bas .arc{stroke:#F28C28}.fl-minut.bas b{color:#C25E00}.fl-minut.fini .arc{stroke:#E85D5D}.fl-minut.fini b{color:#E85D5D;animation:cligne .5s infinite alternate}
 .fl-date{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border-radius:3cqmin;box-shadow:0 1cqmin 0 #d9d2c3,0 2cqmin 5cqmin rgba(0,0,0,.18);position:relative;overflow:hidden;border-top:9cqh solid #C0392B;padding-top:2cqh}.eph{position:absolute;top:-6.5cqh;left:0;right:0;display:flex;justify-content:space-around}.eph i{width:3cqw;height:4cqh;border-radius:1cqmin;background:#7A1F17}.eph-h{font:800 min(11cqw,11cqh) Nunito,sans-serif;color:#C0392B}.eph-n{font:900 min(48cqw,44cqh)/.95 Nunito,sans-serif;color:#1F2A37}.eph-m{font:700 min(9cqw,9cqh) Nunito,sans-serif;color:#557}
@@ -4695,7 +4703,13 @@ const RESP_DESC = [
   [/absent|cours/i, 'absents', 'Je garde une feuille de chaque document distribué pour les absents. Quand l’élève revient, je lui donne les feuilles et je lui montre ce qu’on a fait.'],
 ];
 const respRole = j => RESP_DESC.find(([r]) => r.test(j)) || [0, 'autre', 'Le professeur t’explique ce rôle. Tu le fais toute la semaine, avec sérieux.'];
-function sceneResp(j, nom){ let etiq = nom || ''; const k = j === '__tous' ? 'tous' : respRole(j)[1], D6 = 'dur="6s" repeatCount="indefinite"';
+/* illustrations dessinées (ChatGPT) pour les rôles : une image par rôle, deux pour les absents */
+const RESP_IMG = {distribuer:['resp-distribuer'], ramasser:['resp-ramasser'], effacer:['resp-effacer'], temps:['resp-temps'], secretaire:['resp-secretaire'], absents:['resp-absents', 'resp-absents2']};
+function sceneResp(j, nom){ const kI = j === '__tous' ? 'tous' : respRole(j)[1];
+  if (RESP_IMG[kI]) { const L = RESP_IMG[kI].map(f => `media/${f}.jpg`);
+    return `<div class="sr-img${L.length > 1 ? ' deux' : ''}" style="--f:url('${L[0]}')">${L.map(u => `<img src="${u}" alt="">`).join('')}</div>`; }
+  return sceneRespDessin(j, nom); }
+function sceneRespDessin(j, nom){ let etiq = nom || ''; const k = j === '__tous' ? 'tous' : respRole(j)[1], D6 = 'dur="6s" repeatCount="indefinite"';
   const fond = `<rect width="240" height="135" fill="#FDF3E3"/><rect y="104" width="240" height="31" fill="#E9D3AE"/><rect y="101" width="240" height="4" fill="#C9A97A"/>`;
   const fenetre = `<rect x="196" y="12" width="34" height="38" rx="3" fill="#BFE6F5" stroke="#fff" stroke-width="3"/><path d="M213 12v38M196 31h34" stroke="#fff" stroke-width="2"/>`;
   const tete = (peau, chev, sourire = true) => `<circle r="8.5" fill="${peau}"/><path d="M-8.6 -1q0-10.5 8.6-10.5t8.6 10.5q-3-5.5-8.6-5.5t-8.6 5.5Z" fill="${chev}"/><circle cx="-2.9" cy="1.2" r="1.1" fill="#26304A"/><circle cx="2.9" cy="1.2" r="1.1" fill="#26304A"/>${sourire ? '<path d="M-2.8 4.4q2.8 2.4 5.6 0" stroke="#26304A" stroke-width="1.1" fill="none" stroke-linecap="round"/>' : '<path d="M-2 5h4" stroke="#26304A" stroke-width="1.1" stroke-linecap="round"/>'}`;
@@ -7508,7 +7522,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612121514',t0=Date.now(),vue=false;
+<script>(function(){var V='202612121526',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
