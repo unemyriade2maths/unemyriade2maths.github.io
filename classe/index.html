@@ -5437,6 +5437,11 @@ const enRapido = () => !!D.live.rap;
 /* ---------- Rapidos publiés sur le site (rapidos/rapidos.json) : importés tout seuls, ouverts à la série de la semaine ---------- */
 let rapSite = null, rapImport = false;
 function rapSiteSeries(c, d){ const L = rapSite?.[niveauDe(c)] || []; return d?.site ? L.filter(s => s.fichier === d.site) : []; }
+function deckRapSite(c, decks){
+  const L = rapSite?.[niveauDe(c)] || []; if (!L.length) return null;
+  let s = L[0]; for (const x of L) if (x.date <= TODAY()) s = x;
+  return decks.find(d => d.site === s.fichier) || null;
+}
 function pageRapSite(c, d, page){
   const L = rapSiteSeries(c, d); if (!L.length) return page;
   let s = L[0]; for (const x of L) if (x.date <= TODAY()) s = x;
@@ -5476,7 +5481,8 @@ function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
   D.live.mode = mode; D.live.rap = !!(rap && rapidosDe(c).length);
   const p = D.pos[clePos(id)] || {}, decks = decksActifs(c);
   const A = p.arret && decks.some(d => d.id === p.arret.deck) ? p.arret : null;
-  const deck = decks.some(d => d.id === p.deck) ? p.deck : A ? A.deck : (retrouverDeck(c, decks, p) || decks[0]?.id || null);
+  let deck = decks.some(d => d.id === p.deck) ? p.deck : A ? A.deck : (retrouverDeck(c, decks, p) || decks[0]?.id || null);
+  if (D.live.rap) { const ds = deckRapSite(c, decks), cur = decks.find(d => d.id === deck); if (ds && (!cur || cur.site)) deck = ds.id; } // le fichier de la période en cours
   let page = deck ? ((p.pages || {})[deck] || (deck !== p.deck && p.nom && decks.find(d => d.id === deck)?.name === p.nom ? p.page : 0) || 1) : 1;
   if (D.live.rap && deck) page = pageRapSite(c, decks.find(d => d.id === deck), page); // Rapidos du site : on commence à la série de la semaine
   Object.assign(D.live, {cls:id, mode, deck, page, at:Date.now()});
