@@ -3755,7 +3755,8 @@ function omml(om, ctx, dr){
   const txt = e => tous(e, 't').map(x => x.textContent).join('');
   const walk = e => { for (const c of e.children) { const n = c.localName;
     if (n === 'r') out.push({t: txt(c), ...rPr(arp(c), ctx, dr)});
-    else if (n === 'f') { const a = txt(kid(c, 'num')), b = txt(kid(c, 'den')); out.push({t: a + '/' + b, fr: [a, b], ...rPr(arp(tous(c, 'r')[0]), ctx, dr)}); }
+    else if (n === 'f') { const pt = e => tous(e, 'r').map(r => ({t: txt(r), ...rPr(arp(r), ctx, dr)})), a = pt(kid(c, 'num')), b = pt(kid(c, 'den')); // couleurs gardées dans la fraction
+      out.push({t: a.map(x => x.t).join('') + '/' + b.map(x => x.t).join(''), fr: [a, b], ...rPr(arp(tous(c, 'r')[0]), ctx, dr)}); }
     else if (!/Pr$/.test(n)) walk(c); } };
   walk(om); return out;
 }
@@ -3905,7 +3906,7 @@ function htmlRuns(paras, fs = 1, nowrap){
       const dec = [r.u && 'underline', r.s && 'line-through'].filter(Boolean); if (dec.length) s.push('text-decoration:' + dec.join(' '));
       s.push('color:' + (r.c || 'rgb(0,0,0)')); if (r.hl) s.push('background:' + r.hl);
       if (r.bl) s.push(`vertical-align:${r.bl > 0 ? 'super' : 'sub'}`); if (r.cap === 'all') s.push('text-transform:uppercase');
-      return `<span style="${s.join(';')}">${r.fr ? `<span class="pfr"><span>${esc(r.fr[0])}</span><span>${esc(r.fr[1])}</span></span>` : esc(r.t)}</span>`;
+      return `<span style="${s.join(';')}">${r.fr ? `<span class="pfr">${r.fr.map(q => `<span>${typeof q === 'string' ? esc(q) : q.map(x => `<span style="color:${x.c || 'inherit'};${x.b ? 'font-weight:700' : ''}">${esc(x.t)}</span>`).join('')}</span>`).join('')}</span>` : esc(r.t)}</span>`;
     }).join('');
     const bu = p.bu && p.runs.length ? `<span style="font-size:${pt((p.runs[0].sz || 1800) / 100)}">${esc(p.bu)} </span>` : '';
     return `<div class="p" style="${st.join(';')}">${bu}${runs || `<span style="font-size:${pt((p.esz || 1800) / 100)}">​</span>`}</div>`;
@@ -3947,7 +3948,7 @@ function elForme(s, m, opt){
   else if (geo === 'cust' && s.cp) { const W = s.w / EMU, Hh = s.h / EMU, lw = s.ln ? Math.max(1, s.ln.w / EMU) : 0;
     const d = s.cp.map(pa => { const kx = W / (pa.w || s.w || 1), ky = Hh / (pa.h || s.h || 1); return pa.c.map(([c, pts]) => { const q = pts.map(([x, y]) => (x * kx).toFixed(2) + ' ' + (y * ky).toFixed(2)).join(' ');
       return c === 'moveTo' ? 'M' + q : c === 'lnTo' ? 'L' + q : c === 'cubicBezTo' ? 'C' + q : c === 'quadBezTo' ? 'Q' + q : c === 'close' ? 'Z' : ''; }).join(' '); }).join(' ');
-    inn.innerHTML = `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="position:absolute;inset:0;overflow:visible"><path d="${d}" fill="${s.fill || 'none'}" stroke="${s.ln ? s.ln.c : 'none'}" stroke-width="${lw}" stroke-linejoin="round"/></svg>`; }
+    inn.innerHTML = `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="position:absolute;inset:0;overflow:visible"><path d="${d}" fill="${s.fill || 'none'}" stroke="${s.ln ? s.ln.c : 'none'}" stroke-width="${lw}" stroke-linejoin="round"${s.ln && s.ln.d && s.ln.d !== 'solid' ? ` stroke-dasharray="${lw * 4} ${lw * 3}"` : ''}/></svg>`; }
   else if (!['rect', 'snipRect'].includes(geo) && SVG_GEO[geo]) { inn.innerHTML = SVG_GEO[geo](s.w / EMU, s.h / EMU, s.fill || 'none', s.ln); }
   if ((!SVG_GEO[geo] && geo !== 'cust') || ['rect', 'ellipse', 'roundRect'].includes(geo)) {
     if (s.fill) inn.style.background = s.fill;
@@ -7567,7 +7568,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612141700',t0=Date.now(),vue=false;
+<script>(function(){var V='202612141800',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
