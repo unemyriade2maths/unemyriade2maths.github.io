@@ -215,7 +215,7 @@ label.champ{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size
 .sh.cache{visibility:hidden}
 .sh.masque{display:none}
 .sh table{border-collapse:collapse;table-layout:fixed;width:100%;height:100%}
-.sh td{overflow:hidden}
+.sh td{overflow:hidden} .pfr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .12em;white-space:pre} .pfr>span+span{border-top:.07em solid currentColor}
 #editeur{position:fixed;inset:0;z-index:40;background:var(--fond);display:flex;flex-direction:column}
 .ed-barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:3px solid var(--orange);background:var(--creme)}
 .ed-barre b{font:800 20px/1 var(--titre);color:var(--vert)}
@@ -3748,6 +3748,15 @@ function rPr(r, ctx, base){
   const lat = att(kid(r, 'latin'), 'typeface'); if (lat && !lat.startsWith('+')) o.f = lat;
   return o;
 }
+function omml(om, ctx, dr){
+  const out = [], arp = e => e ? [...e.children].find(x => x.localName === 'rPr' && (x.namespaceURI || '').includes('drawingml')) || null : null;
+  const txt = e => tous(e, 't').map(x => x.textContent).join('');
+  const walk = e => { for (const c of e.children) { const n = c.localName;
+    if (n === 'r') out.push({t: txt(c), ...rPr(arp(c), ctx, dr)});
+    else if (n === 'f') { const a = txt(kid(c, 'num')), b = txt(kid(c, 'den')); out.push({t: a + '/' + b, fr: [a, b], ...rPr(arp(tous(c, 'r')[0]), ctx, dr)}); }
+    else if (!/Pr$/.test(n)) walk(c); } };
+  walk(om); return out;
+}
 function texte(tx, ctx){
   const bp = kid(tx, 'bodyPr');
   const t = {wrap: att(bp, 'wrap', 'square'), ins: [nb(bp, 'lIns', 91440), nb(bp, 'tIns', 45720), nb(bp, 'rIns', 91440), nb(bp, 'bIns', 45720)], anc: att(bp, 'anchor', 't'), paras: []};
@@ -3768,6 +3777,11 @@ function texte(tx, ctx){
     for (const r of p.children) {
       if (r.localName === 'r' || r.localName === 'fld') para.runs.push({t: (kid(r, 't')?.textContent) || '', ...rPr(kid(r, 'rPr'), ctx, dr)});
       else if (r.localName === 'br') para.runs.push({br: 1, ...rPr(kid(r, 'rPr'), ctx, dr)});
+      else if (r.localName === 'AlternateContent') { // équation (outil équation) dans le texte ou une case de tableau
+        const om = tous(r, 'oMath')[0];
+        if (om) para.runs.push(...omml(om, ctx, dr));
+        else for (const x of kidsN(kid(r, 'Fallback'), 'r')) para.runs.push({t: (kid(x, 't')?.textContent) || '', ...rPr(kid(x, 'rPr'), ctx, dr)});
+      }
     }
     const ep = rPr(kid(p, 'endParaRPr'), ctx, dr); para.esz = ep.sz;
     t.paras.push(para);
@@ -3888,7 +3902,7 @@ function htmlRuns(paras, fs = 1, nowrap){
       const dec = [r.u && 'underline', r.s && 'line-through'].filter(Boolean); if (dec.length) s.push('text-decoration:' + dec.join(' '));
       s.push('color:' + (r.c || 'rgb(0,0,0)')); if (r.hl) s.push('background:' + r.hl);
       if (r.bl) s.push(`vertical-align:${r.bl > 0 ? 'super' : 'sub'}`); if (r.cap === 'all') s.push('text-transform:uppercase');
-      return `<span style="${s.join(';')}">${esc(r.t)}</span>`;
+      return `<span style="${s.join(';')}">${r.fr ? `<span class="pfr"><span>${esc(r.fr[0])}</span><span>${esc(r.fr[1])}</span></span>` : esc(r.t)}</span>`;
     }).join('');
     const bu = p.bu && p.runs.length ? `<span style="font-size:${pt((p.runs[0].sz || 1800) / 100)}">${esc(p.bu)} </span>` : '';
     return `<div class="p" style="${st.join(';')}">${bu}${runs || `<span style="font-size:${pt((p.esz || 1800) / 100)}">​</span>`}</div>`;
@@ -7528,7 +7542,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612121526',t0=Date.now(),vue=false;
+<script>(function(){var V='202612141330',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
