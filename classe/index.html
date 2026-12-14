@@ -3714,6 +3714,8 @@ async function arbre(tree, rels, ctx, out, g, decor){
     }
     const spPr = kid(el, 'spPr'), pos = xf(spPr, g); if (!pos) continue; Object.assign(s, pos);
     const geo = kid(spPr, 'prstGeom'); s.geo = att(geo, 'prst', n === 'cxnSp' ? 'line' : 'rect');
+    const cg = !geo && kid(spPr, 'custGeom'); // forme libre (ex. le stylo surligneur) : tracé conservé
+    if (cg) { const P = kidsN(kid(cg, 'pathLst'), 'path').map(pa => ({w: nb(pa, 'w'), h: nb(pa, 'h'), c: [...pa.children].map(c => [c.localName, kidsN(c, 'pt').map(t => [nb(t, 'x'), nb(t, 'y')])])})); if (P.length) { s.geo = 'cust'; s.cp = P; } }
     const av = tous(geo, 'gd')[0]; if (av) s.adj = +String(att(av, 'fmla', '')).replace(/\D/g, '') / 1e5;
     const style = kid(el, 'style');
     let f = remplissage(spPr, rels, ctx);
@@ -3942,8 +3944,12 @@ function elForme(s, m, opt){
   const geo = s.geo || 'rect';
   if (geo === 'ellipse') inn.style.borderRadius = '50%';
   else if (geo === 'roundRect') inn.style.borderRadius = (Math.min(s.w, s.h) / EMU * (s.adj ?? .16667)) + 'px';
+  else if (geo === 'cust' && s.cp) { const W = s.w / EMU, Hh = s.h / EMU, lw = s.ln ? Math.max(1, s.ln.w / EMU) : 0;
+    const d = s.cp.map(pa => { const kx = W / (pa.w || s.w || 1), ky = Hh / (pa.h || s.h || 1); return pa.c.map(([c, pts]) => { const q = pts.map(([x, y]) => (x * kx).toFixed(2) + ' ' + (y * ky).toFixed(2)).join(' ');
+      return c === 'moveTo' ? 'M' + q : c === 'lnTo' ? 'L' + q : c === 'cubicBezTo' ? 'C' + q : c === 'quadBezTo' ? 'Q' + q : c === 'close' ? 'Z' : ''; }).join(' '); }).join(' ');
+    inn.innerHTML = `<svg width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" style="position:absolute;inset:0;overflow:visible"><path d="${d}" fill="${s.fill || 'none'}" stroke="${s.ln ? s.ln.c : 'none'}" stroke-width="${lw}" stroke-linejoin="round"/></svg>`; }
   else if (!['rect', 'snipRect'].includes(geo) && SVG_GEO[geo]) { inn.innerHTML = SVG_GEO[geo](s.w / EMU, s.h / EMU, s.fill || 'none', s.ln); }
-  if (!SVG_GEO[geo] || ['rect', 'ellipse', 'roundRect'].includes(geo)) {
+  if ((!SVG_GEO[geo] && geo !== 'cust') || ['rect', 'ellipse', 'roundRect'].includes(geo)) {
     if (s.fill) inn.style.background = s.fill;
     if (s.ln) { const lw = Math.max(1, s.ln.w / EMU); inn.style.border = `${lw}px ${s.ln.d && s.ln.d !== 'solid' ? (String(s.ln.d).includes('Dot') || s.ln.d === 'dot' ? 'dotted' : 'dashed') : 'solid'} ${s.ln.c}`; inn.style.margin = `-${lw / 2}px`; }
   }
@@ -4011,11 +4017,19 @@ function etatInstant(L, k){
     else if (e.c === 'mediacall') { if (/pause|stop/.test(e.cmd || '')) joue.delete(e.sp); else joue.add(e.sp); }
   }
   // vis[sp] = true → caché
+  // une forme d'un groupe suit aussi les animations du groupe : on combine ses propres effets et ceux de ses groupes
+  const H = new Map(), T = new Map(), F = new Map();
   for (const sp in L.els) for (const el of L.els[sp]) {
-    el.classList.toggle('cache', !L.edit && !!vis[sp]);
+    H.set(el, H.get(el) || !!vis[sp]);
+    if (mvT[sp]) { const q = T.get(el) || [0, 0]; T.set(el, [q[0] + mvT[sp][0], q[1] + mvT[sp][1]]); }
+    if (fixe[sp]) F.set(el, fixe[sp]);
+  }
+  for (const [el, h] of H) {
+    el.classList.toggle('cache', !L.edit && h);
     const inn = el.firstChild; inn.getAnimations().forEach(a => a.cancel()); el.getAnimations().forEach(a => a.cancel());
-    el.style.translate = mvT[sp] ? `${mvT[sp][0] * (L.W || 0)}px ${mvT[sp][1] * (L.H || 0)}px` : '';
-    inn.style.transform = fixe[sp] ? `scale(${fixe[sp][0]},${fixe[sp][1]})` : '';
+    const q = T.get(el), f = F.get(el);
+    el.style.translate = q ? `${q[0] * (L.W || 0)}px ${q[1] * (L.H || 0)}px` : '';
+    inn.style.transform = f ? `scale(${f[0]},${f[1]})` : '';
   }
   if (!L.edit) for (const e of puls) for (const el of cibles(L, e.sp)) animerEmph(el.firstChild, e);
   if (L.media) for (const sp of joue) for (const el of cibles(L, sp)) { const v = el.querySelector('video'); if (v && !v.dataset.joue) jouer(v); }
@@ -7553,7 +7567,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612141530',t0=Date.now(),vue=false;
+<script>(function(){var V='202612141630',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
