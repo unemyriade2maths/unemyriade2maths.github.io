@@ -5339,7 +5339,7 @@ function rendreFete(){ const el = $('#eFete'), f = D.live.fete; if (!el) return;
   animerPirogue(el); if (f.record || f.arrive || f.jet) confettis(el);
 }
 const rapidoId = c => niveauDe(c) ? 'rapido-' + niveauDe(c) : null;
-const rapidosDe = c => { const rj = deckRj(c); return rj ? [rj] : ((c && D.chap[rapidoId(c)]?.decks) || []); };
+const rapidosDe = c => { const rj = deckRj(c), L = ((c && D.chap[rapidoId(c)]?.decks) || []).slice().sort((a, b) => String(a.site || a.name).localeCompare(String(b.site || b.name), 'fr', {numeric:true})); return rj ? [rj, ...L] : L; }; // toutes les périodes, dans l'ordre : on peut en choisir une
 /* ---------- Rapido adaptatif : banque de questions, bonnes réponses comptées, les notions ratées reviennent plus souvent ---------- */
 const banqueDe = c => { const n = niveauDe(c); return ((n && D.chap['banque-' + n]?.decks) || []).filter(d => d.kind === 'pptx'); };
 const txtSl = s => s.shapes.filter(f => !f.decor && f.tx).map(f => f.tx.paras.map(q => q.runs.map(r => r.t || '').join('')).join(' ')).join(' ');
@@ -5653,7 +5653,7 @@ function afficherVu(){ // « Afficher en classe » depuis l'aperçu
 }
 function voir(page){ const d = deckVu(); if (!d) return; page = Math.max(1, Math.min(page, d.pages)); AP = !AP?.ext && page === (D.live.page || 1) ? null : {deck:d.id, page, ext:!!AP?.ext}; rendre(); }
 function voirPas(dl){ const d = deckVu(); if (!d) return; const i = diapoDe(d, AP ? AP.page : (D.live.page || 1)) + dl, n = d.ns ? d.ns.length : d.pages; if (i < 0 || i >= n) return; voir(debutDiapo(d, i)); }
-const nomCourt = n => { const m = String(n || '').match(/(s[ée]ance|rapido)\s*n?°?\s*(\d+)/i); return m ? (m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()).replace('Seance', 'Séance') + ' ' + m[2] : n; };
+const nomCourt = n => { const pe = String(n || '').match(/p[ée]riode\s*(\d)/i); if (pe) return 'Période ' + pe[1]; const m = String(n || '').match(/(s[ée]ance|rapido)\s*n?°?\s*(\d+)/i); return m ? (m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()).replace('Seance', 'Séance') + ' ' + m[2] : n; };
 function remplir(sel, html){ if (sel.dataset.h !== html) { sel.dataset.h = html; sel.innerHTML = html; } }
 function deckCourant(){ const c = cc(); return c && decksActifs(c).find(d => d.id === D.live.deck); }
 function noter(deckId, page){
@@ -7567,7 +7567,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612141630',t0=Date.now(),vue=false;
+<script>(function(){var V='202612141700',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
