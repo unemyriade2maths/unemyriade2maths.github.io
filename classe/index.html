@@ -3819,17 +3819,18 @@ function animations(doc){
         const e = kid(ep, 'cTn'), cls = att(e, 'presetClass'); if (!cls) continue;
         const sp = att(tous(e, 'spTgt')[0], 'spid'); if (!sp) continue;
         const bh = [...kid(e, 'childTnLst')?.children || []];
-        let dur = 0, rev = false, by = null, filt = null, cmd = null;
+        let dur = 0, rev = false, by = null, filt = null, cmd = null, mv = null;
         for (const b of bh) {
           const bc = chemin(b, 'cBhvr', 'cTn'); const dd = att(bc, 'dur'); if (dd && dd !== 'indefinite') dur = Math.max(dur, +dd);
           if (att(bc, 'autoRev') === '1') rev = true;
           if (b.localName === 'animScale') { const y = kid(b, 'by'); if (y) by = [nb(y, 'x', 1e5) / 1e5, nb(y, 'y', 1e5) / 1e5]; }
           if (b.localName === 'animEffect') filt = att(b, 'filter');
           if (b.localName === 'cmd') cmd = att(b, 'cmd');
+          if (b.localName === 'animMotion') { const q = (att(b, 'path') || '').match(/-?\d*\.?\d+(?:e-?\d+)?/gi); if (q && q.length >= 2) mv = [+q[q.length - 2], +q[q.length - 1]]; } // trajectoire : point d'arrivée, en fraction de la diapo
         }
         const rc = att(e, 'repeatCount'), rep = rc === 'indefinite' ? 'inf' : rc ? +rc / 1000 : 1;
         const st = t + d0 + delai(e);
-        effs.push({c: cls, p: nb(e, 'presetID'), su: nb(e, 'presetSubtype'), sp, nt: att(e, 'nodeType'), st, d: dur, rep, rev: rev || undefined, by, fi: filt || undefined, cmd: cmd || undefined});
+        effs.push({c: cls, p: nb(e, 'presetID'), su: nb(e, 'presetSubtype'), sp, nt: att(e, 'nodeType'), st, d: dur, rep, rev: rev || undefined, by, fi: filt || undefined, cmd: cmd || undefined, mv: mv || undefined});
         if (rep !== 'inf' && cls !== 'mediacall') fin = Math.max(fin, st + dur * rep * (rev ? 2 : 1));
       }
       t = fin;
@@ -4002,16 +4003,18 @@ function activerSon(){
 const LECT = new WeakMap();
 function cibles(L, sp){ return L.els[sp] || []; }
 function etatInstant(L, k){
-  const sl = L.sl, vis = {...sl.init}, puls = [], joue = new Set(), fixe = {};
+  const sl = L.sl, vis = {...sl.init}, puls = [], joue = new Set(), fixe = {}, mvT = {};
   for (let s = 0; s <= k; s++) for (const gi of sl.etats[s] || []) for (const e of sl.groups[gi].effs) {
     if (e.c === 'entr') vis[e.sp] = false; else if (e.c === 'exit') vis[e.sp] = true;
+    else if (e.c === 'path' && e.mv) { const q = mvT[e.sp] ||= [0, 0]; q[0] += e.mv[0]; q[1] += e.mv[1]; }
     else if (e.c === 'emph') { if (e.rep === 'inf') puls.push(e); else if (e.by && !e.rev) fixe[e.sp] = e.by; }
     else if (e.c === 'mediacall') { if (/pause|stop/.test(e.cmd || '')) joue.delete(e.sp); else joue.add(e.sp); }
   }
   // vis[sp] = true → caché
   for (const sp in L.els) for (const el of L.els[sp]) {
     el.classList.toggle('cache', !L.edit && !!vis[sp]);
-    const inn = el.firstChild; inn.getAnimations().forEach(a => a.cancel());
+    const inn = el.firstChild; inn.getAnimations().forEach(a => a.cancel()); el.getAnimations().forEach(a => a.cancel());
+    el.style.translate = mvT[sp] ? `${mvT[sp][0] * (L.W || 0)}px ${mvT[sp][1] * (L.H || 0)}px` : '';
     inn.style.transform = fixe[sp] ? `scale(${fixe[sp][0]},${fixe[sp][1]})` : '';
   }
   if (!L.edit) for (const e of puls) for (const el of cibles(L, e.sp)) animerEmph(el.firstChild, e);
@@ -4032,6 +4035,8 @@ function animerEtat(L, k){
         for (const el of cibles(L, e.sp)) {
           const inn = el.firstChild, d = Math.max(e.d, 1);
           if (e.c === 'entr') { el.classList.remove('cache'); const kf = entree(e, el); if (kf) inn.animate(kf, {duration: d, easing: 'ease-out'}); }
+          else if (e.c === 'path' && e.mv) { const c0 = (el.style.translate || '0px 0px').split(' ').map(parseFloat), x0 = c0[0] || 0, y0 = c0[1] || 0, x1 = x0 + e.mv[0] * (L.W || 0), y1 = y0 + e.mv[1] * (L.H || 0);
+            el.style.translate = `${x1}px ${y1}px`; el.animate([{translate: `${x0}px ${y0}px`}, {translate: `${x1}px ${y1}px`}], {duration: d, easing: 'ease-in-out'}); }
           else if (e.c === 'exit') { const kf = sortie(e); if (kf && d > 5) inn.animate(kf, {duration: d, easing: 'ease-in'}).finished.then(() => el.classList.add('cache')).catch(() => {}); else el.classList.add('cache'); }
           else if (e.c === 'emph') animerEmph(inn, e);
           else if (e.c === 'mediacall' && L.media) { const v = el.querySelector('video'); if (v) { if (/pause|stop/.test(e.cmd || '')) v.pause(); else jouer(v); } }
@@ -4075,7 +4080,7 @@ async function afficherPptx(host, boite, d, page, opt = {}){
   const root = document.createElement('div'); root.className = 'slroot';
   Object.assign(root.style, {width: pxE(m.W), height: pxE(m.H), transform: `scale(${sc})`});
   if (typeof sl.bg === 'string') root.style.background = sl.bg; else if (sl.bg?.img) urlMedia(m, sl.bg.img).then(u => { root.style.background = `center/cover url("${u}")`; });
-  L = {cle, root, sl, els: {}, timers: [], k, media: !!opt.media, edit: !!opt.edit, i};
+  L = {cle, root, sl, els: {}, timers: [], k, media: !!opt.media, edit: !!opt.edit, i, W: m.W / EMU, H: m.H / EMU};
   for (const s of sl.shapes) {
     const el = elForme(s, m, opt), e = ed[s.id];
     if (e) {
@@ -7548,7 +7553,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612141400',t0=Date.now(),vue=false;
+<script>(function(){var V='202612141530',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
