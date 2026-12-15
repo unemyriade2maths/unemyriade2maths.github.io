@@ -602,6 +602,15 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 .fc-v{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden}.fc-v svg{width:100%;height:100%}.fc-c span{font:800 clamp(14px,1.5vw,22px) Nunito,sans-serif;color:#445;text-align:center}.fc-c b{font:900 clamp(26px,3.4vw,52px) Nunito,sans-serif;color:var(--c)}
 .fc-in>p{margin:0;font:800 clamp(16px,1.9vw,28px) Nunito,sans-serif;color:#2C3440}
 
+/* annonces de fin d'heure : discrètes, en haut à droite */
+.e-ann{top:2%;left:auto;right:2%;transform:none;gap:10px;border-width:3px;border-radius:16px;padding:8px 16px;max-width:40%;box-shadow:0 8px 22px rgba(0,0,0,.25);animation:annIn2 .5s cubic-bezier(.2,1.4,.4,1)}
+.e-ann>span{font-size:clamp(22px,2.6vw,38px)}.e-ann b{font-size:clamp(16px,1.9vw,28px)}.e-ann small{font-size:clamp(12px,1.2vw,18px)}
+@keyframes annIn2{from{transform:translateY(-140%)}to{transform:none}}
+#eFinAvant{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);z-index:36;background:#FFF4E5;border:3px solid #F28C28;border-radius:999px;padding:8px 22px;font:800 clamp(15px,1.6vw,24px) Nunito,sans-serif;color:#8A4B00;box-shadow:0 8px 22px rgba(0,0,0,.2);white-space:nowrap}#eFinAvant[hidden]{display:none}#eFinAvant b{color:#C25E00}
+/* plein écran : bandes du haut réduites */
+html:fullscreen .e-top{padding-block:2px;gap:10px}html:fullscreen .e-top .btn{min-height:24px;padding:0 8px;font-size:12px}html:fullscreen #eClasse{font-size:18px;padding:3px 12px 1px}html:fullscreen .e-top .logo{font-size:15px}html:fullscreen #eHeure{font-size:13px}
+html:fullscreen .e-resp{padding:2px 8px;gap:4px}html:fullscreen .e-resp::before{font-size:11px}html:fullscreen .er-c{padding:1px 8px 1px 2px}html:fullscreen .er-c i{width:18px;height:18px;font-size:12px}html:fullscreen .er-c b{font-size:12px}html:fullscreen .er-c small{font-size:9px}
+
 #eAccueil{position:absolute;inset:0;z-index:3;background:#F3F6FA;overflow:auto;border-radius:inherit}#eAccueil[hidden]{display:none}
 .ac{max-width:1500px;margin:0 auto;padding:22px 30px 40px;display:flex;flex-direction:column;gap:22px}
 .ac-h{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.ac-h h1{margin:0;font:900 clamp(30px,3.4vw,52px) Nunito,sans-serif;color:#1F3A5F}.ac-h p{margin:2px 0 0;font:800 clamp(15px,1.4vw,22px) Nunito,sans-serif;color:#5B6B80}
@@ -819,7 +828,7 @@ body.mini #eMascotte{display:none}
       <canvas id="eCv" hidden></canvas><div id="eSl" class="slhost" hidden></div><div id="eVid"></div>
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
-      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eNote" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
+      <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eFinAvant" hidden></div><div id="eNote" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
       <div id="eAccueil" hidden></div><div id="eNoir" hidden><p class="logo">Une myriade de <span>maths</span></p></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
@@ -4835,11 +4844,14 @@ function annoncerFinCours(c, cle){ try { if (localStorage.getItem(cle)) return; 
   arretCours(c, true);
   const S = D.prog['respSem_' + c.id], ab = absents(c.id); const Jc = respJobsCls(c.id); let L = (S && S.sem === semaineIso() ? S.a : []).filter(x => finJob(x.j) && x.n && Jc.includes(x.j));
   if (L.some(x => ab.has(x.n))) { attribuerResp(c, false); L = D.prog['respSem_' + c.id].a.filter(x => finJob(x.j) && x.n && Jc.includes(x.j)); }
-  D.live.finCours = {t:Date.now(), cls:c.id, a:L}; save('app/live', D.live); bruit('cloche');
+  D.live.finCours = {t:Date.now() + FIN_AVANT, cls:c.id, a:L}; save('app/live', D.live); bruit('cloche');
   const dire = 'Le cours se termine bientôt. ' + (L.length ? L.map(x => `${prenom(x.n)}, ${phraseFin(x.j)}.`).join(' ') : 'On range la classe.') + ' Et tout le monde : regardez autour de vous et ramassez les papiers par terre. Puis on range ses affaires et on remet sa chaise.';
-  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(dire); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 1300); } }
-function rendreFinCours(){ const el = $('#eFinCours'), F = D.live.finCours; if (!el) return; const on = F && F.cls === cc()?.id && !F.vu && Date.now() - F.t < 120000; el.hidden = !on; if (!on) return;
-  if (el.dataset.t === String(F.t)) return; el.dataset.t = F.t; setTimeout(rendreFinCours, 120500);
+  if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(dire); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, FIN_AVANT + 600); } }
+const FIN_AVANT = 10000, FIN_DUREE = 40000; // avertissement 10 s avant, carte affichée 40 s
+function rendreFinCours(){ const el = $('#eFinCours'), av = $('#eFinAvant'), F = D.live.finCours; if (!el) return; const ok = F && F.cls === cc()?.id && !F.vu, dt = ok ? Date.now() - F.t : -1e9;
+  if (av) { const pre = ok && dt < 0 && dt > -FIN_AVANT - 5000; av.hidden = !pre; if (pre) { const n = Math.ceil(-dt / 1000); av.innerHTML = `🔔 Dans <b>${n} s</b> : les consignes de fin de cours s’affichent`; clearTimeout(rendreFinCours.p); rendreFinCours.p = setTimeout(rendreFinCours, 1000); } }
+  const on = ok && dt >= 0 && dt < FIN_DUREE; el.hidden = !on; if (!on) return;
+  if (el.dataset.t === String(F.t)) return; el.dataset.t = F.t; setTimeout(rendreFinCours, FIN_DUREE - dt + 300);
   el.innerHTML = `<div class="fc-in"><h2>🔔 Fin du cours</h2><div class="fc-g">${F.a.map((x, i) => `<div class="fc-c" style="--d:${i * 150}ms;--c:${GRCOUL[i % GRCOUL.length]}"><div class="fc-v">${sceneResp(x.j, prenom(x.n))}</div><span>${respIc(x.j)} ${esc(x.j)}</span><b>${esc(prenom(x.n))}</b></div>`).join('')}<div class="fc-c" style="--d:${F.a.length * 150}ms;--c:#2E8B57"><div class="fc-v fc-vid"><video src="media/ramasser-papiers.mp4" autoplay muted loop playsinline></video></div><span>🧹 Je regarde autour de moi et je ramasse les papiers par terre</span><b>Tout le monde</b></div></div><p>Puis on range ses affaires et on remet sa chaise.</p></div>`; }
 function verifierFinHeure(){ if (vue === 'ecran' && !MINI && D.live.finDemande && D.live.finDemande !== verifierFinHeure.d && Date.now() - D.live.finDemande < 60000) { verifierFinHeure.d = D.live.finDemande; if (cc()) annoncerFinCours(cc(), 'fin|manuel|' + D.live.finDemande); }
   if (vue !== 'ecran' || MINI || D.cfg?.annonces === false) return; const c = cc(), fin = finSeance(c); if (!fin) return;
@@ -4852,8 +4864,8 @@ function verifierFinHeure(){ if (vue === 'ecran' && !MINI && D.live.finDemande &
   if (reste <= 3.05) return;
   if (reste <= 5.05) annoncer('Il reste 5 minutes', 'Place aux questions flash, à l’oral !', 'Il reste cinq minutes. On range les cahiers : place aux questions flash, à l’oral !', cle('c5'));
   else if (reste <= 10.05) annoncer('Il reste 10 minutes', 'On termine l’exercice en cours.', 'Il reste dix minutes. On termine l’exercice en cours.', cle('c10')); }
-function rendreAnnonce(){ const el = $('#eAnnonce'), A = D.live.annonce; if (!el) return; const on = A && Date.now() - A.t < 15000; el.hidden = !on; if (!on) return;
-  if (el.dataset.t !== String(A.t)) { el.dataset.t = A.t; el.innerHTML = `<span>⏰</span><div><b>${esc(A.titre)}</b><small>${esc(A.sous)}</small></div>`; setTimeout(rendreAnnonce, 15200); } }
+function rendreAnnonce(){ const el = $('#eAnnonce'), A = D.live.annonce; if (!el) return; const on = A && Date.now() - A.t < 8000; el.hidden = !on; if (!on) return;
+  if (el.dataset.t !== String(A.t)) { el.dataset.t = A.t; el.innerHTML = `<span>⏰</span><div><b>${esc(A.titre)}</b><small>${esc(A.sous)}</small></div>`; setTimeout(rendreAnnonce, 8200); } }
 
 /* ---------- Questions flash à l'oral (fin d'heure) ---------- */
 const nf = x => String(Math.round(x * 1000) / 1000).replace('.', ',').replace('-', '−');
@@ -7568,7 +7580,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612141800',t0=Date.now(),vue=false;
+<script>(function(){var V='202612150730',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
