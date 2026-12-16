@@ -7208,6 +7208,13 @@ function saisieBulletin(t){
 
 /* ---------------- Réglages ---------------- */
 let edit = null, editRendu = false;
+
+/* Échanger les élèves (liste, plan, groupes) entre deux classes, en deux appuis */
+const ECH_CH = ['students', 'layout', 'rows', 'cols', 'paire', 'groups'];
+document.addEventListener('click', e => { if (e.target.id !== 'rEchGo') return; const b = e.target, a = D.cls[editId], o = D.cls[$('#rEchCls')?.value]; if (!a || !o) return;
+  if (!b.dataset.ok) { b.dataset.ok = '1'; b.textContent = `Appuie encore : ${a.name} ⇄ ${o.name}`; b.classList.add('plein'); setTimeout(() => { if (b.isConnected) { delete b.dataset.ok; b.textContent = '⇄ Échanger les élèves et le plan'; b.classList.remove('plein'); } }, 4000); return; }
+  for (const k of ECH_CH) { const x = a[k], y = o[k]; if (y === undefined) delete a[k]; else a[k] = clone(y); if (x === undefined) delete o[k]; else o[k] = clone(x); }
+  save('cls/' + a.id, sansId(a)); save('cls/' + o.id, sansId(o)); editRendu = false; rendreReglages(); rendre(); toast(`Élèves échangés : ${a.name} ⇄ ${o.name}`); });
 function rendreReglages(){
   editRendu = true; const c = D.cls[editId];
   if (!c) { edit = null; $('#rEdit').innerHTML = `<div class="bloc"><p class="aide" style="font-size:15px">${classes().length ? 'Choisis une classe à modifier.' : 'Commence par créer ta première classe avec « + Nouvelle classe », ou récupère tes classes : <span class="btn mini plein file-btn">Restaurer mes classes (fichier)<input type="file" accept=".json" onchange="__restaurer(this.files[0]).catch(()=>toast(&#39;Fichier de sauvegarde non reconnu&#39;))"></span>'}</p></div>`; return; }
@@ -7228,6 +7235,7 @@ function rendreReglages(){
       <label class="champ">Élèves (prénom + initiale) — ligne 1 = place 1, ligne vide = place libre
       <textarea id="rEleves" placeholder="Léa M.&#10;Hugo T.&#10;&#10;Inès B.">${esc(eleves(edit).join('\n'))}</textarea></label>
       <p class="aide">La place 1 est en haut à gauche du plan, côté tableau ; on compte rangée par rangée.</p>
+      <div class="ligne-flex"><span class="aide">Élèves inversés avec une autre classe ?</span><select id="rEchCls" style="min-height:34px">${classes().filter(x => x.id !== c.id).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><button class="btn mini" id="rEchGo" type="button">⇄ Échanger les élèves et le plan</button></div>
       <label class="champ">Retenue proposée à partir de … bavardages<input type="number" id="rSeuil" min="1" max="10" value="${edit.seuil || 3}"></label>
       <label class="champ">Nom des séances en demi-groupe<input type="text" id="rGLabel" value="${esc(edit.groupLabel || '')}" placeholder="AP ou Groupe besoin"></label>
       <div class="champ">Répartition des demi-groupes<div id="rGroupes" class="panneau" style="gap:6px"></div></div>
@@ -7581,7 +7589,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612161702',t0=Date.now(),vue=false;
+<script>(function(){var V='202612161721',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
