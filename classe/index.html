@@ -611,6 +611,17 @@ body.vue-tel::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-ar
 html:fullscreen .e-top{padding-block:2px;gap:10px}html:fullscreen .e-top .btn{min-height:24px;padding:0 8px;font-size:12px}html:fullscreen #eClasse{font-size:18px;padding:3px 12px 1px}html:fullscreen .e-top .logo{font-size:15px}html:fullscreen #eHeure{font-size:13px}
 html:fullscreen .e-resp{padding:2px 8px;gap:4px}html:fullscreen .e-resp::before{font-size:11px}html:fullscreen .er-c{padding:1px 8px 1px 2px}html:fullscreen .er-c i{width:18px;height:18px;font-size:12px}html:fullscreen .er-c b{font-size:12px}html:fullscreen .er-c small{font-size:9px}
 
+/* Fin du cours en version discrète : un panneau en bas à droite, la diapo reste visible */
+#eFinCours{inset:auto 1.5% 2% auto;width:min(46%,760px);background:none;display:block;pointer-events:none}
+#eFinCours .fc-in{width:100%;gap:6px;background:rgba(255,255,255,.97);border:3px solid #F28C28;border-radius:18px;padding:8px 10px;box-shadow:0 10px 28px rgba(0,0,0,.25);animation:annIn2 .5s cubic-bezier(.2,1.2,.4,1)}
+#eFinCours .fc-in h2{font-size:clamp(16px,1.6vw,24px)}
+#eFinCours .fc-g{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
+#eFinCours .fc-c{border-width:2px;border-radius:12px;padding:4px;gap:2px;box-shadow:none}
+#eFinCours .fc-v{border-radius:8px}
+#eFinCours .fc-c span{font-size:clamp(10px,.8vw,13px);line-height:1.15}
+#eFinCours .fc-c b{font-size:clamp(13px,1.2vw,18px)}
+#eFinCours .fc-in>p{font-size:clamp(11px,1vw,15px)}
+
 #eAccueil{position:absolute;inset:0;z-index:3;background:#F3F6FA;overflow:auto;border-radius:inherit}#eAccueil[hidden]{display:none}
 .ac{max-width:1500px;margin:0 auto;padding:22px 30px 40px;display:flex;flex-direction:column;gap:22px}
 .ac-h{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.ac-h h1{margin:0;font:900 clamp(30px,3.4vw,52px) Nunito,sans-serif;color:#1F3A5F}.ac-h p{margin:2px 0 0;font:800 clamp(15px,1.4vw,22px) Nunito,sans-serif;color:#5B6B80}
@@ -7595,7 +7606,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612170815',t0=Date.now(),vue=false;
+<script>(function(){var V='202612170900',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
