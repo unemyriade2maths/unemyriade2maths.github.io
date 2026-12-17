@@ -622,6 +622,13 @@ html:fullscreen .e-resp{padding:2px 8px;gap:4px}html:fullscreen .e-resp::before{
 #eFinCours .fc-c b{font-size:clamp(13px,1.2vw,18px)}
 #eFinCours .fc-in>p{font-size:clamp(11px,1vw,15px)}
 
+.fe-liste{display:flex;flex-wrap:wrap;gap:6px;max-height:42vh;overflow:auto;padding:2px}
+.fe-el{display:flex;flex-direction:column;align-items:flex-start;border:2px solid #CFD8DC;background:#fff;border-radius:10px;padding:5px 10px;font:800 14px Nunito,sans-serif;color:#26304A;cursor:pointer;min-width:96px}
+.fe-el small{font-weight:700;font-size:11px;color:#7A8591}.fe-el.libre{border-color:#2E8B57;background:#EEF8F1}.fe-el.libre small{color:#2E8B57}
+.fe-el.pris{opacity:.75}.fe-el.ici{border-color:#1F6F3D;background:#1F6F3D;color:#fff}.fe-el.ici small{color:#DDEFE3}
+.fe-alerte{margin-top:8px;background:#FFF4E5;border:2px solid #F28C28;border-radius:12px;padding:8px 10px;font:700 14px Nunito,sans-serif;color:#8A4B00;display:flex;flex-direction:column;gap:6px}
+.place.double{outline:3px solid #E85D5D;outline-offset:-3px;background:#FDECEC}.plan-doublon{color:#C62828}
+
 #eAccueil{position:absolute;inset:0;z-index:3;background:#F3F6FA;overflow:auto;border-radius:inherit}#eAccueil[hidden]{display:none}
 .ac{max-width:1500px;margin:0 auto;padding:22px 30px 40px;display:flex;flex-direction:column;gap:22px}
 .ac-h{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.ac-h h1{margin:0;font:900 clamp(30px,3.4vw,52px) Nunito,sans-serif;color:#1F3A5F}.ac-h p{margin:2px 0 0;font:800 clamp(15px,1.4vw,22px) Nunito,sans-serif;color:#5B6B80}
@@ -6514,21 +6521,28 @@ function rendrePlan(){
   $('#planEdit').classList.toggle('plein', planEdition);
   $('#planEcran2').textContent = D.live.showPlan ? 'Retirer le plan' : 'Plan au tableau';
   $('#planEcran').textContent = D.live.showPlan ? 'Retirer le plan de l’écran' : 'Plan sur l’écran';
-  $('#planAide').textContent = !planEdition ? '' : planSel ? `Place ${planSel} choisie : touche sa nouvelle place, ou un autre élève pour les échanger.`
-    : 'Touche un élève puis sa nouvelle place. Place libre : ajouter un élève. Deux fois le même élève : le modifier.';
+  const DB = doublons(c);
+  $('#planAide').innerHTML = DB.length ? `<b class="plan-doublon">⚠ Placé deux fois : ${DB.map(([n, P]) => `${esc(n)} (places ${P.join(' et ')})`).join(' · ')}</b>`
+    : !planEdition ? '' : 'Touche une table, puis l’élève à y asseoir.';
   plan.style.gridTemplateColumns = c.paire ? Array.from({length:C}, (_, k) => k % 2 && k < C - 1 ? 'minmax(0,1fr) 8px' : 'minmax(0,1fr)').join(' ') : `repeat(${C}, minmax(0,1fr))`;
   plan.innerHTML = h;
+  for (const [, P] of DB) for (const q of P) plan.querySelector(`[data-place="${q}"]`)?.classList.add('double');
 }
 
 let planEdition = false, planSel = null, ficheMode = 'eleve', feGroupe = null;
 function majEleves(c, fn){
-  const el = [...(c.students || [])], n = nbPlaces(c); while (el.length < n) el.push('');
+  memoRoster(c); const el = [...(c.students || [])], n = nbPlaces(c); while (el.length < n) el.push('');
   fn(el); while (el.length && !String(el[el.length - 1]).trim()) el.pop();
   c.students = el; save('cls/' + c.id, sansId(c)); rendre();
 }
+/* Liste de la classe : tous les élèves déjà connus (placés ou non) */
+const rosterDe = c => [...new Set([...(c.roster || []), ...eleves(c)].map(x => String(x || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+const placesDe = (c, nom) => eleves(c).map((x, i) => String(x || '').trim() === nom ? i + 1 : 0).filter(Boolean);
+const doublons = c => rosterDe(c).map(n => [n, placesDe(c, n)]).filter(([, P]) => P.length > 1);
+function memoRoster(c){ const R = rosterDe(c); if (JSON.stringify(R) !== JSON.stringify(c.roster || [])) c.roster = R; }
 function clicEdition(p){
-  const c = cc(), nom = (eleves(c)[p - 1] || '').trim();
-  if (planSel == null) { if (nom) { planSel = p; rendre(); } else ouvrirEdition(p); return; }
+  const c = cc();
+  if (planSel == null) { ouvrirEdition(p); return; }
   if (planSel === p) { planSel = null; rendre(); ouvrirEdition(p); return; }
   const a = planSel, na = (eleves(c)[a - 1] || '').trim(); planSel = null;
   majEleves(c, el => { [el[a - 1], el[p - 1]] = [el[p - 1] || '', el[a - 1]]; });
@@ -6539,10 +6553,12 @@ function ouvrirEdition(p){ ficheMode = 'edit'; fichePlace = p; const c = cc(); f
 function rendreEdition(){
   const c = cc(), p = fichePlace, nom = (eleves(c)[p - 1] || '').trim();
   $('#fiche').innerHTML = `<div class="f-tete"><span class="num">${p}</span><strong>${nom ? 'Modifier l’élève' : 'Place libre'}</strong><button class="btn mini" data-fe="fermer" type="button">Fermer</button></div>
-    <label class="champ" style="margin-top:12px">Prénom + initiale<input type="text" id="feNom" value="${esc(nom)}" placeholder="Ex. Léa M."></label>
+    <p class="aide" style="margin:10px 0 4px">Touche l’élève à asseoir à cette table :</p>
+    <div class="fe-liste">${rosterDe(c).map(n => { const P = placesDe(c, n); return `<button class="fe-el${n === nom ? ' ici' : P.length ? ' pris' : ' libre'}" data-fe="el" data-nom="${esc(n)}" type="button">${esc(n)}<small>${n === nom ? 'ici' : P.length ? 'place ' + P.join(', ') : 'pas placé'}</small></button>`; }).join('') || '<span class="aide">Aucun élève encore : écris un prénom ci-dessous.</span>'}</div>
+    <div id="feConf"></div>
+    <label class="champ" style="margin-top:12px">Ou un nouvel élève (prénom + initiale)<input type="text" id="feNom" value="${esc(nom)}" placeholder="Ex. Léa M."></label>
     ${aGroupes(c) ? `<div class="ligne-flex" style="margin-top:10px"><span class="aide">Demi-groupe :</span>${['1', '2'].map(x => `<button class="puce" data-fe="g" data-g="${x}" aria-pressed="${feGroupe === x}" type="button">G${x}</button>`).join('')}</div>` : ''}
     <div class="f-bas"><button class="btn plein" data-fe="ok" type="button">Enregistrer</button>${nom ? '<button class="btn danger" data-fe="retirer" type="button">Libérer la place</button>' : ''}</div>`;
-  setTimeout(() => $('#feNom')?.focus(), 60);
 }
 function actionEdition(b){
   const c = cc(), p = fichePlace, ancien = (eleves(c)[p - 1] || '').trim(), a = b.dataset.fe;
@@ -6550,8 +6566,17 @@ function actionEdition(b){
   if (a === 'g') { feGroupe = feGroupe === b.dataset.g ? null : b.dataset.g; $$('#fiche [data-fe=g]').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === feGroupe)); return; }
   c.groups ??= {};
   if (a === 'retirer') return deuxFois(b, 'Confirmer', () => { delete c.groups[ancien]; majEleves(c, el => { el[p - 1] = ''; }); toast(ancien + ' retiré(e) du plan'); fermerFiche(); });
+  if (a === 'el' || a === 'dep' || a === 'deux') { const nom = b.dataset.nom, P = placesDe(c, nom).filter(x => x !== p);
+    if (nom === ancien) return fermerFiche();
+    if (a === 'el' && P.length) { $('#feConf').innerHTML = `<div class="fe-alerte"><span>⚠ <b>${esc(nom)}</b> est déjà à la place ${P.join(', ')}.</span><div class="ligne-flex"><button class="btn mini plein" data-fe="dep" data-nom="${esc(nom)}" type="button">Le déplacer ici</button><button class="btn mini" data-fe="deux" data-nom="${esc(nom)}" type="button">Le mettre aux deux places</button></div></div>`; return; }
+    if (ancien) delete c.groups[ancien];
+    majEleves(c, el => { if (a === 'dep') { for (const q of P) el[q - 1] = ''; if (ancien && P[0]) el[P[0] - 1] = ancien; } el[p - 1] = nom; });
+    if (a === 'dep' && ancien && P[0]) toast(`${nom} · place ${p} — ${ancien} va à la place ${P[0]}`);
+    else if (a === 'deux') toast(`⚠ ${nom} est maintenant à deux places : ${[...P, p].sort((x, y) => x - y).join(' et ')}`);
+    else toast(nom + ' · place ' + p);
+    return fermerFiche(); }
   if (a === 'ok') {
-    const nom = $('#feNom').value.trim(); if (!nom) return toast('Écris le prénom et l’initiale.');
+    const nom = $('#feNom').value.trim(); if (!nom) return toast('Touche un élève de la liste, ou écris un prénom.');
     if (eleves(c).some((x, i) => i !== p - 1 && (x || '').trim() === nom)) return toast(nom + ' est déjà dans le plan.');
     if (ancien && ancien !== nom) { delete c.groups[ancien];
       const st = D.stats[c.id]; if (st?.c?.[ancien]) { st.c[nom] = st.c[ancien]; delete st.c[ancien]; save('stats/' + c.id, st); } }
@@ -7606,7 +7631,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612170900',t0=Date.now(),vue=false;
+<script>(function(){var V='202612170917',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
