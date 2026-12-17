@@ -12,7 +12,7 @@
 <title>Myriade en classe</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <style>
 /* Charte du site « Une myriade de maths » : vert sapin + orange, Baloo 2 (titres) + Nunito (texte), cartes crème bordées d'orange. Écran = diapo + colonne d'infos ; téléphone = télécommande à onglets. */
 :root{--c-num:#0070C0;--c-den:#00A04F;--c-coef:#C00000;--c-op:#F28C28;--c-part:#9DCF78;
@@ -847,7 +847,7 @@ body.mini #eMascotte{display:none}
 
 <!-- ============ Télécommande ============ -->
 <section id="tel" data-onglet="classe" hidden>
-  <div class="t-haut"><p class="logo">Une myriade de <span>maths</span></p><span class="sp"></span><small id="tHeure"></small><button class="btn mini plein" id="tInstall" type="button" hidden>⬇ Installer</button><button class="btn mini" id="tQR" type="button" hidden>📱 Connecter mon téléphone</button><button class="btn mini" id="tPiloter" type="button" hidden>🔗 Piloter mon ordinateur</button><span id="tPilote" class="pilote-pill" hidden>📱 Tu pilotes l’ordinateur <button type="button" id="tPiloteFin">Quitter</button></span><button class="btn mini" id="tChanger" type="button" title="Changer d’appareil">⇄</button></div>
+  <div class="t-haut"><p class="logo">Une myriade de <span>maths</span></p><span class="sp"></span><small id="tHeure"></small><button class="btn mini plein" id="tInstall" type="button" hidden>⬇ Installer</button><button class="btn mini" id="tEcranFen" type="button" title="Ouvre l’écran de classe dans une deuxième fenêtre, sur le vidéoprojecteur">🖥 Écran de classe</button><button class="btn mini" id="tQR" type="button" hidden>📱 Connecter mon téléphone</button><button class="btn mini" id="tPiloter" type="button" hidden>🔗 Piloter mon ordinateur</button><span id="tPilote" class="pilote-pill" hidden>📱 Tu pilotes l’ordinateur <button type="button" id="tPiloteFin">Quitter</button></span><button class="btn mini" id="tChanger" type="button" title="Changer d’appareil">⇄</button></div>
   <nav class="onglets" role="tablist">
     <button role="tab" data-onglet="classe" aria-selected="true" type="button">Classe</button>
     <button role="tab" data-onglet="plan" aria-selected="false" type="button">Plan</button>
@@ -4333,6 +4333,12 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   else if (b.id === 'e2Ouvrir') { ouvrirE2Ici(); return; }
   else if (b.id === 'e2Tele') { brancherTele(); return; }
   save('app/live', D.live); rendre(); });
+async function ouvrirEcranFenetre(){ const url = location.pathname + location.search.replace(/[?&]pilote=[^&]*/, '') + '#ecran';
+  let feat = 'popup,width=1280,height=720', autre = false;
+  try { if (window.getScreenDetails) { const S = await getScreenDetails(), x = S.screens.find(y => y !== S.currentScreen); if (x) { autre = true; feat = `popup,left=${x.availLeft},top=${x.availTop},width=${x.availWidth},height=${x.availHeight}`; } } } catch (x) {}
+  const w = window.open(url, 'myriadeEcran', feat); if (!w) return toast('Autorise les fenêtres pop-up pour ce site, puis recommence.');
+  toast(autre ? 'Écran de classe ouvert sur le vidéoprojecteur : clique dedans puis « Plein écran ».' : 'Écran de classe ouvert : glisse la fenêtre sur le vidéoprojecteur, puis « Plein écran ».'); }
+document.addEventListener('click', e => { if (e.target.closest?.('#tEcranFen')) ouvrirEcranFenetre(); });
 async function ouvrirE2Ici(){ const url = location.pathname + location.search.replace(/[?&]pilote=[^&]*/, '') + '#ecran2';
   let feat = 'popup,width=1280,height=720';
   try { if (window.getScreenDetails) { const S = await getScreenDetails(), autre = S.screens.find(x => x !== S.currentScreen); if (autre) feat = `popup,left=${autre.availLeft},top=${autre.availTop},width=${autre.availWidth},height=${autre.availHeight}`; } } catch (x) {}
@@ -7589,7 +7595,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612161721',t0=Date.now(),vue=false;
+<script>(function(){var V='202612170815',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
