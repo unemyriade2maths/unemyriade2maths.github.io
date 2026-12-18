@@ -629,6 +629,8 @@ html:fullscreen .e-resp{padding:2px 8px;gap:4px}html:fullscreen .e-resp::before{
 .fe-alerte{margin-top:8px;background:#FFF4E5;border:2px solid #F28C28;border-radius:12px;padding:8px 10px;font:700 14px Nunito,sans-serif;color:#8A4B00;display:flex;flex-direction:column;gap:6px}
 .place.double{outline:3px solid #E85D5D;outline-offset:-3px;background:#FDECEC}.plan-doublon{color:#C62828}
 
+.micro-alerte{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;background:#FFF4E5;border:3px solid #F28C28;border-radius:999px;padding:6px 14px;font:800 15px Nunito,sans-serif;color:#8A4B00;cursor:pointer;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.2)}.micro-alerte[hidden]{display:none}
+#eForet .micro-alerte{bottom:auto;top:12px}
 #eAccueil{position:absolute;inset:0;z-index:3;background:#F3F6FA;overflow:auto;border-radius:inherit}#eAccueil[hidden]{display:none}
 .ac{max-width:1500px;margin:0 auto;padding:22px 30px 40px;display:flex;flex-direction:column;gap:22px}
 .ac-h{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.ac-h h1{margin:0;font:900 clamp(30px,3.4vw,52px) Nunito,sans-serif;color:#1F3A5F}.ac-h p{margin:2px 0 0;font:800 clamp(15px,1.4vw,22px) Nunito,sans-serif;color:#5B6B80}
@@ -4173,15 +4175,25 @@ async function micro(actif){
       CALME.stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
       CALME.ctx = new AudioContext(); CALME.an = CALME.ctx.createAnalyser(); CALME.an.fftSize = 1024;
       CALME.ctx.createMediaStreamSource(CALME.stream).connect(CALME.an); CALME.buf = new Float32Array(1024);
-      Object.assign(CALME, {on:true, t:performance.now(), calme:0, reveil:performance.now(), nb:0});
-      requestAnimationFrame(boucleCalme);
-    } catch (e) { toast(window.__reseau ? 'Micro refusé : autorise le micro pour cette fenêtre.' : 'Micro indisponible : clique sur le cadenas à gauche de l’adresse et autorise le micro.'); }
+      Object.assign(CALME, {on:true, t:performance.now(), calme:0, reveil:performance.now(), nb:0, err:''});
+      // le navigateur « endort » le son tant qu'on n'a pas cliqué dans la fenêtre : on le réveille au premier clic
+      if (CALME.ctx.state !== 'running') CALME.ctx.resume().catch(() => {});
+      clearInterval(CALME.iv); CALME.iv = setInterval(() => boucleCalme(performance.now()), 100); // marche aussi si la fenêtre n'a pas le focus
+    } catch (e) { CALME.err = e?.name || 'err'; toast(window.__reseau ? 'Micro refusé : autorise le micro pour cette fenêtre.' : 'Micro indisponible : clique sur le cadenas à gauche de l’adresse et autorise le micro.'); }
     CALME.attente = false;
-  } else if (!actif && CALME.on) { CALME.on = false; CALME.stream.getTracks().forEach(t => t.stop()); CALME.ctx.close(); }
+  } else if (!actif && CALME.on) { CALME.on = false; clearInterval(CALME.iv); CALME.stream.getTracks().forEach(t => t.stop()); CALME.ctx.close(); }
+  majMicroAlerte();
 }
+function micoOk(){ return CALME.on && CALME.ctx?.state === 'running'; }
+function majMicroAlerte(){ const m = $('#eMascotte'), f = $('#eForet'); const pb = !MINI && !CALME.attente && ((CALME.on && CALME.ctx?.state !== 'running') || (!CALME.on && CALME.err));
+  for (const el of [m, f]) { if (!el) continue; let a = el.querySelector('.micro-alerte'); if (!a) { a = document.createElement('button'); a.type = 'button'; a.className = 'micro-alerte'; el.append(a); }
+    a.hidden = !pb; a.textContent = CALME.err ? '🎤 Micro bloqué : clique ici, puis autorise le micro' : '🎤 Clique ici pour allumer le micro'; } }
+function reveillerMicro(){ if (CALME.on && CALME.ctx?.state !== 'running') CALME.ctx.resume().then(majMicroAlerte).catch(() => {});
+  else if (!CALME.on && CALME.err) { CALME.err = ''; const o = D.live.outils || {}; micro(!!(o.foret || o.mascotte !== false)); } }
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, reveillerMicro, true));
 function boucleCalme(now){
   if (!CALME.on) return;
-  const o = D.live.outils || {}, seuil = o.seuil || 60, pas = (o.pas || 1) * 60000;
+  const o = D.live.outils || {}, seuil = o.seuil || 45, pas = (o.pas || 1) * 60000;
   CALME.an.getFloatTimeDomainData(CALME.buf); let s = 0; for (const v of CALME.buf) s += v * v;
   const lvl = Math.max(0, Math.min(100, (20 * Math.log10(Math.sqrt(s / CALME.buf.length) + 1e-9) + 60) * 2));
   CALME.sm = CALME.sm * .9 + lvl * .1;
@@ -4196,8 +4208,7 @@ function boucleCalme(now){
     if (CALME.tot >= 60000 && !MINI && cc()) { CALME.tot -= 60000; const R = rec(cc().id), avant = Math.floor(R.cm / MIN_ANIMAL); R.cm++; if (Math.floor(R.cm / MIN_ANIMAL) > avant && avant < ANIMAUX.length) gagnerCarte(R); save('app/prog', D.prog); }
     if (CALME.acc >= pas && CALME.nb < ANIMAUX.length) { CALME.nb++; CALME.acc = 0; } // un animal de plus
   }
-  peindreCalme(seuil);
-  requestAnimationFrame(boucleCalme);
+  peindreCalme(seuil); if ((CALME.k = (CALME.k || 0) + 1) % 10 === 0) majMicroAlerte();
 }
 function peindreCalme(seuil){
   const pct = Math.round(CALME.sm), col = CALME.sm >= seuil ? 'var(--rouge)' : CALME.sm >= seuil * .8 ? 'var(--orange)' : 'var(--vert-moyen)';
@@ -4500,7 +4511,7 @@ function rendreOutilsTel(){
     ouv.innerHTML = L.length ? `<div class="ou-reg-t"><b>Au tableau, à régler</b><button class="btn mini danger" id="oFlotRaz" type="button">Tout retirer</button></div><div class="ou-regs">${L.map(f => `<div class="ou-reg" data-fid="${f.id}"><div class="ou-apercu fl-${f.type}" style="aspect-ratio:${(f.w * 16 / f.h / 9).toFixed(3)}">${partsFlot(f).objet}</div><div class="ou-reg-c"><div class="ou-reg-h">${ICO[f.type]}<b>${FLOT[f.type].t}</b><span class="sp"></span><button class="ou-x" data-ofx="${f.id}" type="button" aria-label="Retirer du tableau">✕</button></div><div class="fl-barre">${partsFlot(f).barre || '<span class="aide">On agit directement sur l’écran.</span>'}</div><div class="ou-taille">Taille <button class="fl-b" data-ftaille="-1" type="button">−</button><button class="fl-b" data-ftaille="1" type="button">+</button></div></div></div>`).join('')}</div>` : ''; }
   $('#oCalme').innerHTML = `
     <div class="duo"><button class="btn${o.foret ? ' plein' : ''}" data-ou="foret" type="button">🌳 Forêt de Guyane${o.foret ? ' · affichée' : ''}</button><button class="btn${o.mascotte !== false ? ' plein' : ''}" data-ou="mascotte" type="button">🦥 Paresseux${o.mascotte !== false ? ' · affiché' : ''}</button></div>
-    <label class="champ">Seuil de bruit : <b id="oSeuilV">${o.seuil || 60}</b><input type="range" id="oSeuil" min="20" max="95" value="${o.seuil || 60}"></label>
+    <label class="champ">Seuil de bruit : <b id="oSeuilV">${o.seuil || 45}</b><input type="range" id="oSeuil" min="20" max="95" value="${o.seuil || 45}"></label>
     <label class="champ">Un animal de plus toutes les<select id="oPas">${[0.5, 1, 2, 3, 5].map(m => `<option value="${m}"${(o.pas || 1) == m ? ' selected' : ''}>${m === 0.5 ? '30 secondes' : m + ' minute' + (m > 1 ? 's' : '')} de calme</option>`).join('')}</select></label>
     <p class="aide">Le micro de l’ordinateur mesure le bruit (rien n’est enregistré). Trop de bruit : le paresseux se réveille, le compteur repart à zéro et 2 animaux se cachent.</p>`;
   rendreTriTel();
@@ -7631,7 +7642,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612170917',t0=Date.now(),vue=false;
+<script>(function(){var V='202612180626',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
