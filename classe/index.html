@@ -5253,7 +5253,7 @@ function abonner(){
 const modeDe = () => D.live.mode || 'cours';
 const posKey = (cls, m) => (!m || m === 'cours') ? cls : cls + '_' + m;
 const decksDe = (c, m) => (!m || m === 'cours') ? (niveauDe(c) ? (D.chap[chapCourant(c)]?.decks || []) : (c.decks || [])) : (() => { const n = niveauDe(c), a = n && apCourant(n), I = (n && D.chap['interro-' + n]?.decks) || []; // AP : les interrogations du site sont toujours à la fin
-  const base = (a && D.chap[a]?.decks?.length) ? D.chap[a].decks : (n && D.chap['ap-' + n]?.decks?.length) ? D.chap['ap-' + n].decks : (c.decksG || []); return I.length ? [...base, ...I] : base; })();
+  const base = (a && D.chap[a]?.decks?.length) ? D.chap[a].decks : (n && D.chap['ap-' + n]?.decks?.length) ? D.chap['ap-' + n].decks : (c.decksG || []); return I.length && base !== I ? [...base, ...I] : base; })();
 const modeLabel = (c, m) => (!m || m === 'cours') ? 'Classe entière' : `${c.groupLabel || 'Groupe'} G${m.slice(1)}`;
 const aGroupes = c => (c.schedule || []).some(s => s.grp) || Object.keys(c.groups || {}).length > 0;
 function dansGroupe(c, nom){ const m = modeDe(); if (m === 'cours') return true; const G = c.groups || {}; if (!Object.keys(G).length) return true; return G[nom] === m.slice(1); }
@@ -5995,7 +5995,7 @@ function fabriquerAP(n){ const auto = apAuto(n), perso = apListe(n).filter(x => 
   D.prog['apl_' + n] = L; save('app/prog', D.prog); }
 function apSous(n, x){ if (!x.k) return ''; const c = progDe(n).find(y => y.id === x.avant); return (x.k === 'C' ? '📐 Construction' : '🔁 Remédiation') + (c ? ' · avant « ' + c.t + ' »' : ''); }
 
-const apCourant = n => { const L = apListe(n), c = D.prog?.['apc_' + n]; if (L.some(x => x.id === c)) return c;
+const apCourant = n => { const L = apListe(n), c = D.prog?.['apc_' + n]; if (L.some(x => x.id === c) || (c === 'interro-' + n && D.chap[c]?.decks?.length)) return c;
   const P = progDe(n), ic = P.findIndex(x => x.id === chapNiv(n)), suiv = L.find(x => x.avant && P.findIndex(y => y.id === x.avant) >= ic); return (ic >= 0 && suiv ? suiv.id : L[0]?.id) || null; };
 function lienDe(ch){ return [...(ch?.liens || []), ...(ch?.lien ? [{t:'Lien', u:ch.lien}] : [])]; }
 function accordeon(id, titre, num, sous, opt = {}){
@@ -6004,12 +6004,13 @@ function accordeon(id, titre, num, sous, opt = {}){
   let h = `<div class="acc ${opt.pc || 'pc1'}${ouvert ? ' ouvert' : ''}${opt.cours ? ' cours' : ''}"><button class="acc-t" data-chap="${esc(id)}" type="button"><span class="num"${opt.couleur ? ` style="${opt.couleur}"` : ''}>${num}</span><span class="t">${esc(titre)}${sous ? `<br><small>${esc(sous)}</small>` : ''}</span>${info ? `<small class="acc-nb">${info}</small>` : ''}<span class="acc-fl" aria-hidden="true">›</span></button>`;
   if (ouvert) {
     h += `<div class="acc-c">
-      <div class="acc-s"><b>${opt.rapido ? '⚡ Diapos Rapido' : '📘 Séances (PowerPoint)'}</b><ul>${d.map((x, i) => `<li><span>${esc(x.name)}</span><small>${nbDiapos(x)} diapos</small>
+      <div class="acc-s"><b>${opt.rapido ? '⚡ Diapos Rapido' : opt.itg ? '📝 Une diapo par chapitre' : '📘 Séances (PowerPoint)'}</b><ul>${d.map((x, i) => `<li><span>${esc(x.name)}</span><small>${nbDiapos(x)} diapos</small>
         <button class="btn mini" data-cd="${i}" data-act="haut" type="button" aria-label="Monter">↑</button><button class="btn mini" data-cd="${i}" data-act="bas" type="button" aria-label="Descendre">↓</button>
         <button class="btn mini danger" data-cd="${i}" data-act="suppr" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Aucune diapo pour l’instant.</li>'}</ul>
         <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter des PowerPoint<input type="file" id="pPdf" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/pdf,.pdf,.json" multiple></span><p class="aide" id="pEtat"></p></div>`;
     if (opt.rapido) h += htmlBanque(id.slice(7));
-    if (!opt.rapido) h += `
+    if (opt.itg) h += `<p class="aide">Les diapos des interrogations sont publiées sur le site : elles se mettent à jour toutes seules. En AP, elles sont toujours proposées à la suite des séances.</p>${opt.cours ? '<span class="tag devoir" style="align-self:flex-start">En cours en AP</span>' : '<button class="btn mini" id="pMettre" type="button" style="align-self:flex-start">Mettre les interrogations en cours en AP</button>'}`;
+    if (!opt.rapido && !opt.itg) h += `
       <div class="acc-s"><b>📝 Pronote (PDF)</b><ul>${P.map((f, i) => `<li><span>📄 ${esc(f.nom)}</span><button class="btn mini" data-prdl="${i}" type="button">Ouvrir</button><button class="btn mini danger" data-prsup="${i}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Aucun PDF.</li>'}</ul>
         <span class="btn mini plein file-btn" style="align-self:flex-start">+ Ajouter des PDF<input type="file" id="pPronote" accept="application/pdf,.pdf" multiple></span></div>
       <div class="acc-s"><b>🎬 Vidéos</b><ul>${(ch.videos || []).map((v, i) => `<li><span>🎬 ${esc(v.nom)}</span><button class="btn mini plein" data-vidtab="${i}" type="button">Au tableau</button><button class="btn mini danger" data-vidsup="${i}" type="button">Retirer</button></li>`).join('') || '<li class="acc-vide">Pose des vidéos dans le dossier « Vidéos » du chapitre (📁 Dossier de dépôt).</li>'}</ul></div>
@@ -6040,11 +6041,12 @@ function rendreProgression(){
     return;
   }
   const rid = 'rapido-' + n, ci = L.findIndex(x => x.id === cur);
-  if (progSel && !(L.some(x => x.id === progSel) || progSel === rid)) progSel = null;
+  if (progSel && !(L.some(x => x.id === progSel) || progSel === rid || progSel === 'interro-' + n)) progSel = null;
   let h = '';
   if (ci >= 0) h += `<p class="en-haut">${progAP ? 'Chapitre d’AP en cours' : 'Chapitre en cours'} · ${n} ${esc(noms)}</p>` + accordeon(L[ci].id, L[ci].t, ci + 1, progAP ? apSous(n, L[ci]) : '', {cours:true, ap:progAP, pc:'pc' + (L[ci].p || 1)});
   else if (progAP) h += `<p class="aide">Aucun chapitre d’AP pour l’instant : ajoute-en un ci-dessous.</p>`;
   if (!progAP) h += accordeon(rid, 'Rapidos', '⚡', 'Diapos Rapido de toute l’année', {rapido:true, pc:'pcR'});
+  else { const ii = 'interro-' + n, nb = D.chap[ii]?.decks?.length || 0; h += accordeon(ii, 'Interrogations à réviser', '📝', nb ? nb + ' chapitre' + (nb > 1 ? 's' : '') + ' · une diapo par chapitre, avec sommaire' : 'Elles arrivent toutes seules depuis le site (connexion internet)', {itg:true, cours:cur === ii, pc:'pcR'}); }
   $('#pEnCours').innerHTML = h;
   let per = 0; h = `<p class="en-haut" style="color:var(--vert)">Toute la progression${progAP ? ' AP' : ''}</p>`;
   L.forEach((x, i) => {
@@ -7670,7 +7672,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612231100',t0=Date.now(),vue=false;
+<script>(function(){var V='202612231210',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
