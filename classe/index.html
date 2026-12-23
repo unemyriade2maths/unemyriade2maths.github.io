@@ -6796,8 +6796,20 @@ async function ecrireFichiersItg(){ if (MINI || !window.showDirectoryPicker || !
   for (const c of classes()) { const N = D.prog['itgN_' + c.id]; if (!N || !Object.keys(N).length) continue; const txt = csvItg(c), cle = 'itgSig_' + c.id; if (localStorage.getItem(cle) === String(txt.length) + txt.slice(-40)) continue;
     try { const dn = await DEP.h.getDirectoryHandle('Notes', {create:true}), fh = await dn.getFileHandle(nomFichierItg(c), {create:true}), w = await fh.createWritable(); await w.write(new Blob([txt], {type:'text/csv'})); await w.close(); localStorage.setItem(cle, String(txt.length) + txt.slice(-40)); localStorage.setItem('itgEcrit_' + c.id, Date.now()); } catch (e) {} } }
 function infoNotesItg(c){ const el = $('#nFich'); if (!el) return; const t = +lsN('itgEcrit_' + c.id) || 0;
-  el.textContent = t ? `Enregistré dans « Myriade maths › Notes › ${nomFichierItg(c)} » à ${new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}.` : 'Le fichier se remplit aussi tout seul dans « Myriade maths › Notes » quand l’application est ouverte sur l’ordinateur relié au dossier.'; }
+  el.textContent = t ? `Enregistré dans « Myriade maths › Notes › ${nomFichierItg(c)} » à ${new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}.` : 'Le fichier se remplit aussi tout seul dans « Myriade maths › Notes » quand l’application est ouverte sur l’ordinateur relié au dossier.'; const ts = +lsN('sauvNotesT') || 0; el.textContent += ts ? ` Sauvegarde du jour : « Notes › Sauvegardes » (${new Date(ts).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}).` : ' Une sauvegarde datée de toutes les notes est faite chaque jour dans « Notes › Sauvegardes ».'; }
 setInterval(() => ecrireFichiersItg().catch(() => {}), 20000);
+/* Sauvegarde de toutes les notes : un fichier par jour dans « Myriade maths › Notes › Sauvegardes ». L’application n’efface jamais ces fichiers. */
+async function sauvegarderNotes(){ if (MINI || !window.showDirectoryPicker) return; if (!(await droitDepot(false).catch(() => false))) return;
+  const P = D.prog || {}, cles = Object.keys(P).filter(k => /^(itgN_|notes_)/.test(k)); if (!cles.length) return;
+  const data = {date:new Date().toISOString(), classes:Object.fromEntries(classes().map(c => [c.id, c.name])), notes:Object.fromEntries(cles.map(k => [k, P[k]]))};
+  const txt = JSON.stringify(data, null, 1), sig = String(txt.length) + txt.slice(-60); if (lsN('sauvNotesSig') === sig) return;
+  try { const dn = await DEP.h.getDirectoryHandle('Notes', {create:true}), ds = await dn.getDirectoryHandle('Sauvegardes', {create:true}), j = TODAY();
+    let fh = await ds.getFileHandle(`Sauvegarde notes ${j}.json`, {create:true}), w = await fh.createWritable(); await w.write(new Blob([txt], {type:'application/json'})); await w.close();
+    for (const c of classes()) { if (!P['itgN_' + c.id] && !P['notes_' + c.id]) continue; const nom = c.name.replace(/[\\/:*?"<>|]/g, '-');
+      if (P['itgN_' + c.id] && ITG) { fh = await ds.getFileHandle(`Interrogations ${nom} ${j}.csv`, {create:true}); w = await fh.createWritable(); await w.write(new Blob([csvItg(c)], {type:'text/csv'})); await w.close(); }
+      if (P['notes_' + c.id]?.length) { fh = await ds.getFileHandle(`Exercices notes ${nom} ${j}.csv`, {create:true}); w = await fh.createWritable(); await w.write(new Blob([csvNotes(c)], {type:'text/csv'})); await w.close(); } }
+    lsN('sauvNotesSig', sig); lsN('sauvNotesT', Date.now()); } catch (e) {} }
+setInterval(() => sauvegarderNotes().catch(() => {}), 60000);
 
 /* ---------------- Interactif : ressources à projeter, rangées par domaine et chapitre ---------------- */
 const DOMAINES = {
@@ -7756,7 +7768,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612231500',t0=Date.now(),vue=false;
+<script>(function(){var V='202612231600',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
