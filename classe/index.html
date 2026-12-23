@@ -5593,6 +5593,7 @@ function retrouverDeck(c, decks, p){
   return k >= 0 ? decks[k].id : null; }
 function choisirClasse(id, mode = 'cours', rap = !!D.live.rap){
   const c = D.cls[id]; if (!c) return;
+  if (mode !== 'cours') rap = false; // en groupe (AP) : pas de Rapido
   if (rap && banqueDe(c).length && !rjPret(c)) { preparerRap(c).then(ok => { if (ok) choisirClasse(id, mode, true); }); return; }
   D.live.mode = mode; D.live.rap = !!(rap && rapidosDe(c).length);
   const p = D.pos[clePos(id)] || {}, decks = decksActifs(c);
@@ -5717,7 +5718,7 @@ function autresDecks(c){ // fichiers qu'on peut regarder sans changer le mode : 
   if (!c) return [];
   const act = new Set(decksActifs(c).map(x => x.id)), G = [];
   const rap = ((D.chap[rapidoId(c)]?.decks) || []).filter(x => !act.has(x.id));
-  if (rap.length) G.push(['⚡ Rapidos', rap]);
+  if (rap.length && modeDe() === 'cours') G.push(['⚡ Rapidos', rap]); // en groupe (AP) : pas de Rapidos
   if (enRapido()) { const se = decksDe(c, modeDe()).filter(x => !act.has(x.id)); if (se.length) G.push(['📘 Séances', se]); }
   return G;
 }
@@ -6497,7 +6498,9 @@ function rendreTel(){
     if (AP?.ext && !trouverDeck(AP.deck)) AP = null;
     const sel = AP?.ext ? AP.deck : D.live.deck, opt = x => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${esc(nomCourt(x.name))}</option>`;
     const autres = autresDecks(c);
-    $('#tDeck').innerHTML = (autres.length ? `<optgroup label="${enRapido() ? '⚡ En classe' : '📘 En classe'}">${decks.map(opt).join('')}</optgroup>` + autres.map(([l, L]) => `<optgroup label="${l} · aperçu">${L.map(x => opt(x).replace('value="', 'value="x:')).join('')}</optgroup>`).join('') : decks.map(opt).join('')) || '<option value="">—</option>';
+    const itgIds = new Set(((c && D.chap['interro-' + niveauDe(c)]?.decks) || []).map(x => x.id)), dI = modeDe() !== 'cours' ? decks.filter(x => itgIds.has(x.id)) : [];
+    if (dI.length) $('#tDeck').innerHTML = (decks.length > dI.length ? `<optgroup label="📘 Séances d’AP">${decks.filter(x => !itgIds.has(x.id)).map(opt).join('')}</optgroup>` : '') + `<optgroup label="📝 Interrogations">${dI.map(opt).join('')}</optgroup>`; // en groupe : toutes les diapos d’interrogations
+    else $('#tDeck').innerHTML = (autres.length ? `<optgroup label="${enRapido() ? '⚡ En classe' : '📘 En classe'}">${decks.map(opt).join('')}</optgroup>` + autres.map(([l, L]) => `<optgroup label="${l} · aperçu">${L.map(x => opt(x).replace('value="', 'value="x:')).join('')}</optgroup>`).join('') : decks.map(opt).join('')) || '<option value="">—</option>';
     const d = AP?.ext ? trouverDeck(AP.deck) : dL;
     $('#tSeanceNom').textContent = c ? c.name + (enRapido() ? ' · ⚡ Rapido' : modeDe() !== 'cours' ? ' · ' + modeLabel(c, modeDe()) : '') : 'Aucune classe';
     const live = D.live.page || 1;
@@ -7672,7 +7675,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612231210',t0=Date.now(),vue=false;
+<script>(function(){var V='202612231225',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
