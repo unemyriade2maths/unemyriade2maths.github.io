@@ -1,6 +1,78 @@
 {
  "6e": [
   {
+   "fichier": "interrogations-6e-chap1.pptx",
+   "nom": "Interrogations 6e – 1 Données et grands nombres.pptx",
+   "nums": [
+    "1.1",
+    "1.2",
+    "1.3"
+   ],
+   "v": "202612230929",
+   "chap": 1
+  },
+  {
+   "fichier": "interrogations-6e-chap2.pptx",
+   "nom": "Interrogations 6e – 2 Solides et volumes.pptx",
+   "nums": [
+    "2.1",
+    "2.2"
+   ],
+   "v": "202612230929",
+   "chap": 2
+  },
+  {
+   "fichier": "interrogations-6e-chap3.pptx",
+   "nom": "Interrogations 6e – 3 Fractions simples et décimales.pptx",
+   "nums": [
+    "3.1",
+    "3.2"
+   ],
+   "v": "202612230929",
+   "chap": 3
+  },
+  {
+   "fichier": "interrogations-6e-chap4.pptx",
+   "nom": "Interrogations 6e – 4 Cercles, distances, triangles.pptx",
+   "nums": [
+    "4.1",
+    "4.2"
+   ],
+   "v": "202612230929",
+   "chap": 4
+  },
+  {
+   "fichier": "interrogations-6e-chap5.pptx",
+   "nom": "Interrogations 6e – 5 Nombres décimaux.pptx",
+   "nums": [
+    "5.1",
+    "5.2",
+    "5.3"
+   ],
+   "v": "202612230929",
+   "chap": 5
+  },
+  {
+   "fichier": "interrogations-6e-chap6.pptx",
+   "nom": "Interrogations 6e – 6 Pré-algèbre.pptx",
+   "nums": [
+    "6.1",
+    "6.2"
+   ],
+   "v": "202612230929",
+   "chap": 6
+  },
+  {
+   "fichier": "interrogations-6e-chap7.pptx",
+   "nom": "Interrogations 6e – 7 Décimaux (+, −) et périmètres.pptx",
+   "nums": [
+    "7.1",
+    "7.2"
+   ],
+   "v": "202612230929",
+   "chap": 7
+  },
+  {
    "fichier": "interrogations-6e-chapitre-8.pptx",
    "nom": "Interrogations 6e – chapitre 8 (droites et patron du cube).pptx",
    "chapitre": 8,
@@ -13,7 +85,139 @@
     "8.6",
     "8.7"
    ],
-   "v": "202612231100"
+   "v": "202612231100",
+   "chap": 8
+  },
+  {
+   "fichier": "interrogations-6e-chap9.pptx",
+   "nom": "Interrogations 6e – 9 Aires, multiplication des décimaux.pptx",
+   "nums": [
+    "9.1",
+    "9.2"
+   ],
+   "v": "202612230929",
+   "chap": 9
+  },
+  {
+   "fichier": "interrogations-6e-chap10.pptx",
+   "nom": "Interrogations 6e – 10 Division euclidienne, durées.pptx",
+   "nums": [
+    "10.1",
+    "10.2"
+   ],
+   "v": "202612230929",
+   "chap": 10
+  },
+  {
+   "fichier": "interrogations-6e-chap11.pptx",
+   "nom": "Interrogations 6e – 11 Déplacements, programmation.pptx",
+   "nums": [
+    "11.1",
+    "11.2"
+   ],
+   "v": "202612230929",
+   "chap": 11
+  },
+  {
+   "fichier": "interrogations-6e-chap12.pptx",
+   "nom": "Interrogations 6e – 12 Symétrie axiale, médiatrice.pptx",
+   "nums": [
+    "12.1",
+    "12.2",
+    "12.3"
+   ],
+   "v": "202612230929",
+   "chap": 12
+  },
+  {
+   "fichier": "interrogations-6e-chap13.pptx",
+   "nom": "Interrogations 6e – 13 Multiplication et division décimales.pptx",
+   "nums": [
+    "13.1",
+    "13.2"
+   ],
+   "v": "202612230929",
+   "chap": 13
+  },
+  {
+   "fichier": "interrogations-6e-chap14.pptx",
+   "nom": "Interrogations 6e – 14 Fractions.pptx",
+   "nums": [
+    "14.1",
+    "14.2"
+   ],
+   "v": "202612230929",
+   "chap": 14
+  },
+  {
+   "fichier": "interrogations-6e-chap15.pptx",
+   "nom": "Interrogations 6e – 15 Aire et périmètre du disque.pptx",
+   "nums": [
+    "15.1",
+    "15.2"
+   ],
+   "v": "202612230929",
+   "chap": 15
+  },
+  {
+   "fichier": "interrogations-6e-chap16.pptx",
+   "nom": "Interrogations 6e – 16 Angles.pptx",
+   "nums": [
+    "16.1",
+    "16.2"
+   ],
+   "v": "202612230929",
+   "chap": 16
+  },
+  {
+   "fichier": "interrogations-6e-chap17.pptx",
+   "nom": "Interrogations 6e – 17 Proportionnalité.pptx",
+   "nums": [
+    "17.1",
+    "17.2"
+   ],
+   "v": "202612230929",
+   "chap": 17
+  },
+  {
+   "fichier": "interrogations-6e-chap18.pptx",
+   "nom": "Interrogations 6e – 18 Pourcentages.pptx",
+   "nums": [
+    "18.1",
+    "18.2"
+   ],
+   "v": "202612230929",
+   "chap": 18
+  },
+  {
+   "fichier": "interrogations-6e-chap19.pptx",
+   "nom": "Interrogations 6e – 19 Probabilités.pptx",
+   "nums": [
+    "19.1",
+    "19.2"
+   ],
+   "v": "202612230929",
+   "chap": 19
+  },
+  {
+   "fichier": "interrogations-6e-chap20.pptx",
+   "nom": "Interrogations 6e – 20 Angles des triangles.pptx",
+   "nums": [
+    "20.1",
+    "20.2"
+   ],
+   "v": "202612230929",
+   "chap": 20
+  },
+  {
+   "fichier": "interrogations-6e-chap21.pptx",
+   "nom": "Interrogations 6e – 21 Enquête statistique.pptx",
+   "nums": [
+    "21.1",
+    "21.2"
+   ],
+   "v": "202612230929",
+   "chap": 21
   }
  ],
  "3e": [
