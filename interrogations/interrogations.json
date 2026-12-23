@@ -34,7 +34,7 @@
     "2.1",
     "2.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 2,
    "titres": {
     "2.1": "Reconnaître un solide et son vocabulaire",
@@ -80,7 +80,7 @@
     "4.1",
     "4.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 4,
    "titres": {
     "4.1": "Le vocabulaire du cercle",
@@ -104,7 +104,7 @@
     "5.2",
     "5.3"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 5,
    "titres": {
     "5.1": "Le rang des chiffres d’un nombre décimal",
@@ -130,7 +130,7 @@
     "6.1",
     "6.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 6,
    "titres": {
     "6.1": "Programme de calcul",
@@ -153,7 +153,7 @@
     "7.1",
     "7.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 7,
    "titres": {
     "7.1": "Additionner et soustraire des décimaux",
@@ -225,7 +225,7 @@
     "9.1",
     "9.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 9,
    "titres": {
     "9.1": "Calculer une aire",
@@ -248,7 +248,7 @@
     "10.1",
     "10.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 10,
    "titres": {
     "10.1": "Division euclidienne",
@@ -271,7 +271,7 @@
     "11.1",
     "11.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 11,
    "titres": {
     "11.1": "Se déplacer sur un quadrillage",
@@ -295,7 +295,7 @@
     "12.2",
     "12.3"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 12,
    "titres": {
     "12.1": "Axes de symétrie",
@@ -322,7 +322,7 @@
     "13.1",
     "13.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 13,
    "titres": {
     "13.1": "Multiplier et diviser par 10, 100, 1 000",
@@ -344,7 +344,7 @@
     "14.1",
     "14.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 14,
    "titres": {
     "14.1": "Fraction et quotient",
@@ -367,7 +367,7 @@
     "15.1",
     "15.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 15,
    "titres": {
     "15.1": "Périmètre d’un cercle",
@@ -389,7 +389,7 @@
     "16.1",
     "16.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 16,
    "titres": {
     "16.1": "La nature d’un angle",
@@ -411,7 +411,7 @@
     "17.1",
     "17.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 17,
    "titres": {
     "17.1": "Reconnaître une situation de proportionnalité",
@@ -434,7 +434,7 @@
     "18.1",
     "18.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 18,
    "titres": {
     "18.1": "Appliquer un pourcentage",
@@ -456,7 +456,7 @@
     "19.1",
     "19.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 19,
    "titres": {
     "19.1": "Le vocabulaire des probabilités",
@@ -478,7 +478,7 @@
     "20.1",
     "20.2"
    ],
-   "v": "202612230929",
+   "v": "202612231500",
    "chap": 20,
    "titres": {
     "20.1": "Somme des angles d’un triangle",
@@ -581,7 +581,7 @@
     "3.3",
     "3.4"
    ],
-   "v": "202612230844",
+   "v": "202612231500",
    "titres": {
     "3.1": "Calculer la longueur de l’hypoténuse",
     "3.2": "Calculer un côté de l’angle droit",
@@ -614,7 +614,7 @@
     "4.2",
     "4.3"
    ],
-   "v": "202612230844",
+   "v": "202612231500",
    "titres": {
     "4.1": "Diviseurs et critères de divisibilité",
     "4.2": "Décomposer en produit de facteurs premiers",
@@ -641,7 +641,7 @@
     "5.2",
     "5.3"
    ],
-   "v": "202612230844",
+   "v": "202612231500",
    "titres": {
     "5.1": "Calculer une probabilité",
     "5.2": "Événements contraires et incompatibles",
@@ -695,7 +695,7 @@
     "7.2",
     "7.3"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "7.1": "Reconnaître une transformation",
     "7.2": "Homothétie : agrandir, réduire",
@@ -785,7 +785,7 @@
     "10.2",
     "10.3"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "10.1": "Image d’un nombre par une fonction",
     "10.2": "Lire un tableau de valeurs",
@@ -840,7 +840,7 @@
     "13.2",
     "13.3"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "13.1": "Conversions",
     "13.2": "Vitesse, distance, durée",
@@ -896,7 +896,7 @@
     "15.2",
     "15.3"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "15.1": "Fonction linéaire : image, antécédent, coefficient",
     "15.2": "Pourcentages et fonction linéaire",
@@ -944,7 +944,7 @@
     "18.2",
     "18.3"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "18.1": "Fonction affine : image et antécédent",
     "18.2": "Déterminer une fonction affine",
@@ -970,7 +970,7 @@
     "19.2",
     "19.3"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "19.1": "Volume d’une pyramide et d’un cône",
     "19.2": "Sphère et boule",
@@ -995,7 +995,7 @@
     "20.1",
     "20.2"
    ],
-   "v": "202612230851",
+   "v": "202612231500",
    "titres": {
     "20.1": "Latitude et longitude",
     "20.2": "Se repérer dans un pavé droit"
