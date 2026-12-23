@@ -798,6 +798,9 @@ body.mini #eMascotte{display:none}
 .orga-l{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--ligne);border-radius:12px;padding:8px 12px;font-weight:800}
 .orga-l input{width:64px;min-height:36px;text-align:center;font-weight:800}.orga-l span{flex:1}.orga-l select{width:auto;min-height:34px}
 .tab-bilan{overflow-x:auto;border-radius:12px;border:1px solid var(--ligne);background:#fff}
+.nt-tab td.el{text-align:left;font-weight:800}.nt-tab input.nt-in{width:70px;min-height:36px;text-align:center;font:900 17px Nunito,sans-serif}
+.nt-tab .nt-lv{border:0;border-radius:9px;padding:5px 9px;font:800 13px Nunito,sans-serif;color:#fff;cursor:pointer;min-width:118px}.nt-tab .nt-lv.vide{background:#EEF1EF;color:#99A}
+.nt-tab tr.abs td{opacity:.5}.nt-tete{margin:4px 0;font:800 15px Nunito,sans-serif;color:#26304A}.nt-tete .cp{display:inline-block;background:#E8F3EC;color:#1F6F3D;border-radius:8px;padding:2px 8px;margin-left:6px}
 .tab-bilan table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 .tab-bilan th,.tab-bilan td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--ligne)}
 .tab-bilan th{background:var(--vert-clair);color:var(--vert);font-size:12px;position:sticky;top:0}
@@ -875,6 +878,7 @@ body.mini #eMascotte{display:none}
     <button role="tab" data-onglet="progression" aria-selected="false" type="button">Progression</button>
     <button role="tab" data-onglet="agenda" aria-selected="false" type="button">Agenda</button>
     <button role="tab" data-onglet="bilan" aria-selected="false" type="button">Bilan</button>
+    <button role="tab" data-onglet="notes" aria-selected="false" type="button">Notes</button>
     <button role="tab" data-onglet="interactif" aria-selected="false" type="button">Interactif</button>
     <button role="tab" data-onglet="bulletin" aria-selected="false" type="button">Bulletins</button>
     <button role="tab" data-onglet="reglages" aria-selected="false" type="button">Réglages</button>
@@ -974,6 +978,15 @@ body.mini #eMascotte{display:none}
     <div class="tab-bilan" id="bTable"></div>
     <div class="ligne-flex"><button class="btn plein" id="bTelech" type="button">Télécharger le bilan</button><button class="btn" id="bCopier" type="button">Copier</button></div>
     <p class="aide">Le fichier téléchargé s’ouvre dans ton navigateur : tu peux l’imprimer pour le conseil de classe.</p>
+  </div>
+
+  <!-- Notes des interrogations (AP) -->
+  <div class="panneau" data-p="notes" hidden>
+    <div class="puces" id="nClasses"></div>
+    <div class="puces t-grp" id="nGrp"></div>
+    <div class="ligne-flex"><select id="nItg" style="flex:1;min-width:240px"></select><input type="date" id="nDate" style="width:auto"></div>
+    <div id="nCorps"></div>
+    <div class="ligne-flex"><button class="btn plein" id="nCsv" type="button">⬇ Fichier de notes (Excel)</button><span class="aide" id="nFich"></span></div>
   </div>
 
   <!-- Interactif -->
@@ -5562,12 +5575,12 @@ async function rapidosDuSite(){
 }
 setTimeout(rapidosDuSite, 3000); setInterval(rapidosDuSite, 6 * 3600e3);
 /* ---------- Interrogations publiées sur le site (interrogations/interrogations.json) : importées toutes seules dans l'onglet AP ---------- */
-let itgImport = false;
+let itgImport = false, ITG = null;
 async function interrosDuSite(){
   if (itgImport) return; itgImport = true;
   try {
     const r = await fetch('../interrogations/interrogations.json', {cache:'no-store'}); if (!r.ok) return;
-    const J = await r.json();
+    const J = await r.json(); ITG = J;
     for (const [niv, L] of Object.entries(J)) {
       const id = 'interro-' + niv, ch = D.chap[id] ??= {decks:[]};
       for (const x of L) {
@@ -6537,6 +6550,7 @@ function rendreTel(){
     const sm = $('#iEcranBox summary'); if (sm) sm.textContent = PERSO ? '🔒 Mon espace (les élèves ne le voient pas)' : '📺 L’écran de classe, en direct'; }
   if (onglet === 'bulletin' && $('#bulCorps').dataset.vu !== '1') { $('#bulCorps').dataset.vu = '1'; rendreBulletin(); }
   if (onglet !== 'bulletin') $('#bulCorps').dataset.vu = '';
+  if (onglet === 'notes' && !$('#nCorps').contains(document.activeElement)) rendreNotes();
   if (onglet === 'bilan') { bilanCls = D.cls[bilanCls] ? bilanCls : (D.live.cls || classes()[0]?.id); pucesClasses('#tClasses3', bilanCls, 'bil'); rendreBilan(); }
   if (onglet === 'reglages') { pucesClasses('#rClasses', editId, 'edit'); $('#rClasses').insertAdjacentHTML('beforeend', '<button class="puce" id="rNouv" type="button">+ Nouvelle classe</button>'); if (!editRendu) rendreReglages(); else rendreDecks(); }
   if (!$('#fiche').hidden && ficheMode === 'eleve') rendreFiche();
@@ -6720,6 +6734,67 @@ function bilanHTML(c){
 <h1>Bilan — ${esc(c.name)}</h1><p>Édité le ${frD(TODAY())} · Une myriade de maths</p>
 <table><tr><th>Élève</th>${COLS.map(k => `<th>${TYPES[k]}</th>`).join('')}</tr>${L.map(({n, o}) => `<tr><td>${esc(n)}</td>${COLS.map(k => `<td>${o[k] || 0}</td>`).join('')}</tr>`).join('')}</table></html>`;
 }
+
+/* ---------- Notes des interrogations (AP) : note sur 6, compétences déjà remplies ---------- */
+const NIV_C = [[1, 'Insuffisante', '#E85D5D'], [2, 'Fragile', '#F28C28'], [3, 'Satisfaisante', '#7CB342'], [4, 'Très bonne', '#2E8B57']];
+const nivDeNote = (v, sur = 6) => v == null || v === '' ? null : v / sur >= .83 ? 4 : v / sur >= .6 ? 3 : v / sur >= .4 ? 2 : 1;
+let notCls = null, notGrp = null, notTimer = 0;
+const itgNotes = cid => D.prog['itgN_' + cid] ||= {};
+function itgListe(niv){ const L = []; for (const x of ITG?.[niv] || []) for (const n of x.nums) L.push({n, t:x.titres?.[n] || '', c:x.comps?.[n] || [], chap:x.chap, nom:x.nom}); return L; }
+const lsN = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+function elevesNotes(c, g){ const G = c.groups || {}; return ordreNote(c, 'alpha').filter(x => !g || G[x.n] === g); }
+function rendreNotes(){
+  const ids = classes().map(c => c.id);
+  if (!ids.includes(notCls)) notCls = D.live.cls && ids.includes(D.live.cls) ? D.live.cls : ids[0];
+  pucesClasses('#nClasses', notCls, 'ncls');
+  const c = D.cls[notCls]; if (!c) { $('#nCorps').innerHTML = '<p class="vide-msg">Aucune classe.</p>'; return; }
+  if (notGrp === null) notGrp = D.live.cls === c.id && /^g\d/.test(D.live.mode || '') ? D.live.mode.slice(1) : (aGroupes(c) ? '1' : '');
+  $('#nGrp').innerHTML = (aGroupes(c) ? [['1', 'Groupe 1'], ['2', 'Groupe 2'], ['', 'Classe entière']] : [['', 'Classe entière']]).map(([g, t]) => `<button class="puce" data-ngrp="${g}" aria-pressed="${notGrp === g}" type="button">${t}</button>`).join('');
+  const niv = niveauDe(c);
+  if (!ITG) { $('#nCorps').innerHTML = '<p class="aide">Chargement des interrogations…</p>'; fetch('../interrogations/interrogations.json', {cache:'no-store'}).then(r => r.json()).then(J => { ITG = J; rendreNotes(); }).catch(() => { $('#nCorps').innerHTML = '<p class="vide-msg">Liste des interrogations introuvable (connexion ?).</p>'; }); return; }
+  const L = itgListe(niv); if (!L.length) { $('#nItg').innerHTML = ''; $('#nCorps').innerHTML = '<p class="vide-msg">Pas d’interrogations pour ce niveau.</p>'; return; }
+  const N = itgNotes(c.id); let cur = lsN('notItg_' + c.id); if (!L.some(x => x.n === cur)) cur = L[0].n;
+  const chaps = [...new Set(L.map(x => x.nom))];
+  $('#nItg').innerHTML = chaps.map(ch => `<optgroup label="${esc(String(ch).replace(/\.pptx$/i, '').replace(/^Interrogations [36]e – /, ''))}">${L.filter(x => x.nom === ch).map(x => `<option value="${x.n}"${x.n === cur ? ' selected' : ''}>${x.n} · ${esc(x.t)}${N[x.n] && Object.keys(N[x.n].n || {}).length ? ' ✓' : ''}</option>`).join('')}</optgroup>`).join('');
+  const I = L.find(x => x.n === cur), E = N[cur] || {}, notes = E.n || {}, niveaux = E.niv || {};
+  $('#nDate').value = E.date || TODAY();
+  const lst = elevesNotes(c, notGrp), fait = lst.filter(x => notes[x.n] != null && notes[x.n] !== '').length;
+  $('#nCorps').innerHTML = `<p class="nt-tete">📝 Interrogation ${I.n} · ${esc(I.t)} — compétence${I.c.length > 1 ? 's' : ''} :${I.c.map(k => `<span class="cp">${k}</span>`).join('')}</p>
+    <p class="aide">${fait} / ${lst.filter(x => !x.abs).length} élèves notés. Tape la note sur 6 : la compétence se remplit toute seule (touche-la pour la changer). Barème sur la fiche correction.</p>
+    <div class="tab-bilan nt-tab"><table><thead><tr><th style="text-align:left">Élève</th><th>Note /6</th>${I.c.map(k => `<th>${k}</th>`).join('')}</tr></thead><tbody>${lst.map(x => { const v = notes[x.n], nv = niveaux[x.n] || {};
+      return `<tr class="${x.abs && v == null ? 'abs' : ''}"><td class="el">${esc(x.n)}</td><td><input class="nt-in" type="number" min="0" max="6" step="0.5" inputmode="decimal" data-nnote="${esc(x.n)}" value="${v ?? ''}"></td>${I.c.map(k => { const l = nv[k] ?? nivDeNote(v), C = NIV_C[(l || 1) - 1];
+        return `<td><button class="nt-lv${l ? '' : ' vide'}" style="${l ? 'background:' + C[2] : ''}" data-nlv="${esc(x.n)}" data-nk="${esc(k)}" type="button">${l ? C[1] : '—'}</button></td>`; }).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  infoNotesItg(c);
+}
+function majItg(c, f){ const N = itgNotes(c.id), k = $('#nItg').value; N[k] ||= {date:$('#nDate').value || TODAY(), n:{}, niv:{}}; f(N[k]); clearTimeout(notTimer); notTimer = setTimeout(() => save('app/prog', D.prog), 500); }
+function saisieNotes(t){ const c = D.cls[notCls]; if (!c) return false;
+  if (t.id === 'nItg') { lsN('notItg_' + c.id, t.value); rendreNotes(); return true; }
+  if (t.id === 'nDate') { majItg(c, E => { E.date = t.value; }); return true; }
+  if (t.dataset.nnote != null) { let v = t.value === '' ? null : Math.max(0, Math.min(6, +String(t.value).replace(',', '.')));
+    majItg(c, E => { if (v == null || isNaN(v)) delete E.n[t.dataset.nnote]; else E.n[t.dataset.nnote] = v; delete E.niv[t.dataset.nnote]; });
+    const tr = t.closest('tr'); tr.querySelectorAll('[data-nlv]').forEach(b => { const l = nivDeNote(v), C = NIV_C[(l || 1) - 1]; b.className = 'nt-lv' + (l ? '' : ' vide'); b.style.background = l ? C[2] : ''; b.textContent = l ? C[1] : '—'; });
+    return true; }
+  return false; }
+function clicNotes(b){
+  if (b.dataset.ncls) { notCls = b.dataset.ncls; notGrp = null; rendreNotes(); return true; }
+  if (b.dataset.ngrp != null) { notGrp = b.dataset.ngrp; rendreNotes(); return true; }
+  const c = D.cls[notCls]; if (!c) return false;
+  if (b.dataset.nlv) { const n = b.dataset.nlv, k = b.dataset.nk; majItg(c, E => { const l = (E.niv[n]?.[k]) ?? nivDeNote(E.n[n]) ?? 0; (E.niv[n] ||= {})[k] = l % 4 + 1; }); rendreNotes(); return true; }
+  if (b.id === 'nCsv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvItg(c)], {type:'text/csv'})); a.download = nomFichierItg(c); document.body.append(a); a.click(); a.remove(); return true; }
+  return false; }
+/* fichier : une ligne par élève ; pour chaque interrogation notée, la note /6 et le niveau de chaque compétence */
+function csvItg(c){ const N = itgNotes(c.id), L = itgListe(niveauDe(c)).filter(x => N[x.n] && Object.keys(N[x.n].n || {}).length), q = v => `"${String(v).replace(/"/g, '""')}"`, G = c.groups || {};
+  const tete = ['Élève', 'Groupe']; L.forEach(x => { const d = (N[x.n].date || '').split('-').reverse().join('/'); tete.push(`${x.n} ${x.t} (${d}) /6`); x.c.forEach(k => tete.push(`${x.n} ${k}`)); });
+  const lignes = [tete.map(q).join(';')];
+  ordreNote(c, 'alpha').forEach(({n}) => { const r = [q(n), q(G[n] ? 'G' + G[n] : '')]; L.forEach(x => { const E = N[x.n], v = E.n[n]; r.push(v == null ? '' : String(v).replace('.', ',')); x.c.forEach(k => { const l = E.niv?.[n]?.[k] ?? nivDeNote(v); r.push(l ? q(NIV_C[l - 1][1]) : ''); }); }); lignes.push(r.join(';')); });
+  return '\ufeff' + lignes.join('\r\n'); }
+const nomFichierItg = c => `Interrogations ${c.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`;
+async function ecrireFichiersItg(){ if (MINI || !window.showDirectoryPicker || !ITG) return; if (!(await droitDepot(false).catch(() => false))) return;
+  for (const c of classes()) { const N = D.prog['itgN_' + c.id]; if (!N || !Object.keys(N).length) continue; const txt = csvItg(c), cle = 'itgSig_' + c.id; if (localStorage.getItem(cle) === String(txt.length) + txt.slice(-40)) continue;
+    try { const dn = await DEP.h.getDirectoryHandle('Notes', {create:true}), fh = await dn.getFileHandle(nomFichierItg(c), {create:true}), w = await fh.createWritable(); await w.write(new Blob([txt], {type:'text/csv'})); await w.close(); localStorage.setItem(cle, String(txt.length) + txt.slice(-40)); localStorage.setItem('itgEcrit_' + c.id, Date.now()); } catch (e) {} } }
+function infoNotesItg(c){ const el = $('#nFich'); if (!el) return; const t = +lsN('itgEcrit_' + c.id) || 0;
+  el.textContent = t ? `Enregistré dans « Myriade maths › Notes › ${nomFichierItg(c)} » à ${new Date(t).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}.` : 'Le fichier se remplit aussi tout seul dans « Myriade maths › Notes » quand l’application est ouverte sur l’ordinateur relié au dossier.'; }
+setInterval(() => ecrireFichiersItg().catch(() => {}), 20000);
 
 /* ---------------- Interactif : ressources à projeter, rangées par domaine et chapitre ---------------- */
 const DOMAINES = {
@@ -7528,6 +7603,7 @@ $('#tRapC').addEventListener('change', saisieRap); $('#tRapC').addEventListener(
 $('#tel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (onglet === 'bulletin' && clicBulletin(b)) return;
+  if (onglet === 'notes' && clicNotes(b)) return;
   if ((onglet === 'interactif' || b.dataset.iastop) && b.closest('[data-p="interactif"]') && !b.closest('#iaTri')) { iaClic(b); return; }
   if (b.dataset.secp) { voir(+b.dataset.secp); return; }
   if (b.id === 'tAfficher') { afficherVu(); return; }
@@ -7621,7 +7697,7 @@ $('#eDeck').addEventListener('change', e => { const p = D.pos[clePos(D.live.cls)
 $('#eExo').addEventListener('change', e => { const d = deckCourant(); if (d && e.target.value) placer(d.id, +e.target.value); e.target.blur(); });
 $('#eDeck').addEventListener('click', e => e.stopPropagation()); $('#eExo').addEventListener('click', e => e.stopPropagation());
 
-$('#tel').addEventListener('input', e => { if (onglet === 'bulletin' && saisieBulletin(e.target)) return; if (e.target.id === 'oSeuil') $('#oSeuilV').textContent = e.target.value; if (e.target.dataset.trik) $('#oTriV_' + e.target.dataset.trik).textContent = triF(+e.target.value) + ' cm'; });
+$('#tel').addEventListener('input', e => { if (onglet === 'bulletin' && saisieBulletin(e.target)) return; if (onglet === 'notes' && saisieNotes(e.target)) return; if (e.target.id === 'oSeuil') $('#oSeuilV').textContent = e.target.value; if (e.target.dataset.trik) $('#oTriV_' + e.target.dataset.trik).textContent = triF(+e.target.value) + ' cm'; });
 /* Choix de fichiers : la page se redessine souvent ; le vrai sélecteur est donc un champ fixe qui ne disparaît jamais pendant le choix */
 (() => { const PX = document.createElement('input'); PX.type = 'file'; PX.hidden = true; PX.className = 'px-fichier'; $('#tel').append(PX);
   document.addEventListener('click', e => { const o = e.target.closest('#tel input[type=file]'); if (!o || o === PX) return; e.preventDefault();
@@ -7677,7 +7753,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612231300',t0=Date.now(),vue=false;
+<script>(function(){var V='202612231400',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
