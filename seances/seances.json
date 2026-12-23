@@ -1,0 +1,15 @@
+{
+ "3e-9": {
+  "niveau": "3e",
+  "dossier": "3e-9",
+  "titre": "Calcul littéral : les équations",
+  "mafiche": [
+   {"fichier": "seance-1.pptx", "nom": "3e – Séance 1 – Tester si un nombre est solution (ma fiche).pptx", "titre": "Séance 1 – Tester si un nombre est solution", "v": "202612231335"}
+  ],
+  "iparcours": [],
+  "pronote": {
+   "mafiche": {"pptx": "mafiche/pronote.pptx", "pdf": "mafiche/pronote.pdf", "titre": "Diapo Pronote – séances 1 à 3"}
+  },
+  "entrainement": {"pdf": "fiche-entrainement.pdf", "docx": "fiche-entrainement.docx"}
+ }
+}

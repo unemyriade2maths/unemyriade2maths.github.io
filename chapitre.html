@@ -21,6 +21,7 @@
 </header>
 <div class="page">
   <p class="intro-chap">On travaille la notion <strong>partie par partie</strong>. Choisis une partie : tu y trouves la leçon, la méthode, les questions flash et les exercices, dans l’ordre que tu veux.</p>
+  <div id="seances"></div>
   <div id="parties"></div>
   <div id="fin"></div>
 </div>
@@ -47,6 +48,30 @@ $('parties').innerHTML = c.videos.length
 if (typeof BILANS !== 'undefined' && BILANS[id]) $('fin').innerHTML = `<h2 class="titre-bloc">Fin de chapitre</h2>
   <div class="duo-fin"><a class="carte-fin" href="bilan.html?c=${id}&t=qcm"><span aria-hidden="true">✅</span><strong>QCM de fin de chapitre</strong><small>10 questions sur tout le chapitre</small></a>
   <a class="carte-fin" href="bilan.html?c=${id}&t=ds"><span aria-hidden="true">📝</span><strong>Simulation du DS</strong><small>45 minutes, avec le barème</small></a></div>`;
+
+/* Séances en classe : deux onglets séparés, « ma fiche » et « iParcours » (jamais mélangés) */
+fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(J => {
+  const X = J[id]; if (!X) return;
+  const dos = 'seances/' + X.dossier + '/';
+  const carte = (href, ico, titre, sous) => `<a class="carte-partie" href="${href}" download><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">⬇</span></a>`;
+  const panneau = (v) => {
+    const L = X[v] || [], P = (X.pronote || {})[v], F = X.entrainement;
+    let h = '';
+    if (L.length) h += '<h3 class="sous-titre-v">Les diaporamas des séances</h3>' + L.map(x => carte(dos + v + '/' + x.fichier, '▶', x.titre, 'PowerPoint')).join('');
+    if (P) h += '<h3 class="sous-titre-v">Le cours et les exercices (diapo Pronote)</h3>' + carte(dos + P.pdf, '📄', P.titre + ' (PDF)', 'à lire sur le téléphone') + carte(dos + P.pptx, '📘', P.titre, 'PowerPoint');
+    if (!L.length && !P) h += '<p class="sous" style="text-align:left">Les séances de cette version arrivent bientôt.</p>';
+    if (F) h += '<h3 class="sous-titre-v">Fiche d’entraînement</h3>' + carte(dos + F.pdf, '✏️', 'Fiche d’entraînement (PDF)', 'à imprimer') + (F.docx ? carte(dos + F.docx, '✏️', 'Fiche d’entraînement (Word)', '') : '');
+    return h;
+  };
+  const V = [['mafiche', 'ma fiche'], ['iparcours', 'iParcours']];
+  $('seances').innerHTML = '<h2 class="titre-bloc">Mes séances en classe</h2><div class="onglets" role="tablist" aria-label="Version des séances">'
+    + V.map(([v, l], i) => `<button role="tab" id="tab-${v}" aria-controls="pan-${v}" aria-selected="${i === 0}" data-v="${v}">${l}</button>`).join('') + '</div>'
+    + V.map(([v], i) => `<div role="tabpanel" id="pan-${v}" aria-labelledby="tab-${v}"${i ? ' hidden' : ''}>${panneau(v)}</div>`).join('');
+  $('seances').querySelector('.onglets').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    for (const [v] of V) { $('tab-' + v).setAttribute('aria-selected', v === b.dataset.v); $('pan-' + v).hidden = v !== b.dataset.v; }
+  });
+}).catch(() => {});
 </script>
 <footer class="droits">© 2026 Une myriade de maths – tous droits réservés. Toute reproduction des contenus, et toute utilisation pour entraîner une intelligence artificielle, sont interdites sans mon accord.</footer>
 <script src="assets/hors-ligne.js"></script>

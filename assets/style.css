@@ -506,3 +506,5 @@ details.notion summary::-webkit-details-marker { display: none; }
 .tuile-i .ico{width:min(104px,100%);aspect-ratio:1;height:auto;filter:drop-shadow(0 4px 8px rgba(38,48,74,.2))}
 .tuile-i strong{font-weight:900;font-size:15.5px;line-height:1.15}.tuile-i small{color:#6B7787;font-weight:700;font-size:12.5px;line-height:1.2}
 @media (prefers-reduced-motion:reduce){.tuile-i{transition:none}.tuile-i:hover{transform:none}}
+
+.sous-titre-v { font: 800 16px Nunito, sans-serif; color: var(--vert); margin: 14px 0 8px; }

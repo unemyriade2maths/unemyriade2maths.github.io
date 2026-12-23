@@ -889,6 +889,7 @@ body.mini #eMascotte{display:none}
   <div class="t-ctx" data-p="classe">
     <div class="puces" id="tClasses"></div>
     <div class="puces t-grp" id="tModes"></div>
+    <div class="puces t-grp" id="tVers" role="tablist" aria-label="Version des séances"></div>
     <div class="ligne-flex t-sem" id="tSem"></div>
   </div>
   <!-- Plan -->
@@ -5265,7 +5266,7 @@ function abonner(){
 /* ---------------- Demi-groupes ---------------- */
 const modeDe = () => D.live.mode || 'cours';
 const posKey = (cls, m) => (!m || m === 'cours') ? cls : cls + '_' + m;
-const decksDe = (c, m) => (!m || m === 'cours') ? (niveauDe(c) ? (D.chap[chapCourant(c)]?.decks || []) : (c.decks || [])) : (() => { const n = niveauDe(c), a = n && apCourant(n), I = (n && D.chap['interro-' + n]?.decks) || []; // AP : les interrogations du site sont toujours à la fin
+const decksDe = (c, m) => (!m || m === 'cours') ? (niveauDe(c) ? (verDe(c) ? D.chap[verId(niveauDe(c), verDe(c))].decks : (D.chap[chapCourant(c)]?.decks || [])) : (c.decks || [])) : (() => { const n = niveauDe(c), a = n && apCourant(n), I = (n && D.chap['interro-' + n]?.decks) || []; // AP : les interrogations du site sont toujours à la fin
   const base = (a && D.chap[a]?.decks?.length) ? D.chap[a].decks : (n && D.chap['ap-' + n]?.decks?.length) ? D.chap['ap-' + n].decks : (c.decksG || []); return I.length && base !== I ? [...base, ...I] : base; })();
 const modeLabel = (c, m) => (!m || m === 'cours') ? 'Classe entière' : `${c.groupLabel || 'Groupe'} G${m.slice(1)}`;
 const aGroupes = c => (c.schedule || []).some(s => s.grp) || Object.keys(c.groups || {}).length > 0;
@@ -5599,6 +5600,44 @@ async function interrosDuSite(){
   } catch (e) {} finally { itgImport = false; }
 }
 setTimeout(interrosDuSite, 4500); setInterval(interrosDuSite, 6 * 3600e3);
+/* ---------- Séances publiées sur le site (seances/seances.json) : deux onglets séparés « ma fiche » et « iParcours », jamais mélangés ---------- */
+var VERS = [['mafiche', '📗 ma fiche'], ['iparcours', '📙 iParcours']];
+function verId(n, v){ return 'seq-' + n + '-' + v; }
+function verDe(c){ const v = D.live?.ver?.[c?.id], n = niveauDe(c); return v && n && (D.chap[verId(n, v)]?.decks || []).length ? v : null; }
+let seqImport = false;
+async function seancesDuSite(){
+  if (seqImport) return; seqImport = true;
+  try {
+    const r = await fetch('../seances/seances.json', {cache:'no-store'}); if (!r.ok) return;
+    const J = await r.json();
+    const parNiv = {}; // { '3e': { mafiche: [{fichier, nom, v, dossier}], iparcours: [...] } } : tous les chapitres publiés, dans l'ordre
+    for (const X of Object.values(J)) for (const [v] of VERS) for (const x of (X[v] || [])) ((parNiv[X.niveau] ??= {})[v] ??= []).push({...x, dossier:X.dossier});
+    for (const [niv, X] of Object.entries(parNiv)) for (const [v] of VERS) {
+      const L = X[v] || [], id = verId(niv, v), ch = D.chap[id] ??= {decks:[]};
+      for (const x of L) {
+        const vieux = (ch.decks || []).find(d => d.site === x.dossier + '/' + x.fichier);
+        if (vieux && (vieux.sv || '') === (x.v || '')) continue;
+        const b = await (await fetch('../seances/' + x.dossier + '/' + v + '/' + encodeURIComponent(x.fichier), {cache:'no-store'})).blob();
+        const deck = await importerPptx(new File([b], x.nom || x.fichier));
+        deck.site = x.dossier + '/' + x.fichier; deck.sv = x.v || '';
+        ch.decks = vieux ? ch.decks.map(d => d === vieux ? deck : d) : [...(ch.decks || []), deck];
+        if (vieux) delete MODELES[vieux.id];
+        save('chap/' + id, ch); toast((v === 'mafiche' ? '📗 ' : '📙 ') + (x.nom || 'Séance') + (vieux ? ' mise à jour' : ' ajoutée')); rendre();
+      }
+      const ordre = L.map(x => x.dossier + '/' + x.fichier); ch.decks = (ch.decks || []).filter(d => ordre.includes(d.site)).sort((a, b) => ordre.indexOf(a.site) - ordre.indexOf(b.site));
+    }
+  } catch (e) {} finally { seqImport = false; }
+}
+setTimeout(seancesDuSite, 5500); setInterval(seancesDuSite, 6 * 3600e3);
+function pucesVersions(sel){
+  const c = cc(), el = $(sel), n = niveauDe(c);
+  const dispo = n ? VERS.filter(([v]) => (D.chap[verId(n, v)]?.decks || []).length) : [];
+  if (!c || !dispo.length || modeDe() !== 'cours' || enRapido()) { el.innerHTML = ''; return; }
+  const cur = verDe(c);
+  el.innerHTML = `<button class="puce" role="tab" data-ver="" aria-pressed="${!cur}" type="button">📘 Mes séances</button>` + VERS.map(([v, l]) => {
+    const ok = dispo.some(x => x[0] === v);
+    return `<button class="puce" role="tab" data-ver="${v}" aria-pressed="${cur === v}" type="button"${ok ? '' : ' disabled title="Pas encore publié sur le site"'}>${l}</button>`; }).join('');
+}
 function decksActifs(c){ return enRapido() ? rapidosDe(c) : decksDe(c, modeDe()); }
 function clePos(cls){ return enRapido() ? cls + '_rapido' : posKey(cls, modeDe()); }
 /* La séance mémorisée n'existe plus (PowerPoint réimporté, nouvelle version…) : on la retrouve au lieu de repartir à la séance 1 */
@@ -6508,7 +6547,7 @@ function rendreTel(){
     $('#tSem').innerHTML = cg ? `<b style="color:var(--orange-texte)">🌴 ${cg}</b>` : auto ? `<b style="color:var(--vert)">Semaine ${auto}</b>`
       : `<b style="color:${w ? 'var(--vert)' : 'var(--rouge)'}">${w ? 'Semaine ' + w : 'Quelle semaine sommes-nous ?'}</b>`
       + ['A', 'B'].map(x => `<button class="puce" data-sem="${x}" aria-pressed="${w === x}" type="button">Semaine ${x}</button>`).join('');
-    pucesClasses('#tClasses', D.live.cls); pucesModes('#tModes'); rendreVue(); rendreCompteRap();
+    pucesClasses('#tClasses', D.live.cls); pucesModes('#tModes'); pucesVersions('#tVers'); rendreVue(); rendreCompteRap();
     const decks = c ? decksActifs(c) : [], dL = deckCourant();
     if (AP?.ext && !trouverDeck(AP.deck)) AP = null;
     const sel = AP?.ext ? AP.deck : D.live.deck, opt = x => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${esc(nomCourt(x.name))}</option>`;
@@ -7663,6 +7702,7 @@ $('#tel').addEventListener('click', e => {
       const c = cc(); if (c && D.live.deck === d.id) choisirClasse(c.id, modeDe()); });
     const j = a === 'haut' ? i - 1 : i + 1; if (j < 0 || j >= ch.decks.length) return;
     [ch.decks[i], ch.decks[j]] = [ch.decks[j], ch.decks[i]]; save('chap/' + progSel, ch); rendre(); }
+  else if (b.dataset.ver !== undefined && b.closest('#tVers')) { const c = cc(); if (!c) return; D.live.ver = {...(D.live.ver || {}), [c.id]: b.dataset.ver || null}; save('app/live', D.live); choisirClasse(c.id, 'cours', false); }
   else if (b.dataset.mode) choisirClasse(D.live.cls, b.dataset.mode);
   else if (b.dataset.cls) { D.live.accueil = false; D.live.manuelAt = Date.now(); choisirClasse(b.dataset.cls); $('#tirageRes').hidden = true; }
   else if (b.dataset.bil) { bilanCls = b.dataset.bil; rendre(); }
