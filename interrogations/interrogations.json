@@ -79,6 +79,16 @@
    "v": "202612230844"
   },
   {
+   "fichier": "interrogations-3e-s7.pptx",
+   "nom": "Interrogations 3e – S7 Transformations.pptx",
+   "nums": [
+    "7.1",
+    "7.2",
+    "7.3"
+   ],
+   "v": "202612230851"
+  },
+  {
    "fichier": "interrogations-3e-s8.pptx",
    "nom": "Interrogations 3e – S8 Calcul littéral.pptx",
    "nums": [
@@ -99,6 +109,94 @@
     "9.4"
    ],
    "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s10.pptx",
+   "nom": "Interrogations 3e – S10 Notion de fonction.pptx",
+   "nums": [
+    "10.1",
+    "10.2",
+    "10.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s11.pptx",
+   "nom": "Interrogations 3e – S11 Thalès.pptx",
+   "nums": [
+    "11.1",
+    "11.2",
+    "11.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s13.pptx",
+   "nom": "Interrogations 3e – S13 Grandeurs mesurables.pptx",
+   "nums": [
+    "13.1",
+    "13.2",
+    "13.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s14.pptx",
+   "nom": "Interrogations 3e – S14 Trigonométrie.pptx",
+   "nums": [
+    "14.1",
+    "14.2",
+    "14.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s15.pptx",
+   "nom": "Interrogations 3e – S15 Fonctions linéaires.pptx",
+   "nums": [
+    "15.1",
+    "15.2",
+    "15.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s17.pptx",
+   "nom": "Interrogations 3e – S17 Triangles semblables.pptx",
+   "nums": [
+    "17.1",
+    "17.2"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s18.pptx",
+   "nom": "Interrogations 3e – S18 Fonctions affines.pptx",
+   "nums": [
+    "18.1",
+    "18.2",
+    "18.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s19.pptx",
+   "nom": "Interrogations 3e – S19 Représenter l’espace.pptx",
+   "nums": [
+    "19.1",
+    "19.2",
+    "19.3"
+   ],
+   "v": "202612230851"
+  },
+  {
+   "fichier": "interrogations-3e-s20.pptx",
+   "nom": "Interrogations 3e – S20 Repérage sur la Terre.pptx",
+   "nums": [
+    "20.1",
+    "20.2"
+   ],
+   "v": "202612230851"
   }
  ]
 }
