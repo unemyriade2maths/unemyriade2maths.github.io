@@ -1,1 +1,104 @@
-{"6e": [{"fichier": "interrogations-6e-chapitre-8.pptx", "nom": "Interrogations 6e – chapitre 8 (droites et patron du cube).pptx", "chapitre": 8, "nums": ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6", "8.7"], "v": "202612231100"}]}
+{
+ "6e": [
+  {
+   "fichier": "interrogations-6e-chapitre-8.pptx",
+   "nom": "Interrogations 6e – chapitre 8 (droites et patron du cube).pptx",
+   "chapitre": 8,
+   "nums": [
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4",
+    "8.5",
+    "8.6",
+    "8.7"
+   ],
+   "v": "202612231100"
+  }
+ ],
+ "3e": [
+  {
+   "fichier": "interrogations-3e-s1.pptx",
+   "nom": "Interrogations 3e – S1 Nombres rationnels.pptx",
+   "nums": [
+    "1.1",
+    "1.2",
+    "1.3"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s2.pptx",
+   "nom": "Interrogations 3e – S2 Statistiques.pptx",
+   "nums": [
+    "2.1",
+    "2.2",
+    "2.3"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s3.pptx",
+   "nom": "Interrogations 3e – S3 Pythagore, racine carrée.pptx",
+   "nums": [
+    "3.1",
+    "3.2",
+    "3.3",
+    "3.4"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s4.pptx",
+   "nom": "Interrogations 3e – S4 Fractions irréductibles.pptx",
+   "nums": [
+    "4.1",
+    "4.2",
+    "4.3"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s5.pptx",
+   "nom": "Interrogations 3e – S5 Probabilités.pptx",
+   "nums": [
+    "5.1",
+    "5.2",
+    "5.3"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s6.pptx",
+   "nom": "Interrogations 3e – S6 Puissances.pptx",
+   "nums": [
+    "6.1",
+    "6.2",
+    "6.3"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s8.pptx",
+   "nom": "Interrogations 3e – S8 Calcul littéral.pptx",
+   "nums": [
+    "8.1",
+    "8.2",
+    "8.3",
+    "8.4"
+   ],
+   "v": "202612230844"
+  },
+  {
+   "fichier": "interrogations-3e-s9.pptx",
+   "nom": "Interrogations 3e – S9 Équations.pptx",
+   "nums": [
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.4"
+   ],
+   "v": "202612230844"
+  }
+ ]
+}
