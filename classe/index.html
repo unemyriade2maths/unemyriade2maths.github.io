@@ -3666,6 +3666,7 @@ async function lirePptx(buf){
   const model = {W, H, slides:[]};
   const caches = {};
   const prepa = async p => caches[p] ??= (async () => ({doc: await xml(p), rels: await liens(p)}))();
+  const chemins = [];
   const secDe = {}; for (const sc of tous(pres, 'section')) { const nm = att(sc, 'name'); for (const x of tous(sc, 'sldId')) secDe[att(x, 'id')] = nm; }
   for (const s of kidsN(tous(pres, 'sldIdLst')[0], 'sldId')) {
     const path = prl[rid(s, 'id')]?.t; if (!path) continue;
@@ -3686,8 +3687,9 @@ async function lirePptx(buf){
     await arbre(chemin(doc.documentElement, 'cSld', 'spTree'), rels, ctx, formes, null, false);
     const sl = {bg: bg || '#ffffff', shapes: formes, ...animations(doc)};
     sl.titre = titreDe(formes); if (secDe[att(s, 'id')]) sl.sec = secDe[att(s, 'id')];
-    model.slides.push(sl);
+    model.slides.push(sl); chemins.push(path);
   }
+  for (const sl of model.slides) for (const f of sl.shapes) if (f.saut) { const j = chemins.indexOf(f.saut); if (j >= 0) f.saut = j; else delete f.saut; } // numéro de la diapo visée
   return {model, media, zip};
 }
 async function lireTheme(doc){
@@ -3762,6 +3764,7 @@ async function arbre(tree, rels, ctx, out, g, decor){
       const sr = tous(el, 'srcRect')[0]; if (sr) s.crop = ['l', 't', 'r', 'b'].map(k => nb(sr, k) / 1e5);
     }
     const tx = kid(el, 'txBody'); if (tx) { const t = texte(tx, ctx); if (t.paras.some(p => p.runs.length)) s.tx = t; }
+    const hl = kid(tous(el, 'cNvPr')[0], 'hlinkClick'); if (hl && /hlinksldjump/.test(att(hl, 'action') || '')) { const cible = rels[rid(hl, 'id')]?.t; if (cible) s.saut = cible; } // bouton « aller à la diapo » (sommaire)
     out.push(s);
   }
 }
@@ -4132,6 +4135,7 @@ async function afficherPptx(host, boite, d, page, opt = {}){
       if (e.html != null) { const tx = el.querySelector('.tx'); if (tx) tx.innerHTML = nettoyerHTML(e.html); }
       if (e.hide) el.classList.add('masque');
     }
+    if (typeof s.saut === 'number' && !opt.edit && (opt.anim || opt.muet)) { el.style.cursor = 'pointer'; el.style.pointerEvents = 'auto'; el.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); placer(d.id, debutDiapo(d, s.saut)); }); } // sommaire cliquable
     for (const id of [s.id, ...(s.grp || [])]) (L.els[id] ??= []).push(el);
     root.append(el);
   }
@@ -5248,7 +5252,8 @@ function abonner(){
 /* ---------------- Demi-groupes ---------------- */
 const modeDe = () => D.live.mode || 'cours';
 const posKey = (cls, m) => (!m || m === 'cours') ? cls : cls + '_' + m;
-const decksDe = (c, m) => (!m || m === 'cours') ? (niveauDe(c) ? (D.chap[chapCourant(c)]?.decks || []) : (c.decks || [])) : (() => { const n = niveauDe(c), a = n && apCourant(n); return (a && D.chap[a]?.decks?.length) ? D.chap[a].decks : (n && D.chap['ap-' + n]?.decks?.length) ? D.chap['ap-' + n].decks : (c.decksG || []); })();
+const decksDe = (c, m) => (!m || m === 'cours') ? (niveauDe(c) ? (D.chap[chapCourant(c)]?.decks || []) : (c.decks || [])) : (() => { const n = niveauDe(c), a = n && apCourant(n), I = (n && D.chap['interro-' + n]?.decks) || []; // AP : les interrogations du site sont toujours à la fin
+  const base = (a && D.chap[a]?.decks?.length) ? D.chap[a].decks : (n && D.chap['ap-' + n]?.decks?.length) ? D.chap['ap-' + n].decks : (c.decksG || []); return I.length ? [...base, ...I] : base; })();
 const modeLabel = (c, m) => (!m || m === 'cours') ? 'Classe entière' : `${c.groupLabel || 'Groupe'} G${m.slice(1)}`;
 const aGroupes = c => (c.schedule || []).some(s => s.grp) || Object.keys(c.groups || {}).length > 0;
 function dansGroupe(c, nom){ const m = modeDe(); if (m === 'cours') return true; const G = c.groups || {}; if (!Object.keys(G).length) return true; return G[nom] === m.slice(1); }
@@ -5556,6 +5561,29 @@ async function rapidosDuSite(){
   } catch (e) {} finally { rapImport = false; }
 }
 setTimeout(rapidosDuSite, 3000); setInterval(rapidosDuSite, 6 * 3600e3);
+/* ---------- Interrogations publiées sur le site (interrogations/interrogations.json) : importées toutes seules dans l'onglet AP ---------- */
+let itgImport = false;
+async function interrosDuSite(){
+  if (itgImport) return; itgImport = true;
+  try {
+    const r = await fetch('../interrogations/interrogations.json', {cache:'no-store'}); if (!r.ok) return;
+    const J = await r.json();
+    for (const [niv, L] of Object.entries(J)) {
+      const id = 'interro-' + niv, ch = D.chap[id] ??= {decks:[]};
+      for (const x of L) {
+        const vieux = (ch.decks || []).find(d => d.site === x.fichier);
+        if (vieux && (vieux.sv || '') === (x.v || '')) continue; // déjà à jour
+        const b = await (await fetch('../interrogations/' + niv + '/' + encodeURIComponent(x.fichier), {cache:'no-store'})).blob();
+        const deck = await importerPptx(new File([b], x.nom || x.fichier));
+        deck.site = x.fichier; deck.sv = x.v || '';
+        ch.decks = vieux ? ch.decks.map(d => d === vieux ? deck : d) : [...(ch.decks || []), deck];
+        if (vieux) delete MODELES[vieux.id];
+        save('chap/' + id, ch); toast('📝 ' + (x.nom || 'Interrogations') + (vieux ? ' mises à jour' : ' ajoutées') + ' dans l’onglet AP'); rendre();
+      }
+    }
+  } catch (e) {} finally { itgImport = false; }
+}
+setTimeout(interrosDuSite, 4500); setInterval(interrosDuSite, 6 * 3600e3);
 function decksActifs(c){ return enRapido() ? rapidosDe(c) : decksDe(c, modeDe()); }
 function clePos(cls){ return enRapido() ? cls + '_rapido' : posKey(cls, modeDe()); }
 /* La séance mémorisée n'existe plus (PowerPoint réimporté, nouvelle version…) : on la retrouve au lieu de repartir à la séance 1 */
@@ -7642,7 +7670,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612180626',t0=Date.now(),vue=false;
+<script>(function(){var V='202612231100',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
