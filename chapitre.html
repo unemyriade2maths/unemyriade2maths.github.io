@@ -47,7 +47,7 @@ $('parties').innerHTML = c.videos.length
   : '<p class="sous" style="text-align:left">Les parties de ce chapitre arrivent bientôt.</p>';
 if (typeof BILANS !== 'undefined' && BILANS[id]) $('fin').innerHTML = `<h2 class="titre-bloc">Fin de chapitre</h2>
   <div class="duo-fin"><a class="carte-fin" href="bilan.html?c=${id}&t=qcm"><span aria-hidden="true">✅</span><strong>QCM de fin de chapitre</strong><small>10 questions sur tout le chapitre</small></a>
-  <a class="carte-fin" href="bilan.html?c=${id}&t=ds"><span aria-hidden="true">📝</span><strong>Simulation du DS</strong><small>45 minutes, avec le barème</small></a></div>`;
+  ${BILANS[id].ds ? `<a class="carte-fin" href="bilan.html?c=${id}&t=ds"><span aria-hidden="true">📝</span><strong>Simulation du DS</strong><small>45 minutes, avec le barème</small></a>` : ''}</div>`;
 
 /* Séances en classe : deux onglets séparés, « ma fiche » et « iParcours » (jamais mélangés) */
 fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {}).then(J => {

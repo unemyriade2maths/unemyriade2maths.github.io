@@ -40,4 +40,18 @@ const BILANS = {
             { q: 'b', calc: '<p>Deux multiples de 3 s’écrivent 3 × a et 3 × b.</p><p>3 × a × 3 × b = 9 × a × b</p>', rep: '<p>Le produit est un multiple de 9.</p>', phrase: 'C’est vrai.' }] }],
     },
   },
+  '3e-9': {
+    // QCM de fin de chapitre – équations (pas de DS sur le site)
+    qcm: [
+      { q: "3 est-il solution de 2𝑥 + 1 = 7 ?", o: ["Oui", "Non"], r: 0, e: "<p>2 × 3 + 1 = 7.</p>", cc: "La bonne réponse est : Oui." },
+      { q: "La solution de 𝑥 + 5 = 12 est :", o: ["17", "7", "− 7"], r: 1, e: "<p>𝑥 = 12 − 5 = 7.</p>", cc: "La bonne réponse est : 7." },
+      { q: "La solution de 4𝑥 = 20 est :", o: ["16", "5", "80"], r: 1, e: "<p>𝑥 = 20 ÷ 4 = 5.</p>", cc: "La bonne réponse est : 5." },
+      { q: "La solution de 3𝑥 − 2 = 10 est :", o: ["4", "8 ÷ 3", "12"], r: 0, e: "<p>3𝑥 = 12 donc 𝑥 = 4.</p>", cc: "La bonne réponse est : 4." },
+      { q: "La solution de 5𝑥 + 3 = 2𝑥 + 9 est :", o: ["2", "4", "12 ÷ 7"], r: 0, e: "<p>5𝑥 − 2𝑥 = 9 − 3 ; 3𝑥 = 6 ; 𝑥 = 2.</p>", cc: "La bonne réponse est : 2." },
+      { q: "La solution de − 2𝑥 = 8 est :", o: ["4", "− 4", "10"], r: 1, e: "<p>𝑥 = 8 ÷ (− 2) = − 4.</p>", cc: "La bonne réponse est : − 4." },
+      { q: "La solution de 2(𝑥 − 1) = 6 est :", o: ["3,5", "4", "2"], r: 1, e: "<p>2𝑥 − 2 = 6 ; 2𝑥 = 8 ; 𝑥 = 4.</p>", cc: "La bonne réponse est : 4." },
+      { q: "Les solutions de (𝑥 − 3)(𝑥 + 5) = 0 sont :", o: ["3 et − 5", "− 3 et 5", "3 seulement"], r: 0, e: "<p>𝑥 − 3 = 0 ou 𝑥 + 5 = 0.</p>", cc: "La bonne réponse est : 3 et − 5." },
+      { q: "Les solutions de 𝑥² = 49 sont :", o: ["7", "7 et − 7", "24,5"], r: 1, e: "<p>7² = 49 et (− 7)² = 49.</p>", cc: "La bonne réponse est : 7 et − 7." },
+      { q: "L’équation 𝑥² = − 4 a :", o: ["aucune solution", "2 et − 2", "− 2"], r: 0, e: "<p>Un carré n’est jamais négatif.</p>", cc: "La bonne réponse est : aucune solution." }],
+  },
 };
