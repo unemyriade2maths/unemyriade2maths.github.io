@@ -4,12 +4,36 @@
   "dossier": "3e-9",
   "titre": "Calcul littéral : les équations",
   "mafiche": [
-   {"fichier": "seance-1.pptx", "nom": "3e – Séance 1 – Tester si un nombre est solution (ma fiche).pptx", "titre": "Séance 1 – Tester si un nombre est solution", "v": "202612231335"}
+   {
+    "fichier": "seance-1.pptx",
+    "nom": "3e – Séance 1 – Tester si un nombre est solution (ma fiche).pptx",
+    "titre": "Séance 1 – Tester si un nombre est solution",
+    "v": "202612231335"
+   },
+   {
+    "fichier": "seance-2.pptx",
+    "nom": "3e – Séance 2 – Résoudre ax + b = c (ma fiche).pptx",
+    "titre": "Séance 2 – Résoudre a𝑥 + b = c",
+    "v": "202612261226"
+   },
+   {
+    "fichier": "seance-3.pptx",
+    "nom": "3e – Séance 3 – Résoudre ax + b = cx + d (ma fiche).pptx",
+    "titre": "Séance 3 – Résoudre a𝑥 + b = c𝑥 + d",
+    "v": "202612261226"
+   }
   ],
   "iparcours": [],
   "pronote": {
-   "mafiche": {"pptx": "mafiche/pronote.pptx", "pdf": "mafiche/pronote.pdf", "titre": "Diapo Pronote – séances 1 à 3"}
+   "mafiche": {
+    "pptx": "mafiche/pronote.pptx",
+    "pdf": "mafiche/pronote.pdf",
+    "titre": "Diapo Pronote – séances 1 à 3"
+   }
   },
-  "entrainement": {"pdf": "fiche-entrainement.pdf", "docx": "fiche-entrainement.docx"}
+  "entrainement": {
+   "pdf": "fiche-entrainement.pdf",
+   "docx": "fiche-entrainement.docx"
+  }
  }
 }
