@@ -54,4 +54,18 @@ const BILANS = {
       { q: "Les solutions de 𝑥² = 49 sont :", o: ["7", "7 et − 7", "24,5"], r: 1, e: "<p>7² = 49 et (− 7)² = 49.</p>", cc: "La bonne réponse est : 7 et − 7." },
       { q: "L’équation 𝑥² = − 4 a :", o: ["aucune solution", "2 et − 2", "− 2"], r: 0, e: "<p>Un carré n’est jamais négatif.</p>", cc: "La bonne réponse est : aucune solution." }],
   },
+  '6e-7': {
+    // QCM de fin de chapitre – addition et soustraction (pas de DS sur le site)
+    qcm: [
+      { q: "La somme de 4,5 et 3,2 est :", o: ["7,7", "1,3", "14,4"], r: 0, e: "<p>4,5 + 3,2 = 7,7.</p>", cc: "La bonne réponse est : 7,7." },
+      { q: "La différence de 10 et 3,6 est :", o: ["6,4", "7,4", "13,6"], r: 0, e: "<p>10 − 3,6 = 6,4.</p>", cc: "La bonne réponse est : 6,4." },
+      { q: "2,7 + 5,3 + 4 = ?", o: ["12", "11,10", "7,4"], r: 0, e: "<p>2,7 + 5,3 = 8 ; 8 + 4 = 12.</p>", cc: "La bonne réponse est : 12." },
+      { q: "0,8 + 0,5 = ?", o: ["1,3", "0,13", "1,03"], r: 0, e: "<p>8 dixièmes + 5 dixièmes = 13 dixièmes = 1,3.</p>", cc: "La bonne réponse est : 1,3." },
+      { q: "20 − (8 − 3) = ?", o: ["15", "9", "25"], r: 0, e: "<p>D’abord la parenthèse : 8 − 3 = 5 ; 20 − 5 = 15.</p>", cc: "La bonne réponse est : 15." },
+      { q: "12,5 + 3,75 = ?", o: ["16,25", "15,80", "16,30"], r: 0, e: "<p>12,50 + 3,75 = 16,25.</p>", cc: "La bonne réponse est : 16,25." },
+      { q: "15 − 6,4 = ?", o: ["8,6", "9,6", "9,4"], r: 0, e: "<p>15,0 − 6,4 = 8,6.</p>", cc: "La bonne réponse est : 8,6." },
+      { q: "Pour poser 7 − 2,35, j’écris 7 sous la forme :", o: ["7,00", "0,07", "700"], r: 0, e: "<p>On complète avec des zéros : 7 = 7,00.</p>", cc: "La bonne réponse est : 7,00." },
+      { q: "Le périmètre d’un carré de côté 4,5 cm est :", o: ["18 cm", "9 cm", "20,25 cm"], r: 0, e: "<p>4 × 4,5 = 18.</p>", cc: "La bonne réponse est : 18 cm." },
+      { q: "Le périmètre d’un rectangle de 6 cm sur 2,5 cm est :", o: ["17 cm", "8,5 cm", "15 cm"], r: 0, e: "<p>2 × (6 + 2,5) = 2 × 8,5 = 17.</p>", cc: "La bonne réponse est : 17 cm." }],
+  },
 };

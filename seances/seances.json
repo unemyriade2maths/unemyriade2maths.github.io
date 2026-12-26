@@ -35,5 +35,48 @@
    "pdf": "fiche-entrainement.pdf",
    "docx": "fiche-entrainement.docx"
   }
+ },
+ "6e-7": {
+  "niveau": "6e",
+  "dossier": "6e-7",
+  "titre": "Addition et soustraction de décimaux · Périmètres",
+  "mafiche": [
+   {
+    "fichier": "seance-1.pptx",
+    "nom": "6e – Séance 1 – Vocabulaire et calcul mental (ma fiche).pptx",
+    "titre": "Séance 1 – Vocabulaire et calcul mental",
+    "v": "202612261333"
+   },
+   {
+    "fichier": "seance-2.pptx",
+    "nom": "6e – Séance 2 – Calculer astucieusement et parenthèses (ma fiche).pptx",
+    "titre": "Séance 2 – Calculer astucieusement et parenthèses",
+    "v": "202612261333"
+   },
+   {
+    "fichier": "seance-3.pptx",
+    "nom": "6e – Séance 3 – Poser une addition (ma fiche).pptx",
+    "titre": "Séance 3 – Poser une addition",
+    "v": "202612261333"
+   },
+   {
+    "fichier": "seance-4.pptx",
+    "nom": "6e – Séance 4 – Poser une soustraction (ma fiche).pptx",
+    "titre": "Séance 4 – Poser une soustraction",
+    "v": "202612261333"
+   }
+  ],
+  "iparcours": [],
+  "pronote": {
+   "mafiche": {
+    "pptx": "mafiche/pronote.pptx",
+    "pdf": "mafiche/pronote.pdf",
+    "titre": "Diapo Pronote – séances 1 à 4"
+   }
+  },
+  "entrainement": {
+   "pdf": "fiche-entrainement.pdf",
+   "docx": "fiche-entrainement.docx"
+  }
  }
 }
