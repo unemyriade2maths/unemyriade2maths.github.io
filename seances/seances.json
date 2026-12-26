@@ -21,6 +21,24 @@
     "nom": "3e – Séance 3 – Résoudre ax + b = cx + d (ma fiche).pptx",
     "titre": "Séance 3 – Résoudre a𝑥 + b = c𝑥 + d",
     "v": "202612261226"
+   },
+   {
+    "fichier": "seance-4.pptx",
+    "nom": "3e – Séance 4 – Équations produit (ma fiche).pptx",
+    "titre": "Séance 4 – Équations produit",
+    "v": "202612261548"
+   },
+   {
+    "fichier": "seance-5.pptx",
+    "nom": "3e – Séance 5 – Équations x carré = a (ma fiche).pptx",
+    "titre": "Séance 5 – Équations 𝑥² = a",
+    "v": "202612261548"
+   },
+   {
+    "fichier": "seance-6.pptx",
+    "nom": "3e – Séance 6 – Mettre un problème en équation (ma fiche).pptx",
+    "titre": "Séance 6 – Mettre un problème en équation",
+    "v": "202612261548"
    }
   ],
   "iparcours": [],
@@ -28,7 +46,7 @@
    "mafiche": {
     "pptx": "mafiche/pronote.pptx",
     "pdf": "mafiche/pronote.pdf",
-    "titre": "Diapo Pronote – séances 1 à 3"
+    "titre": "Diapo Pronote – séances 1 à 6"
    }
   },
   "entrainement": {
@@ -64,6 +82,18 @@
     "nom": "6e – Séance 4 – Poser une soustraction (ma fiche).pptx",
     "titre": "Séance 4 – Poser une soustraction",
     "v": "202612261333"
+   },
+   {
+    "fichier": "seance-5.pptx",
+    "nom": "6e – Séance 5 – Compléter une égalité et problèmes (ma fiche).pptx",
+    "titre": "Séance 5 – Compléter une égalité et problèmes",
+    "v": "202612261548"
+   },
+   {
+    "fichier": "seance-6.pptx",
+    "nom": "6e – Séance 6 – Périmètre du carré et du rectangle (ma fiche).pptx",
+    "titre": "Séance 6 – Périmètre du carré et du rectangle",
+    "v": "202612261548"
    }
   ],
   "iparcours": [],
@@ -71,7 +101,7 @@
    "mafiche": {
     "pptx": "mafiche/pronote.pptx",
     "pdf": "mafiche/pronote.pdf",
-    "titre": "Diapo Pronote – séances 1 à 4"
+    "titre": "Diapo Pronote – séances 1 à 6"
    }
   },
   "entrainement": {
