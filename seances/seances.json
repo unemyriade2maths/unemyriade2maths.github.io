@@ -57,13 +57,13 @@
  "6e-7": {
   "niveau": "6e",
   "dossier": "6e-7",
-  "titre": "Addition et soustraction de décimaux · Périmètres",
+  "titre": "Addition et soustraction de décimaux",
   "mafiche": [
    {
     "fichier": "seance-1.pptx",
     "nom": "6e – Séance 1 – Vocabulaire et calcul mental (ma fiche).pptx",
     "titre": "Séance 1 – Vocabulaire et calcul mental",
-    "v": "202612261333"
+    "v": "202612271840"
    },
    {
     "fichier": "seance-2.pptx",
@@ -88,12 +88,6 @@
     "nom": "6e – Séance 5 – Compléter une égalité et problèmes (ma fiche).pptx",
     "titre": "Séance 5 – Compléter une égalité et problèmes",
     "v": "202612261548"
-   },
-   {
-    "fichier": "seance-6.pptx",
-    "nom": "6e – Séance 6 – Périmètre du carré et du rectangle (ma fiche).pptx",
-    "titre": "Séance 6 – Périmètre du carré et du rectangle",
-    "v": "202612261548"
    }
   ],
   "iparcours": [],
@@ -101,7 +95,32 @@
    "mafiche": {
     "pptx": "mafiche/pronote.pptx",
     "pdf": "mafiche/pronote.pdf",
-    "titre": "Diapo Pronote – séances 1 à 6"
+    "titre": "Diapo Pronote – séances 1 à 5"
+   }
+  },
+  "entrainement": {
+   "pdf": "fiche-entrainement.pdf",
+   "docx": "fiche-entrainement.docx"
+  }
+ },
+ "6e-7b": {
+  "niveau": "6e",
+  "dossier": "6e-7b",
+  "titre": "Périmètres",
+  "mafiche": [
+   {
+    "fichier": "seance-1.pptx",
+    "nom": "6e Périmètres – Séance 1 – Périmètre du carré et du rectangle (ma fiche).pptx",
+    "titre": "Séance 1 – Périmètre du carré et du rectangle",
+    "v": "202612271840"
+   }
+  ],
+  "iparcours": [],
+  "pronote": {
+   "mafiche": {
+    "pptx": "mafiche/pronote.pptx",
+    "pdf": "mafiche/pronote.pdf",
+    "titre": "Diapo Pronote – séance 1"
    }
   },
   "entrainement": {

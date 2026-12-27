@@ -65,7 +65,18 @@ const BILANS = {
       { q: "12,5 + 3,75 = ?", o: ["16,25", "15,80", "16,30"], r: 0, e: "<p>12,50 + 3,75 = 16,25.</p>", cc: "La bonne réponse est : 16,25." },
       { q: "15 − 6,4 = ?", o: ["8,6", "9,6", "9,4"], r: 0, e: "<p>15,0 − 6,4 = 8,6.</p>", cc: "La bonne réponse est : 8,6." },
       { q: "Pour poser 7 − 2,35, j’écris 7 sous la forme :", o: ["7,00", "0,07", "700"], r: 0, e: "<p>On complète avec des zéros : 7 = 7,00.</p>", cc: "La bonne réponse est : 7,00." },
+    ]
+  },
+  '6e-7b': {
+    // QCM de fin de chapitre – périmètres (pas de DS sur le site)
+    qcm: [
       { q: "Le périmètre d’un carré de côté 4,5 cm est :", o: ["18 cm", "9 cm", "20,25 cm"], r: 0, e: "<p>4 × 4,5 = 18.</p>", cc: "La bonne réponse est : 18 cm." },
-      { q: "Le périmètre d’un rectangle de 6 cm sur 2,5 cm est :", o: ["17 cm", "8,5 cm", "15 cm"], r: 0, e: "<p>2 × (6 + 2,5) = 2 × 8,5 = 17.</p>", cc: "La bonne réponse est : 17 cm." }],
+      { q: "Le périmètre d’un rectangle de 6 cm sur 2,5 cm est :", o: ["17 cm", "8,5 cm", "15 cm"], r: 0, e: "<p>2 × (6 + 2,5) = 2 × 8,5 = 17.</p>", cc: "La bonne réponse est : 17 cm." },
+      { q: "Un carré a un périmètre de 20 cm. Son côté mesure :", o: ["5 cm", "10 cm", "80 cm"], r: 0, e: "<p>20 ÷ 4 = 5.</p>", cc: "La bonne réponse est : 5 cm." },
+      { q: "Un rectangle a un périmètre de 17,2 cm et une longueur de 5,4 cm. Sa largeur est :", o: ["11,8 cm", "3,2 cm", "8,6 cm"], r: 1, e: "<p>17,2 ÷ 2 = 8,6 ; 8,6 − 5,4 = 3,2.</p>", cc: "La bonne réponse est : 3,2 cm." },
+      { q: "Le périmètre d’un triangle de côtés 3 cm, 4 cm et 5 cm est :", o: ["12 cm", "60 cm", "7 cm"], r: 0, e: "<p>3 + 4 + 5 = 12.</p>", cc: "La bonne réponse est : 12 cm." },
+      { q: "20 − 6,38 = ?", o: ["14,38", "13,62", "14,62"], r: 1, e: "<p>6,38 + 13,62 = 20.</p>", cc: "La bonne réponse est : 13,62." },
+      { q: "12,7 + 8,45 = ?", o: ["20,115", "21,15", "20,52"], r: 1, e: "<p>12 + 8 = 20 ; 0,7 + 0,45 = 1,15.</p>", cc: "La bonne réponse est : 21,15." },
+    ]
   },
 };
