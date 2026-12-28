@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecteur – Une myriade de maths</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/acces.js"></script>
+<meta name="theme-color" content="#2E8B57">
+<style>
+  body { background: #EEF2EF; }
+  .barre-lect { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #1F6F3D; color: #fff; padding: 8px 12px; }
+  .barre-lect a, .barre-lect button { color: #fff; background: rgba(255,255,255,.14); border: 0; border-radius: 999px; padding: 8px 14px; font: 800 15px Nunito, 'Segoe UI', sans-serif; text-decoration: none; cursor: pointer; min-height: 40px; }
+  .barre-lect .titre-lect { flex: 1; font-weight: 800; font-size: 16px; min-width: 140px; }
+  .barre-lect .num { font-weight: 800; white-space: nowrap; }
+  #sommaire { display: none; background: #fff; border-bottom: 2px solid #d6e5da; padding: 8px 12px; }
+  #sommaire.ouvert { display: block; }
+  #sommaire button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 8px; font: 700 15px Nunito, 'Segoe UI', sans-serif; color: #1F6F3D; cursor: pointer; border-radius: 10px; }
+  #sommaire button:hover { background: #EEF4F0; }
+  #sommaire button.n2 { padding-left: 24px; font-weight: 600; color: #335; }
+  #pages { max-width: 1000px; margin: 0 auto; padding: 12px 8px 40px; }
+  .page-pdf { background: #fff; margin: 0 auto 12px; box-shadow: 0 2px 10px rgba(0,0,0,.12); position: relative; }
+  .page-pdf canvas { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+  #msg { text-align: center; padding: 40px 16px; font-weight: 800; color: #557; }
+</style>
+</head>
+<body oncontextmenu="return false">
+<div class="barre-lect">
+  <a id="retour" href="index.html">← Retour</a>
+  <span class="titre-lect" id="titre">Lecteur</span>
+  <button type="button" id="btnSom" hidden>☰ Sommaire</button>
+  <button type="button" id="moins" aria-label="Réduire">−</button>
+  <button type="button" id="plus" aria-label="Agrandir">+</button>
+  <span class="num" id="num"></span>
+</div>
+<nav id="sommaire" aria-label="Sommaire du document"></nav>
+<div id="pages"><p id="msg">Chargement…</p></div>
+<script type="module">
+import * as pdfjs from './assets/pdfjs/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc = './assets/pdfjs/pdf.worker.min.mjs';
+const Q = new URLSearchParams(location.search), id = Q.get('c'), quoi = Q.get('d') || 'pronote', v = Q.get('v') || 'mafiche';
+const $ = (x) => document.getElementById(x);
+$('retour').href = 'chapitre.html?c=' + encodeURIComponent(id || '');
+const erreur = (t) => { $('pages').innerHTML = `<p id="msg">${t}</p>`; };
+let doc, largeur = 1, rendus = new Map(), obs;
+async function charger() {
+  const J = await (await fetch('seances/seances.json', {cache: 'no-cache'})).json();
+  const X = J[id]; if (!X) return erreur('Ce document n’existe pas.');
+  let chemin, titre;
+  if (quoi === 'pronote') { const P = (X.pronote || {})[v]; if (!P || !P.pdf) return erreur('Ce document n’existe pas.'); chemin = P.pdf; titre = P.titre; }
+  else if (quoi === 'entrainement') { if (!X.entrainement) return erreur('Ce document n’existe pas.'); chemin = X.entrainement.pdf; titre = 'Fiche d’entraînement'; }
+  else return erreur('Ce document n’existe pas.');
+  $('titre').textContent = titre; document.title = titre + ' – Une myriade de maths';
+  const url = 'seances/' + X.dossier + '/' + chemin + (X.pronote?.[v]?.v ? '?v=' + X.pronote[v].v : '');
+  doc = await pdfjs.getDocument({url, disableAutoFetch: false}).promise;
+  $('pages').innerHTML = '';
+  for (let i = 1; i <= doc.numPages; i++) {
+    const d = document.createElement('div'); d.className = 'page-pdf'; d.dataset.p = i; d.id = 'p' + i;
+    $('pages').append(d);
+  }
+  const p1 = await doc.getPage(1), vp = p1.getViewport({scale: 1});
+  document.querySelectorAll('.page-pdf').forEach(d => d.style.aspectRatio = vp.width + ' / ' + vp.height);
+  majLargeur();
+  obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) rendre(+e.target.dataset.p); }), {rootMargin: '600px 0px'});
+  document.querySelectorAll('.page-pdf').forEach(d => obs.observe(d));
+  const plan = await doc.getOutline();
+  if (plan && plan.length) {
+    $('btnSom').hidden = false;
+    const items = [];
+    const parcourir = (L, n) => L.forEach(o => { items.push([o, n]); if (o.items?.length) parcourir(o.items, n + 1); });
+    parcourir(plan, 1);
+    for (const [o, n] of items) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = o.title; b.className = 'n' + Math.min(n, 2);
+      b.onclick = async () => { let dest = o.dest; if (typeof dest === 'string') dest = await doc.getDestination(dest);
+        if (!dest) return; const k = await doc.getPageIndex(dest[0]); $('sommaire').classList.remove('ouvert'); $('p' + (k + 1)).scrollIntoView({behavior: 'smooth'}); };
+      $('sommaire').append(b);
+    }
+  }
+}
+function majLargeur() { $('pages').style.maxWidth = Math.round(1000 * largeur) + 'px'; for (const [i] of rendus) rendus.set(i, false); document.querySelectorAll('.page-pdf').forEach(d => { if (d.firstChild && d.getBoundingClientRect().top < innerHeight + 600 && d.getBoundingClientRect().bottom > -600) rendre(+d.dataset.p); }); }
+async function rendre(i) {
+  if (rendus.get(i)) return; rendus.set(i, true);
+  const d = $('p' + i), page = await doc.getPage(i);
+  const w = d.clientWidth || 800, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const vp0 = page.getViewport({scale: 1}), vp = page.getViewport({scale: w * ratio / vp0.width});
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  await page.render({canvasContext: c.getContext('2d'), viewport: vp}).promise;
+  d.replaceChildren(c);
+}
+const compteur = () => { if (!doc) return; const ps = document.querySelectorAll('.page-pdf'); let k = 1;
+  for (const d of ps) { if (d.getBoundingClientRect().bottom > 90) { k = +d.dataset.p; break; } } $('num').textContent = k + ' / ' + doc.numPages; };
+addEventListener('scroll', compteur, {passive: true}); setTimeout(compteur, 1500);
+$('btnSom').onclick = () => $('sommaire').classList.toggle('ouvert');
+$('plus').onclick = () => { largeur = Math.min(largeur + .2, 2); majLargeur(); };
+$('moins').onclick = () => { largeur = Math.max(largeur - .2, .5); majLargeur(); };
+charger().catch(() => erreur('Le document n’a pas pu s’ouvrir. Vérifie ta connexion.'));
+</script>
+</body>
+</html>
