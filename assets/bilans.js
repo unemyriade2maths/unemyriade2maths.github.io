@@ -71,13 +71,14 @@ const BILANS = {
     // QCM de fin de chapitre – périmètres (pas de DS sur le site)
     qcm: [
       { q: "Le périmètre d’un carré de côté 4,5 cm est :", o: ["18 cm", "9 cm", "20,25 cm"], r: 0, e: "<p>4 × 4,5 = 18.</p>", cc: "La bonne réponse est : 18 cm." },
-      { q: "Le périmètre d’un rectangle de 6 cm sur 2,5 cm est :", o: ["17 cm", "8,5 cm", "15 cm"], r: 0, e: "<p>2 × (6 + 2,5) = 2 × 8,5 = 17.</p>", cc: "La bonne réponse est : 17 cm." },
+      { q: "Le périmètre d’un rectangle de 6 cm sur 2,5 cm est :", o: ["17 cm", "8,5 cm", "15 cm"], r: 0, e: "<p>P = 2 × (6 + 2,5)</p><p>P = 2 × 8,5</p><p>P = 17</p>", cc: "La bonne réponse est : 17 cm." },
       { q: "Un carré a un périmètre de 20 cm. Son côté mesure :", o: ["5 cm", "10 cm", "80 cm"], r: 0, e: "<p>20 ÷ 4 = 5.</p>", cc: "La bonne réponse est : 5 cm." },
       { q: "Un rectangle a un périmètre de 17,2 cm et une longueur de 5,4 cm. Sa largeur est :", o: ["11,8 cm", "3,2 cm", "8,6 cm"], r: 1, e: "<p>17,2 ÷ 2 = 8,6 ; 8,6 − 5,4 = 3,2.</p>", cc: "La bonne réponse est : 3,2 cm." },
       { q: "Le périmètre d’un triangle de côtés 3 cm, 4 cm et 5 cm est :", o: ["12 cm", "60 cm", "7 cm"], r: 0, e: "<p>3 + 4 + 5 = 12.</p>", cc: "La bonne réponse est : 12 cm." },
       { q: "20 − 6,38 = ?", o: ["14,38", "13,62", "14,62"], r: 1, e: "<p>6,38 + 13,62 = 20.</p>", cc: "La bonne réponse est : 13,62." },
       { q: "12,7 + 8,45 = ?", o: ["20,115", "21,15", "20,52"], r: 1, e: "<p>12 + 8 = 20 ; 0,7 + 0,45 = 1,15.</p>", cc: "La bonne réponse est : 21,15." },
-      { q: "La longueur d’un cercle de diamètre 10 cm est environ :", o: ["13,14 cm", "31,4 cm", "78,5 cm"], r: 1, e: "<p>3,14 × 10 = 31,4.</p>", cc: "La bonne réponse est : 31,4 cm." },
+      { q: "La longueur d’un cercle de diamètre 10 cm est environ :", o: ["13,14 cm", "31,4 cm", "78,5 cm"], r: 1, e: "<p>r = 5 ; P ≈ 2 × 3,14 × 5</p><p>P ≈ 31,4</p>", cc: "La bonne réponse est : 31,4 cm." },
+      { q: "La formule de la longueur d’un cercle de rayon r est :", o: ["P = π × r", "P = 2 × π × r", "P = 4 × r"], r: 1, e: "<p>« 2 pi R » → « deux pierres » : P = 2 × π × r.</p>", cc: "La bonne réponse est : P = 2 × π × r." },
       { q: "Un cercle a un rayon de 5 cm. Son diamètre mesure :", o: ["2,5 cm", "10 cm", "15,7 cm"], r: 1, e: "<p>D = 2 × r = 2 × 5 = 10.</p>", cc: "La bonne réponse est : 10 cm." },
     ]
   },
