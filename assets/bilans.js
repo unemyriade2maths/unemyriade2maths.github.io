@@ -82,4 +82,34 @@ const BILANS = {
       { q: "Un cercle a un rayon de 5 cm. Son diamètre mesure :", o: ["2,5 cm", "10 cm", "15,7 cm"], r: 1, e: "<p>D = 2 × r = 2 × 5 = 10.</p>", cc: "La bonne réponse est : 10 cm." },
     ]
   },
+  '6e-6': {
+    // QCM de fin de chapitre – pré-algèbre (pas de DS sur le site)
+    qcm: [
+      { q: "25 + … = 63. Le nombre manquant est :", o: ["38", "88", "48"], r: 0, e: "<p>63 − 25 = 38.</p><p>Vérification : 25 + 38 = 63.</p>", cc: "La bonne réponse est : 38." },
+      { q: "Sur une balance à l’équilibre : 3 boules + 4 g = 19 g. Une boule pèse :", o: ["5 g", "7 g", "15 g"], r: 0, e: "<p>3 boules = 19 − 4</p><p>3 boules = 15</p><p>1 boule = 15 ÷ 3 = 5</p>", cc: "La bonne réponse est : 5 g." },
+      { q: "A + A + 6 = 20. Combien vaut A ?", o: ["7", "14", "13"], r: 0, e: "<p>A + A = 20 − 6</p><p>A + A = 14</p><p>A = 7</p>", cc: "La bonne réponse est : 7." },
+      { q: "2 stylos + 1 cahier = 7 €. 3 stylos + 1 cahier = 8,50 €. Un stylo coûte :", o: ["1,50 €", "3,50 €", "2 €"], r: 0, e: "<p>On retrouve « 2 stylos + 1 cahier » dans le 2ᵉ achat : il reste 1 stylo.</p><p>8,50 − 7 = 1,50</p>", cc: "La bonne réponse est : 1,50 €." },
+      { q: "Programme : « ajouter 5, puis multiplier par 2 ». On choisit 4. On obtient :", o: ["13", "18", "22"], r: 1, e: "<p>4 + 5 = 9</p><p>9 × 2 = 18</p>", cc: "La bonne réponse est : 18." },
+      { q: "Programme : « multiplier par 3, puis soustraire 4 ». On obtient 11. Le nombre de départ est :", o: ["5", "29", "3"], r: 0, e: "<p>On remonte avec les opérations contraires :</p><p>11 + 4 = 15</p><p>15 ÷ 3 = 5</p>", cc: "La bonne réponse est : 5." },
+      { q: "4 ; 9 ; 14 ; 19 ; … Le terme suivant est :", o: ["23", "24", "25"], r: 1, e: "<p>On ajoute 5 à chaque fois : 19 + 5 = 24.</p>", cc: "La bonne réponse est : 24." },
+      { q: "3 ; 6 ; 12 ; 24 ; … Le terme suivant est :", o: ["27", "36", "48"], r: 2, e: "<p>On multiplie par 2 à chaque fois : 24 × 2 = 48.</p>", cc: "La bonne réponse est : 48." },
+      { q: "Maisons en allumettes : 6 allumettes à l’étape 1, puis 5 de plus à chaque étape. À l’étape 10, il faut :", o: ["50", "51", "56"], r: 1, e: "<p>Formule : 6 + (N − 1) × 5</p><p>6 + 9 × 5</p><p>= 6 + 45</p><p>= 51</p>", cc: "La bonne réponse est : 51." },
+      { q: "Pour l’étape 100 des maisons, Kévin écrit 6 + 100 × 5. A-t-il raison ?", o: ["Oui", "Non"], r: 1, e: "<p>À l’étape 100, on ajoute 5 seulement 99 fois : 6 + 99 × 5.</p>", cc: "La bonne réponse est : Non." },
+    ]
+  },
+  '3e-8': {
+    // QCM de fin de chapitre – calcul littéral : développer et factoriser (pas de DS sur le site)
+    qcm: [
+      { q: "Le développement de 3(𝑥 + 4) est :", o: ["3𝑥 + 4", "3𝑥 + 12", "7𝑥"], r: 1, e: "<p>3 × 𝑥 + 3 × 4</p><p>= 3𝑥 + 12</p>", cc: "La bonne réponse est : 3𝑥 + 12." },
+      { q: "−(2𝑥 − 5) est égal à :", o: ["−2𝑥 − 5", "−2𝑥 + 5", "2𝑥 + 5"], r: 1, e: "<p>Parenthèse précédée de − : on change le signe de chaque terme.</p><p>−(2𝑥 − 5) = −2𝑥 + 5</p>", cc: "La bonne réponse est : −2𝑥 + 5." },
+      { q: "Le développement de (𝑥 + 2)(𝑥 + 3) est :", o: ["𝑥² + 6", "𝑥² + 5𝑥 + 6", "𝑥² + 6𝑥 + 5"], r: 1, e: "<p>𝑥 × 𝑥 + 𝑥 × 3 + 2 × 𝑥 + 2 × 3</p><p>= 𝑥² + 3𝑥 + 2𝑥 + 6</p><p>= 𝑥² + 5𝑥 + 6</p>", cc: "La bonne réponse est : 𝑥² + 5𝑥 + 6." },
+      { q: "(𝑥 − 4)(𝑥 + 4) est égal à :", o: ["𝑥² − 16", "𝑥² + 16", "𝑥² − 8𝑥 + 16"], r: 0, e: "<p>(a − b)(a + b) = a² − b² avec a = 𝑥 et b = 4.</p><p>= 𝑥² − 16</p>", cc: "La bonne réponse est : 𝑥² − 16." },
+      { q: "La factorisation de 6𝑥 + 15 est :", o: ["3(2𝑥 + 5)", "6(𝑥 + 15)", "3(2𝑥 + 15)"], r: 0, e: "<p>6𝑥 + 15 = 3 × 2𝑥 + 3 × 5</p><p>= 3(2𝑥 + 5)</p>", cc: "La bonne réponse est : 3(2𝑥 + 5)." },
+      { q: "La factorisation de 𝑥² − 49 est :", o: ["(𝑥 − 49)(𝑥 + 49)", "(𝑥 − 7)(𝑥 + 7)", "(𝑥 − 7)²"], r: 1, e: "<p>𝑥² − 49 = 𝑥² − 7²</p><p>= (𝑥 − 7)(𝑥 + 7)</p>", cc: "La bonne réponse est : (𝑥 − 7)(𝑥 + 7)." },
+      { q: "La factorisation de 4𝑥² − 9 est :", o: ["(4𝑥 − 9)(4𝑥 + 9)", "(2𝑥 − 3)(2𝑥 + 3)", "(2𝑥 − 9)(2𝑥 + 9)"], r: 1, e: "<p>4𝑥² − 9 = (2𝑥)² − 3²</p><p>= (2𝑥 − 3)(2𝑥 + 3)</p>", cc: "La bonne réponse est : (2𝑥 − 3)(2𝑥 + 3)." },
+      { q: "5𝑥 − 2 + 3𝑥 + 7 réduit donne :", o: ["8𝑥 + 5", "8𝑥 − 9", "13𝑥"], r: 0, e: "<p>5𝑥 + 3𝑥 = 8𝑥</p><p>−2 + 7 = 5</p>", cc: "La bonne réponse est : 8𝑥 + 5." },
+      { q: "Programme : « choisir 𝑥, ajouter 3, multiplier par 2, soustraire 6 ». Le résultat est :", o: ["2𝑥", "2𝑥 + 3", "𝑥 + 6"], r: 0, e: "<p>(𝑥 + 3) × 2 − 6</p><p>= 2𝑥 + 6 − 6</p><p>= 2𝑥</p>", cc: "La bonne réponse est : 2𝑥." },
+      { q: "Un exemple suffit pour prouver qu’une affirmation est toujours vraie.", o: ["Vrai", "Faux"], r: 1, e: "<p>Un exemple ne prouve pas : il faut calculer avec 𝑥. Un contre-exemple suffit pour prouver qu’elle est fausse.</p>", cc: "La bonne réponse est : Faux." },
+    ]
+  },
 };
