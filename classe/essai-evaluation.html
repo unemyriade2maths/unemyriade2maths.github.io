@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essai – Évaluation par étapes</title>
+<style>
+  body { margin: 0; font-family: Nunito, 'Segoe UI', sans-serif; background: #F4F8F5; color: #26304A; }
+  .tete { background: #1F6F3D; color: #fff; padding: 10px 14px; font-weight: 800; }
+  .tete small { display: block; font-weight: 600; opacity: .85; }
+  .carte { background: #fff; margin: 10px; padding: 12px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  h2 { margin: 0 0 8px; font-size: 18px; color: #1F6F3D; display: flex; gap: 8px; align-items: center; }
+  h2 .sp { flex: 1; }
+  .btn { border: 2px solid #1F6F3D; background: #fff; color: #1F6F3D; border-radius: 999px; padding: 6px 12px; font: 800 14px inherit; cursor: pointer; }
+  .btn.plein { background: #1F6F3D; color: #fff; }
+  .etapes div { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 3px 0; }
+  .etapes div span { flex: 1; }
+  .etapes div.close { opacity: .45; text-decoration: line-through; }
+  .aide { color: #557; font-size: 13px; margin: 6px 0; }
+  .ev-r { border-radius: 10px; background: #F7F9F8; margin-bottom: 5px; }
+  .ev-r.ouvert { background: #EEF6F0; outline: 2px solid #2E8B57; }
+  .ev-nom { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: none; padding: 10px; font: 800 16px inherit; color: #26304A; cursor: pointer; text-align: left; }
+  .ev-nom i { font-style: normal; color: #557; font-weight: 700; font-size: 13px; margin-left: auto; }
+  .ref { color: #B8323A; font-size: 12px; font-weight: 800; }
+  .ev-e { display: flex; align-items: center; gap: 6px; padding: 4px 10px; }
+  .ev-e span { flex: 1; font-size: 14px; }
+  .ev-e button { min-width: 60px; height: 40px; border-radius: 10px; border: 2px solid; font: 900 15px inherit; cursor: pointer; background: #fff; }
+  .oui { border-color: #2E9E5B; color: #2E9E5B; } .non { border-color: #E85D5D; color: #E85D5D; } .non.on { background: #FDECEC; }
+  label { display: block; margin: 4px 10px 10px; font-size: 13px; }
+  .bandeau { background: #FFF4E5; border: 1.5px solid #F2B16B; border-radius: 12px; padding: 8px 10px; margin: 10px; font-size: 13px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="tete">Essai – Évaluation par étapes<small>Classe fictive « 3e Essai ». Rien n’est enregistré : recharge la page pour recommencer.</small></div>
+<div class="bandeau">C’est exactement ce que tu verras sur ta télécommande dans Myriade en classe (bouton « ✅ Évaluation par étapes » du plan de classe).</div>
+<div class="carte" id="app"></div>
+<script>
+const ELEVES = ['Léa', 'Tom', 'Inès', 'Noah', 'Jade', 'Enzo', 'Manon', 'Yanis'];
+const V = {titre: 'Pythagore : calculer une longueur', etapes: [['Je cite que le triangle est rectangle (et en quel sommet)', 1], ['Je cite l’hypoténuse', 1], ['J’écris l’égalité de Pythagore correcte', 1], ['Je remplace par les longueurs', 1], ['Mes calculs sont cohérents', 1], ['Je conclus avec l’unité (phrase réponse)', 1]], r: {}, m: {}, close: []};
+let ouvert = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const total = V.etapes.reduce((t, [, p]) => t + p, 0);
+const pts = n => V.etapes.reduce((t, [, p], i) => t + (V.r[n]?.[i] === 1 ? p : 0), 0);
+const reste = n => V.etapes.map((_, i) => i).filter(i => !V.close.includes(i) && V.r[n]?.[i] !== 1);
+function rendre() {
+  const enCours = ELEVES.filter(n => reste(n).length), finis = ELEVES.filter(n => !reste(n).length);
+  document.getElementById('app').innerHTML = `<h2>✅ ${esc(V.titre)}<span class="sp"></span><button class="btn" onclick="location.reload()">Recommencer</button></h2>
+    <div class="etapes">${V.etapes.map(([t, p], i) => `<div class="${V.close.includes(i) ? 'close' : ''}"><span>${i + 1}. ${esc(t)} <small>(${p} pt)</small></span>${V.close.includes(i) ? '<small>validée</small>' : `<button class="btn" data-close="${i}">Valider l’étape</button>`}</div>`).join('')}</div>
+    <p class="aide">${enCours.length} élève(s) en cours · ${finis.length} ont tous les points. Touche un élève, puis Oui ou Non.</p>
+    ${enCours.map(n => `<div class="ev-r${ouvert === n ? ' ouvert' : ''}"><button class="ev-nom" data-el="${esc(n)}">${esc(n)}${V.m[n] ? ' <span class="ref">méthode donnée : à refaire</span>' : ''}<i>${pts(n)} / ${total}</i></button>
+      ${ouvert === n ? reste(n).map(i => `<div class="ev-e"><span>${i + 1}. ${esc(V.etapes[i][0])}</span><button class="oui" data-oui="${i}">Oui</button><button class="non${V.r[n]?.[i] === 0 ? ' on' : ''}" data-non="${i}">Non</button></div>`).join('')
+        + `<label><input type="checkbox" data-meth ${V.m[n] ? 'checked' : ''}> J’ai donné la méthode (évaluation à refaire)</label>` : ''}</div>`).join('')}
+    ${finis.length ? `<p class="aide"><b>Tous les points :</b> ${finis.map(n => esc(n) + (V.m[n] ? ' (à refaire)' : '')).join(', ')} — bonus : exercices type brevet sur le site.</p>` : ''}`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.el) ouvert = ouvert === b.dataset.el ? null : b.dataset.el;
+  else if (b.dataset.oui != null || b.dataset.non != null) { const R = V.r[ouvert] ||= {}; R[+(b.dataset.oui ?? b.dataset.non)] = b.dataset.oui != null ? 1 : 0; if (!reste(ouvert).length) ouvert = null; }
+  else if (b.dataset.close != null) { const i = +b.dataset.close; if (!confirm('Valider l’étape « ' + V.etapes[i][0] + ' » ? Elle sort de l’évaluation pour toute la classe.')) return; V.close.push(i); }
+  else return;
+  rendre();
+});
+document.addEventListener('change', e => { if (!e.target.matches('[data-meth]') || !ouvert) return; if (e.target.checked) V.m[ouvert] = 1; else delete V.m[ouvert]; rendre(); });
+rendre();
+</script>
+</body>
+</html>
