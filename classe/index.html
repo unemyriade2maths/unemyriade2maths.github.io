@@ -268,7 +268,8 @@ label.champ{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size
 
 /* ---------- Télécommande ---------- */
 #tel{max-width:680px;margin:0 auto;padding-bottom:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.t-haut{display:flex;align-items:center;gap:10px;padding:16px 0 4px}
+.t-haut{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:16px 0 4px}
+html,body{max-width:100%;overflow-x:hidden}
 .t-haut .sp{flex:1}
 .t-haut small{color:var(--gris);font-weight:700}
 .onglets{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;background:var(--fond);display:flex;gap:6px;padding:10px 0;overflow-x:auto;scrollbar-width:none}
@@ -1119,7 +1120,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 <script>window.__SEED={};(function(){var P={s:'6Anlxdue+fVDjmZI',h:'i4Py/WtJD9pjd1ETH9F/ew=='};try{if(localStorage.getItem('profOK')===P.h)return}catch(e){}
 /* téléphone relié par le QR code de l'ordinateur (déjà déverrouillé) : pas de mot de passe (choix de Myriam) */try{if(/[?&]pilote=/.test(location.search)||sessionStorage.getItem('pilote'))return}catch(e){}
 document.documentElement.style.visibility='hidden';
-document.addEventListener('click',function(e){if(!e.target||e.target.id!=='porteTel')return;var c=(prompt('Code affiché sur l’ordinateur (ex. maripa-3118) :')||'').trim().toLowerCase();if(!c)return;try{sessionStorage.setItem('pilote',c)}catch(x){}location.href=location.pathname+'?pilote='+encodeURIComponent(c)});function go(){var d=document.createElement('div');d.id='porte';d.innerHTML='<style>#porte{position:fixed;inset:0;z-index:999999;visibility:visible;background:#F4F8F5;display:flex;align-items:center;justify-content:center;font-family:Nunito,Segoe UI,sans-serif}#porte form{background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:24px;display:flex;flex-direction:column;gap:12px;width:min(360px,90vw)}#porte h1{margin:0;color:#1F6F3D;font-size:24px}#porte input{min-height:46px;border:2px solid #d6e5da;border-radius:12px;padding:0 12px;font-size:17px}#porte button{min-height:48px;border:0;border-radius:999px;background:#1F6F3D;color:#fff;font-weight:800;font-size:17px}#porte p{margin:0;color:#B8323A;min-height:18px}</style><form><h1>Myriade en classe</h1><input type="password" placeholder="Mot de passe" autocomplete="current-password"><button>Entrer</button><p></p><button type="button" id="porteTel" style="background:#fff;color:#1F6F3D;border:2px solid #1F6F3D">📱 Télécommande : taper le code affiché sur l’ordinateur</button></form>';
+document.addEventListener('click',function(e){if(!e.target||e.target.id!=='porteTel')return;var c=(prompt('Code affiché sur l’ordinateur (ex. maripa-3118) :')||'').trim().toLowerCase();if(!c)return;try{sessionStorage.setItem('pilote',c)}catch(x){}location.href=location.pathname+'?pilote='+encodeURIComponent(c)});function go(){var d=document.createElement('div');d.id='porte';d.innerHTML='<style>#porte{position:fixed;inset:0;z-index:999999;visibility:visible;background:#F4F8F5;display:flex;align-items:center;justify-content:center;font-family:Nunito,Segoe UI,sans-serif}#porte form{background:#fff;border-radius:20px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:24px;display:flex;flex-direction:column;gap:12px;width:min(360px,90vw)}#porte h1{margin:0;color:#1F6F3D;font-size:24px}#porte input,#porte button{box-sizing:border-box;width:100%}#porte input{min-height:46px;border:2px solid #d6e5da;border-radius:12px;padding:0 12px;font-size:17px}#porte button{min-height:48px;border:0;border-radius:999px;background:#1F6F3D;color:#fff;font-weight:800;font-size:17px}#porte p{margin:0;color:#B8323A;min-height:18px}</style><form><h1>Myriade en classe</h1><input type="password" placeholder="Mot de passe" autocomplete="current-password"><button>Entrer</button><p></p><button type="button" id="porteTel" style="background:#fff;color:#1F6F3D;border:2px solid #1F6F3D">📱 Télécommande : taper le code affiché sur l’ordinateur</button></form>';
 document.body.appendChild(d);var f=d.querySelector('form');f.onsubmit=function(e){e.preventDefault();var m=f.querySelector('input').value.trim(),E=f.querySelector('p');E.textContent='…';
 crypto.subtle.importKey('raw',new TextEncoder().encode('prof|'+m),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(P.s),function(c){return c.charCodeAt(0)}),iterations:200000,hash:'SHA-256'},k,128)}).then(function(b){var h=btoa(String.fromCharCode.apply(null,new Uint8Array(b)));
 if(h!==P.h){E.textContent='Mot de passe incorrect.';return}try{localStorage.setItem('profOK',h)}catch(e){}d.remove();document.documentElement.style.visibility=''})}}
@@ -7713,7 +7714,7 @@ const surIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const dejaInstalle = () => new URLSearchParams(location.search).has('app') || navigator.standalone === true;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; majInstall(); });
 window.addEventListener('appinstalled', () => { invite = null; majInstall(); toast('Myriade en classe est installée'); });
-function majInstall(){ const ok = !dejaInstalle() && (invite || window.__reseau || window.__MODE_SITE); $('#tInstall').hidden = !ok; $('#cInstall').hidden = !ok; }
+function majInstall(){ const ok = !dejaInstalle() && (invite || surIOS || window.__reseau || window.__MODE_SITE); $('#tInstall').hidden = !ok; $('#cInstall').hidden = !ok; }
 async function installer(){
   if (invite) { invite.prompt(); try { await invite.userChoice; } catch (e) {} invite = null; majInstall(); return; }
   if (!surIOS && window.__MODE_SITE) {
@@ -7728,7 +7729,7 @@ async function installer(){
     $('#qrModal').hidden = false; return;
   }
   $('#qrModalIn').innerHTML = `<b style="color:var(--vert)">Installer sur l’iPhone</b>
-    <span class="aide" style="font-size:15px;text-align:left">1. Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).<br>2. Choisis <b>Sur l’écran d’accueil</b>.<br>3. Touche <b>Ajouter</b>.<br><br>L’icône Myriade apparaît sur ton écran d’accueil.</span>`;
+    <span class="aide" style="font-size:15px;text-align:left">0. Ouvre cette page dans <b>Safari</b>.<br>1. Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).<br>2. Choisis <b>Sur l’écran d’accueil</b>.<br>3. Touche <b>Ajouter</b>.<br><br>L’icône Myriade apparaît sur ton écran d’accueil.</span>`;
   $('#qrModal').hidden = false;
 }
 $('#tInstall').onclick = $('#cInstall').onclick = installer;
@@ -7952,7 +7953,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612291636',t0=Date.now(),vue=false;
+<script>(function(){var V='202612291718',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
