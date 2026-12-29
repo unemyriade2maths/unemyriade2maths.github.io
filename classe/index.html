@@ -694,6 +694,9 @@ body.nu .e-main{padding:0}body.nu #stage{border-radius:0;background:#fff}
 .ne-c:not(.fait) i{background:none;color:#B5C0BA}.ne-c.abs{opacity:.45}.ne-c.abs i{font-size:14px;color:#889;background:none}
 .ne-leg{margin:0;display:flex;flex-wrap:wrap;gap:6px 16px;font:700 12.5px Nunito,sans-serif;color:#556}.ne-leg span{display:inline-flex;align-items:center;gap:5px}.ne-leg i{font-style:normal;color:#fff;font-weight:900;border-radius:6px;min-width:18px;text-align:center;padding:0 4px}
 .nt-l{display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto;margin:6px 0}.nt-r{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:10px;background:#F7F9F8}.nt-r b{flex:1;min-width:90px;font-size:15px}.nt-r.abs{opacity:.5}
+.ev-r{border-radius:10px;background:#F7F9F8;margin-bottom:4px}.ev-r>button.ev-nom{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;padding:8px;font:800 15px Nunito,sans-serif;color:#26304A;cursor:pointer;text-align:left}.ev-nom i{font-style:normal;color:#557;font-weight:700;font-size:13px;margin-left:auto}.ev-r.ouvert{background:#EEF6F0;outline:2px solid var(--vert-moyen)}
+.ev-e{display:flex;align-items:center;gap:6px;padding:4px 8px}.ev-e span{flex:1;font-size:14px}.ev-e button{min-width:56px;height:38px;border-radius:10px;border:2px solid;font:900 15px Nunito,sans-serif;cursor:pointer;background:#fff}.ev-oui{border-color:#2E9E5B!important;color:#2E9E5B}.ev-non{border-color:#E85D5D!important;color:#E85D5D}.ev-non.on{background:#FDECEC}
+.ev-m{margin:4px 8px 8px;font-size:13px}.ev-ref{color:#B8323A;font-weight:800;font-size:12px}.ev-etapes{display:flex;flex-direction:column;gap:3px;margin:6px 0}.ev-etapes div{display:flex;align-items:center;gap:6px;font-size:14px}.ev-etapes div.close{opacity:.45;text-decoration:line-through}
 .nt-b{width:36px;height:34px;border-radius:9px;border:2px solid var(--c);background:#fff;color:#26304A;font:900 16px Nunito,sans-serif;cursor:pointer}.nt-b.on{background:var(--c);color:#fff}
 .nt-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#667;margin:4px 0}.nt-leg b{color:#26304A}
 #tReprise{margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
@@ -919,8 +922,9 @@ body.mini #eMascotte{display:none}
       <span hidden><input type="number" id="tAller"><button id="tAllerBtn" type="button"></button><button id="tPanneau" type="button"></button></span>
     </div>
     <div class="t-d carte" id="tNote" hidden></div>
+    <div class="t-d carte" id="tEval" hidden></div>
     <div class="t-d carte">
-      <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini plein" id="noteGo" type="button">📝 Noter un exercice</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
+      <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini plein" id="noteGo" type="button">📝 Noter un exercice</button><button class="btn mini plein" id="evalGo" type="button">✅ Évaluation par étapes</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
       <div class="tableau">Bureau · tableau</div>
       <div id="planBoite"><div id="plan"></div></div>
       <div class="legende"><span><span class="bd tut">+</span> participation</span><span><span class="bd bav">B</span> bavardages</span><span><span class="bd neg">C</span> oubli de matériel</span><span><span class="bd bav">Z</span> rêvasse</span><span><span class="bd neg">N</span> ne prend pas le cours</span><span><span class="bd neg">R</span> retard</span><span><span class="bd neg">M</span> travail maison</span><span><span class="bd neg">T</span> pas de travail</span><span><span class="bd neg">P</span> perturbe</span><span><span class="bd tut">★</span> tuteur</span><span><span class="bd app">?</span> appels</span></div>
@@ -4457,6 +4461,58 @@ document.addEventListener('click', e => { const b = e.target.closest('#noteGo,#n
   save('app/live', D.live); rendre(); });
 document.addEventListener('change', e => { if (e.target.id !== 'noteRef') return; const N = noteEnCours(); if (!N) return; N.ref = e.target.value.trim(); enregistrerNote(N); save('app/live', D.live); rendre(); });
 
+/* ---------- Évaluation par étapes (méthode) : la télécommande = le téléphone ----------
+   On touche un élève, puis Oui / Non pour chaque étape. Une étape réussie sort pour cet élève ; un élève qui a tout sort de la liste.
+   « Valider l'étape » la retire pour toute la classe. « Méthode donnée » : l'élève continue, mais l'évaluation sera à refaire. */
+const EVALS_MODELES = [
+  {titre:'Pythagore : calculer une longueur', etapes:[['Je cite que le triangle est rectangle (et en quel sommet)', 1], ['Je cite l’hypoténuse', 1], ['J’écris l’égalité de Pythagore correcte', 1], ['Je remplace par les longueurs', 1], ['Mes calculs sont cohérents', 1], ['Je conclus avec l’unité (phrase réponse)', 1]]},
+];
+function evalEnCours(){ const V = D.live.eval, c = cc(); return V && c && V.cls === c.id ? V : null; }
+const evalsDe = id => (D.prog['evals_' + id] ||= []);
+function enregistrerEval(V){ const L = evalsDe(V.cls), k = L.findIndex(x => x.id === V.id), e = JSON.parse(JSON.stringify(V)); if (k < 0) L.push(e); else L[k] = e; save('app/prog', D.prog); }
+const evalPts = (V, n) => V.etapes.reduce((t, [, p], i) => t + (V.r[n]?.[i] === 1 ? p : 0), 0);
+const evalTotal = V => V.etapes.reduce((t, [, p]) => t + p, 0);
+let evalOuvert = null;
+function rendreEvalTel(){ const el = $('#tEval'); if (!el || vue !== 'telecommande') return; const V = evalEnCours(), c = cc(); el.hidden = !V; if (!V) return;
+  if (!V.etapes.length && el.querySelector('#evEtapes')) return; /* ne pas effacer ce qu'on est en train d'écrire */
+  if (!V.etapes.length) { el.innerHTML = `<h4 class="t-titre">✅ Évaluation par étapes <span class="sp"></span><button class="btn mini" id="evalFin" type="button">Annuler</button></h4>
+    <p class="aide">Choisis un modèle ou écris les étapes (une par ligne ; les points à la fin après « / », sinon 1 point).</p>
+    <div class="ligne-flex">${EVALS_MODELES.map((m, i) => `<button class="btn mini" data-evmod="${i}" type="button">${esc(m.titre)}</button>`).join('')}</div>
+    <input id="evTitre" placeholder="Titre de l’évaluation" style="width:100%;margin:6px 0"><textarea id="evEtapes" rows="6" style="width:100%" placeholder="Je cite que le triangle est rectangle / 1&#10;Je cite l’hypoténuse / 1&#10;…"></textarea>
+    <button class="btn mini plein" id="evCree" type="button">Commencer</button>`; return; }
+  const L = ordreNote(c, 'plan').filter(x => !x.abs), ouverts = V.etapes.map((_, i) => !V.close.includes(i));
+  const reste = n => V.etapes.map((_, i) => i).filter(i => ouverts[i] && V.r[n]?.[i] !== 1);
+  const enCours = L.filter(x => reste(x.n).length), finis = L.filter(x => !reste(x.n).length);
+  el.innerHTML = `<h4 class="t-titre">✅ ${esc(V.titre)} <span class="sp"></span><button class="btn mini" id="evalFin" type="button">Terminer</button></h4>
+    <div class="ev-etapes">${V.etapes.map(([t, p], i) => `<div class="${ouverts[i] ? '' : 'close'}"><span style="flex:1">${i + 1}. ${esc(t)} <small>(${p} pt)</small></span>${ouverts[i] ? `<button class="btn mini" data-evclose="${i}" type="button">Valider l’étape</button>` : '<small>validée</small>'}</div>`).join('')}</div>
+    <p class="aide">${enCours.length} élève(s) en cours · ${finis.length} ont tous les points. Touche un élève, puis Oui ou Non.</p>
+    <div class="nt-l">${enCours.map(x => { const o = evalOuvert === x.n, R = V.r[x.n] || {};
+      return `<div class="ev-r${o ? ' ouvert' : ''}"><button class="ev-nom" data-evel="${esc(x.n)}" type="button">${esc(prenom(x.n))}${V.m[x.n] ? ' <span class="ev-ref">méthode donnée : à refaire</span>' : ''}<i>${evalPts(V, x.n)} / ${evalTotal(V)}</i></button>
+      ${o ? reste(x.n).map(i => `<div class="ev-e"><span>${i + 1}. ${esc(V.etapes[i][0])}</span><button class="ev-oui" data-evoui="${i}" type="button">Oui</button><button class="ev-non${R[i] === 0 ? ' on' : ''}" data-evnon="${i}" type="button">Non</button></div>`).join('')
+        + `<label class="ev-m"><input type="checkbox" data-evmeth ${V.m[x.n] ? 'checked' : ''}> J’ai donné la méthode (évaluation à refaire)</label>` : ''}</div>`; }).join('')}</div>
+    ${finis.length ? `<p class="aide">Tous les points : ${finis.map(x => esc(prenom(x.n)) + (V.m[x.n] ? ' (à refaire)' : '')).join(', ')} — bonus : exercices type brevet sur le site.</p>` : ''}
+    <div class="ligne-flex"><button class="btn mini" id="evalCsv" type="button">⬇ Fichier des évaluations (Excel)</button></div>`; }
+function csvEvals(c){ const E = evalsDe(c.id), L = ordreNote(c, 'alpha').map(x => x.n), q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const lignes = [['Élève', ...E.map(e => `${e.date.split('-').reverse().join('/')} – ${e.titre} (/${evalTotal(e)})`)].map(q).join(';')];
+  L.forEach(n => lignes.push([q(n), ...E.map(e => e.r[n] ? evalPts(e, n) + (e.m[n] ? ' (à refaire)' : '') : '')].join(';')));
+  return '\ufeff' + lignes.join('\r\n'); }
+document.addEventListener('click', e => { const b = e.target.closest('#evalGo,#evalFin,#evCree,#evalCsv,[data-evmod],[data-evel],[data-evoui],[data-evnon],[data-evclose]'); if (!b || !$('#tel').contains(b)) return;
+  const c = cc(); if (!c) return toast('Choisis d’abord une classe.'); let V = evalEnCours();
+  if (b.id === 'evalGo') { if (!V) V = D.live.eval = {id:'e' + Date.now().toString(36), cls:c.id, date:TODAY(), titre:'', etapes:[], r:{}, m:{}, close:[]}; }
+  else if (!V) return;
+  else if (b.dataset.evmod != null) { const m = EVALS_MODELES[+b.dataset.evmod]; $('#evTitre').value = m.titre; $('#evEtapes').value = m.etapes.map(([t, p]) => `${t} / ${p}`).join('\n'); return; }
+  else if (b.id === 'evCree') { const t = $('#evTitre').value.trim(), et = $('#evEtapes').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.match(/^(.*?)\s*\/\s*(\d+(?:[.,]\d+)?)$/); return m ? [m[1], +m[2].replace(',', '.')] : [l, 1]; });
+    if (!t || !et.length) return toast('Écris un titre et au moins une étape.'); V.titre = t; V.etapes = et; enregistrerEval(V); }
+  else if (b.id === 'evalFin') { if (V.etapes.length) { enregistrerEval(V); toast('Évaluation enregistrée.'); } D.live.eval = null; evalOuvert = null; }
+  else if (b.id === 'evalCsv') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvEvals(c)], {type:'text/csv'})); a.download = `Evaluations ${c.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`; document.body.append(a); a.click(); a.remove(); return; }
+  else if (b.dataset.evel) evalOuvert = evalOuvert === b.dataset.evel ? null : b.dataset.evel;
+  else if (b.dataset.evoui != null || b.dataset.evnon != null) { if (!evalOuvert) return; const R = V.r[evalOuvert] ||= {}; R[+(b.dataset.evoui ?? b.dataset.evnon)] = b.dataset.evoui != null ? 1 : 0;
+    const reste = V.etapes.map((_, i) => i).filter(i => !V.close.includes(i) && R[i] !== 1); if (!reste.length) evalOuvert = null; enregistrerEval(V); }
+  else if (b.dataset.evclose != null) { const i = +b.dataset.evclose; if (!confirm('Valider l’étape « ' + V.etapes[i][0] + ' » ? Elle sort de l’évaluation pour toute la classe.')) return; V.close.push(i); enregistrerEval(V); }
+  save('app/live', D.live); rendre(); });
+document.addEventListener('change', e => { if (!e.target.matches('[data-evmeth]')) return; const V = evalEnCours(); if (!V || !evalOuvert) return;
+  if (e.target.checked) V.m[evalOuvert] = 1; else delete V.m[evalOuvert]; enregistrerEval(V); save('app/live', D.live); rendre(); });
+
 /* ---------- Fin de cours : la diapo affichée est gardée pour reprendre au prochain cours ---------- */
 function arretCours(c, auto){ if (!c || PERSO || E2) return; const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
   let deck = p.deck, page = p.pages?.[p.deck] || 1;
@@ -6578,6 +6634,7 @@ function rendreTel(){
   if (onglet === 'plan' || onglet === 'classe') rendrePlan();
   try { suivreCahier(); } catch (e) {}
   try { rendreNoteTel(); } catch (e) {}
+  try { rendreEvalTel(); } catch (e) {}
   try { rendreReprise(); } catch (e) {}
   try { rendrePersoBar(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
