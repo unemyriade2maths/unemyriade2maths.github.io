@@ -923,6 +923,7 @@ body.mini #eMascotte{display:none}
     </div>
     <div class="t-d carte" id="tNote" hidden></div>
     <div class="t-d carte" id="tEval" hidden></div>
+    <div class="t-d carte" id="tE2"></div>
     <div class="t-d carte">
       <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini plein" id="noteGo" type="button">📝 Noter un exercice</button><button class="btn mini plein" id="evalGo" type="button">✅ Évaluation par étapes</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
       <div class="tableau">Bureau · tableau</div>
@@ -4515,7 +4516,7 @@ document.addEventListener('change', e => { if (!e.target.matches('[data-evmeth]'
   if (e.target.checked) V.m[evalOuvert] = 1; else delete V.m[evalOuvert]; enregistrerEval(V); save('app/live', D.live); rendre(); });
 
 /* ---------- Fin de cours : la diapo affichée est gardée pour reprendre au prochain cours ---------- */
-function arretCours(c, auto){ if (!c || PERSO || E2) return; const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
+function arretCours(c, auto){ if (!c || PERSO || E2) return; if ((D.live.e2 || {}).src !== 'noir') { D.live.e2 = {src:'noir'}; save('app/live', D.live); } /* fin de cours : la télé repasse sur le logo, l'écran 1 garde la diapo */ const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
   let deck = p.deck, page = p.pages?.[p.deck] || 1;
   if (D.live.cls === c.id && !enRapido() && modeDe() === 'cours' && D.live.deck) { deck = D.live.deck; page = D.live.page || 1; }
   if (!deck) return; const d = decksDe(c, 'cours').find(x => x.id === deck);
@@ -6636,6 +6637,7 @@ function rendreTel(){
   try { suivreCahier(); } catch (e) {}
   try { rendreNoteTel(); } catch (e) {}
   try { rendreEvalTel(); } catch (e) {}
+  try { rendreE2Tel(); } catch (e) {}
   try { rendreReprise(); } catch (e) {}
   try { rendrePersoBar(); } catch (e) {}
   if (onglet === 'agenda') rendreAgenda();
