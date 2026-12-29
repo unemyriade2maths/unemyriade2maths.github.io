@@ -7731,10 +7731,10 @@ async function installer(){
   $('#qrModalIn').innerHTML = `<b style="color:var(--vert)">Installer sur l’iPhone</b>
     <span class="aide" style="font-size:15px;text-align:left">0. Ouvre cette page dans <b>Safari</b>.<br>1. Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).<br>2. Choisis <b>Sur l’écran d’accueil</b>.<br>3. Touche <b>Ajouter</b>.<br><br>L’icône Myriade apparaît sur ton écran d’accueil.</span>
     <span class="aide" style="font-size:15px;text-align:left"><b>Pas de « Sur l’écran d’accueil » ?</b> Touche ce bouton, puis <b>Autoriser</b>. Va dans <b>Réglages › Profil téléchargé › Installer</b> : l’icône Myriade apparaît.</span>
-    <button class="btn plein" type="button" onclick="iconeIOS()">📲 Mettre l’icône sur l’iPhone</button>`;
+    <a class="btn plein" id="icIOS" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="myriade-iphone.mobileconfig">📲 Mettre l’icône sur l’iPhone</a>`; iconeIOS();
   $('#qrModal').hidden = false;
 }
-window.iconeIOS = async function(){ try { const r = await fetch('myriade-iphone.mobileconfig', {cache:'no-store'}); const b = new Blob([await r.arrayBuffer()], {type:'application/x-apple-aspen-config'}); location.href = URL.createObjectURL(b); } catch (e) { location.href = 'myriade-iphone.mobileconfig'; } };
+window.iconeIOS = async function(){ try { const t = await (await fetch('myriade-iphone.mobileconfig', {cache:'no-store'})).text(); const a = document.getElementById('icIOS'); if (a) a.href = 'data:application/x-apple-aspen-config;base64,' + btoa(unescape(encodeURIComponent(t))); } catch (e) {} };
 $('#tInstall').onclick = $('#cInstall').onclick = installer;
 $('#tQR').onclick = () => { if (htmlQR()) { $('#qrModalIn').innerHTML = htmlQR(); $('#qrModal').hidden = false; } else ouvrirHote(); };
 $('#tPiloter').onclick = () => { const c = prompt('Code affiché sur l’ordinateur (ex. toucan-4821) :'); if (c && c.trim()) location.href = location.pathname + '?pilote=' + encodeURIComponent(c.trim().toLowerCase()); };
@@ -7956,7 +7956,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612291731',t0=Date.now(),vue=false;
+<script>(function(){var V='202612291736',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
