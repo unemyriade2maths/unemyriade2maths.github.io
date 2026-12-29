@@ -896,7 +896,7 @@ body.mini #eMascotte{display:none}
   <div class="panneau" data-p="plan" hidden style="margin-bottom:0">
     <div class="puces" id="tClasses2"></div>
     <div class="puces" id="tModes2"></div>
-    <div class="ligne-flex"><button class="btn mini" id="planEdit" type="button">Modifier le plan</button><button class="btn mini contour-o" id="planEcran" type="button">Plan sur l’écran</button><span class="aide" id="planAide" style="flex:1"></span></div>
+    <div class="ligne-flex"><button class="btn mini" id="planEdit" type="button">Modifier le plan</button><button class="btn mini contour-o" id="planQR" type="button">Comptes élèves (QR codes)</button><button class="btn mini contour-o" id="planEcran" type="button">Plan sur l’écran</button><span class="aide" id="planAide" style="flex:1"></span></div>
   </div>
 
   <div class="t-grille" data-p="classe plan">
@@ -6628,6 +6628,45 @@ function rendrePlan(){
   for (const [, P] of DB) for (const q of P) plan.querySelector(`[data-place="${q}"]`)?.classList.add('double');
 }
 
+/* ---------- Comptes élèves : un QR code par élève pour se connecter au site (rien n'est envoyé : tout se calcule ici) ---------- */
+async function comptesQR(){
+  const c = cc(); if (!c) return alert('Choisis d’abord une classe.');
+  let A;
+  try { const t = await (await fetch('../assets/acces.js', {cache:'no-store'})).text(); A = JSON.parse(t.match(/const ACCES = (\{.*?\});\n/s)[1]); }
+  catch (e) { return alert('Je n’arrive pas à lire les comptes du site. Vérifie la connexion.'); }
+  const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  const id = Object.keys(A).find(k => norm(A[k].nom) === norm(c.name || ''));
+  if (!id) return alert('Cette classe n’a pas de comptes sur le site.');
+  const code = (prompt('Code de la classe ' + A[id].nom + ' (celui que les élèves tapent) :') || '').trim().toLowerCase(); if (!code) return;
+  if (!window.qrcode) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = '../assets/qrcode.js'; s.onload = ok; s.onerror = ko; document.head.append(s); });
+  const b64 = u => btoa(String.fromCharCode(...u));
+  const emp = async (p) => { const k0 = await crypto.subtle.importKey('raw', new TextEncoder().encode(code + '|' + p), 'PBKDF2', false, ['deriveBits']);
+    return b64(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', salt:Uint8Array.from(atob(A[id].s), ch => ch.charCodeAt(0)), iterations:60000, hash:'SHA-256'}, k0, 128))).slice(0, 16); };
+  const L = eleves(c).map(n => String(n || '').trim()).filter(Boolean), R = [];
+  for (const n of L) {
+    const mots = n.split(/\s+/), essais = [...new Set([prenom(n), mots[0], mots[mots.length - 1], n])];
+    let ok = null; for (const p of essais) if (A[id].h.includes(await emp(norm(p)))) { ok = p; break; }
+    R.push({n, p: ok});
+  }
+  const nb = R.filter(r => r.p).length;
+  if (!nb) return alert('Code incorrect : aucun compte ne correspond.');
+  const base = 'https://unemyriade2maths.github.io/niveau.html?n=' + encodeURIComponent(A[id].niv) + '#q=';
+  const lien = p => base + btoa(unescape(encodeURIComponent(JSON.stringify({c:id, p, k:code})))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const svg = t => { const q = qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({cellSize:3, margin:2, scalable:true}); };
+  const cartes = R.map(r => r.p
+    ? `<div class="carte"><div class="qr">${svg(lien(r.p))}</div><b>${esc(r.p)}</b><small>${esc(A[id].nom)}</small><i>Scanne-moi pour te connecter</i></div>`
+    : `<div class="carte sans"><b>${esc(r.n)}</b><small>Pas de compte sur le site</small><i>(le prénom ne correspond à aucun compte)</i></div>`).join('');
+  const w = window.open('', '_blank'); if (!w) return alert('Autorise les fenêtres pour voir les QR codes.');
+  w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Comptes – ${esc(A[id].nom)}</title><style>
+    body{font-family:Nunito,'Segoe UI',sans-serif;margin:12px;color:#223}h1{font-size:20px;color:#1F6F3D;margin:0 0 4px}p{margin:0 0 10px;color:#557}
+    .grille{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.carte{border:1.5px dashed #9bb;border-radius:10px;padding:8px;text-align:center;break-inside:avoid;display:flex;flex-direction:column;align-items:center;gap:2px}
+    .qr{width:120px;height:120px}.qr svg{width:100%;height:100%}b{font-size:16px}small{color:#557}i{font-size:11px;color:#888}.sans{background:#FFF1F1;border-color:#e99}
+    button{margin:0 0 10px;padding:8px 16px;border-radius:999px;border:0;background:#1F6F3D;color:#fff;font:700 15px inherit;cursor:pointer}@media print{button,p{display:none}}</style></head><body>
+    <h1>Comptes élèves – ${esc(A[id].nom)}</h1><p>${nb} compte(s) sur ${R.length} élève(s). Chaque QR code connecte l’élève directement : ne le montre qu’à lui.</p>
+    <button onclick="print()">Imprimer</button><div class="grille">${cartes}</div></body></html>`);
+  w.document.close();
+}
+
 let planEdition = false, planSel = null, ficheMode = 'eleve', feGroupe = null;
 function majEleves(c, fn){
   memoRoster(c); const el = [...(c.students || [])], n = nbPlaces(c); while (el.length < n) el.push('');
@@ -7714,6 +7753,7 @@ $('#tel').addEventListener('click', e => {
   else if (b.id === 'tPronote') ouvrirPronote();
   else if (b.id === 'planEcran') { D.live.showPlan = !D.live.showPlan; save('app/live', D.live); toast(D.live.showPlan ? 'Plan affiché sur l’écran' : 'Plan retiré de l’écran'); rendre(); }
   else if (b.id === 'planEdit') { planEdition = !planEdition; planSel = null; rendre(); }
+  else if (b.id === 'planQR') comptesQR();
   else if (b.dataset.retfait) { db.collection('ret').doc(b.dataset.retfait).update({done:true, doneDay:TODAY()}).catch(errSnap); toast('Travail de retenue déposé'); }
   else if (b.dataset.retsuppr) deuxFois(b, 'Confirmer', () => { const r = D.ret.find(x => x.id === b.dataset.retsuppr); if (!r) return;
     db.collection('ret').doc(r.id).delete().catch(errSnap); compter(r.cls, r.name, 'retenue', -1); toast('Retenue annulée'); });
