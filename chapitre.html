@@ -54,12 +54,17 @@ fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {
   const X = J[id]; if (!X) return;
   const dos = 'seances/' + X.dossier + '/';
   const carte = (href, ico, titre, sous) => `<a class="carte-partie" href="${href}" download><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">⬇</span></a>`;
-  /* Sur le site : seulement la diapo Pronote, à lire dans le lecteur (pas de diaporamas, pas de téléchargement). */
+  /* Élèves : seulement la diapo Pronote (lecteur PDF du site). Compte professeure : aussi les diaporamas, dans la visionneuse. Aucun téléchargement. */
   const lire = (d, v, ico, titre, sous) => `<a class="carte-partie" href="lecteur.html?c=${encodeURIComponent(id)}&d=${d}&v=${v}"><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">→</span></a>`;
+  let prof = false; try { prof = !!JSON.parse(localStorage.getItem('acces'))?.prof; } catch (e) {}
   const panneau = (v) => {
-    const P = (X.pronote || {})[v];
-    return P ? '<h3 class="sous-titre-v">Le cours et les exercices (diapo Pronote)</h3>' + lire('pronote', v, '📖', P.titre, 'à lire ici, sur le téléphone ou l’ordinateur')
-             : '<p class="sous" style="text-align:left">La diapo Pronote de cette version arrive bientôt.</p>';
+    const P = (X.pronote || {})[v], L = X[v] || [];
+    let h = '';
+    if (prof && L.length) h += '<h3 class="sous-titre-v">Les diaporamas des séances (visible seulement par toi)</h3>'
+      + L.map((x, n) => `<a class="carte-partie" href="lecteur.html?c=${encodeURIComponent(id)}&d=diapo&v=${v}&n=${n}"><span class="num-partie" aria-hidden="true">▶</span><span class="txt"><strong>${x.titre}</strong><br><small>à voir ici</small></span><span class="fl">→</span></a>`).join('');
+    h += P ? '<h3 class="sous-titre-v">Le cours et les exercices (diapo Pronote)</h3>' + lire('pronote', v, '📖', P.titre, 'à lire ici, sur le téléphone ou l’ordinateur')
+           : '<p class="sous" style="text-align:left">La diapo Pronote de cette version arrive bientôt.</p>';
+    return h;
   };
   const V = [['mafiche', 'ma fiche'], ['iparcours', 'iParcours']];
   $('seances').innerHTML = '<h2 class="titre-bloc">Mes séances en classe</h2><div class="onglets" role="tablist" aria-label="Version des séances">'

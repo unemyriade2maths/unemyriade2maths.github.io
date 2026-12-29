@@ -50,6 +50,18 @@ async function charger() {
   const X = J[id]; if (!X) return erreur('Ce document n’existe pas.');
   let chemin, titre;
   if (quoi === 'pronote') { const P = (X.pronote || {})[v]; if (!P || !P.pdf) return erreur('Ce document n’existe pas.'); chemin = P.pdf; titre = P.titre; }
+  else if (quoi === 'diapo') {
+    /* Diaporama PowerPoint : réservé au compte professeure, affiché avec la visionneuse Office (animations comprises) */
+    let prof = false; try { prof = !!JSON.parse(localStorage.getItem('acces'))?.prof; } catch (e) {}
+    if (!prof) return erreur('Ce document est réservé à la professeure.');
+    const n = +(Q.get('n') || 0), L = X[v] || [], x = L[n]; if (!x) return erreur('Ce document n’existe pas.');
+    $('titre').textContent = x.titre; document.title = x.titre + ' – Une myriade de maths';
+    ['moins', 'plus', 'num', 'btnSom'].forEach(k => $(k).hidden = true);
+    const abs = new URL('seances/' + X.dossier + '/' + v + '/' + encodeURIComponent(x.fichier) + (x.v ? '?v=' + x.v : ''), location.href).href;
+    $('pages').style.maxWidth = 'none'; $('pages').style.padding = '0';
+    $('pages').innerHTML = `<iframe title="${x.titre}" src="https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(abs)}" style="width:100%;height:calc(100vh - 60px);border:0;display:block" allowfullscreen></iframe>`;
+    return;
+  }
   else return erreur('Ce document n’existe pas.');
   $('titre').textContent = titre; document.title = titre + ' – Une myriade de maths';
   const url = 'seances/' + X.dossier + '/' + chemin + (X.pronote?.[v]?.v ? '?v=' + X.pronote[v].v : '');
