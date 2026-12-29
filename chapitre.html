@@ -54,18 +54,12 @@ fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {
   const X = J[id]; if (!X) return;
   const dos = 'seances/' + X.dossier + '/';
   const carte = (href, ico, titre, sous) => `<a class="carte-partie" href="${href}" download><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">⬇</span></a>`;
-  /* Élèves : seulement la diapo Pronote, dans le lecteur du site (pas de téléchargement). Compte professeure : tout, avec téléchargement. */
-  let prof = false; try { prof = !!JSON.parse(localStorage.getItem('acces'))?.prof; } catch (e) {}
+  /* Sur le site : seulement la diapo Pronote, à lire dans le lecteur (pas de diaporamas, pas de téléchargement). */
   const lire = (d, v, ico, titre, sous) => `<a class="carte-partie" href="lecteur.html?c=${encodeURIComponent(id)}&d=${d}&v=${v}"><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">→</span></a>`;
   const panneau = (v) => {
-    const L = X[v] || [], P = (X.pronote || {})[v], F = X.entrainement;
-    let h = '';
-    if (prof && L.length) h += '<h3 class="sous-titre-v">Les diaporamas des séances</h3>' + L.map(x => carte(dos + v + '/' + x.fichier, '▶', x.titre, 'PowerPoint')).join('');
-    if (P) h += '<h3 class="sous-titre-v">Le cours et les exercices (diapo Pronote)</h3>' + lire('pronote', v, '📖', P.titre, 'à lire ici, sur le téléphone ou l’ordinateur')
-      + (prof ? carte(dos + P.pdf, '📄', P.titre + ' (PDF)', 'télécharger') + carte(dos + P.pptx, '📘', P.titre, 'PowerPoint') : '');
-    if (!P && !(prof && L.length)) h += '<p class="sous" style="text-align:left">Les documents de cette version arrivent bientôt.</p>';
-    if (F && prof) h += '<h3 class="sous-titre-v">Fiche d’entraînement</h3>' + carte(dos + F.pdf, '✏️', 'Fiche d’entraînement (PDF)', 'à imprimer') + (F.docx ? carte(dos + F.docx, '✏️', 'Fiche d’entraînement (Word)', '') : '');
-    return h;
+    const P = (X.pronote || {})[v];
+    return P ? '<h3 class="sous-titre-v">Le cours et les exercices (diapo Pronote)</h3>' + lire('pronote', v, '📖', P.titre, 'à lire ici, sur le téléphone ou l’ordinateur')
+             : '<p class="sous" style="text-align:left">La diapo Pronote de cette version arrive bientôt.</p>';
   };
   const V = [['mafiche', 'ma fiche'], ['iparcours', 'iParcours']];
   $('seances').innerHTML = '<h2 class="titre-bloc">Mes séances en classe</h2><div class="onglets" role="tablist" aria-label="Version des séances">'
