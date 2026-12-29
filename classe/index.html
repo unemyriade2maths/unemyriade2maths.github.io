@@ -4531,7 +4531,7 @@ document.addEventListener('change', e => { if (!e.target.matches('[data-evmeth]'
   if (e.target.checked) V.m[evalOuvert] = 1; else delete V.m[evalOuvert]; enregistrerEval(V); save('app/live', D.live); rendre(); });
 
 /* ---------- Fin de cours : la diapo affichée est gardée pour reprendre au prochain cours ---------- */
-function arretCours(c, auto){ if (!c || PERSO || E2) return; if ((D.live.e2 || {}).src !== 'noir') { D.live.e2 = {src:'noir'}; save('app/live', D.live); } /* fin de cours : seul l'écran 1 garde la diapo, la télé devient noire */ const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
+function arretCours(c, auto){ if (!c || PERSO || E2) return; if ((D.live.e2 || {}).src !== 'miroir') { D.live.e2 = {src:'miroir'}; save('app/live', D.live); } /* fin de cours : seul l'arrêt de l'écran 1 est gardé ; l'écran 2 revient à « comme l'écran 1 » */ const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
   let deck = p.deck, page = p.pages?.[p.deck] || 1;
   if (D.live.cls === c.id && !enRapido() && modeDe() === 'cours' && D.live.deck) { deck = D.live.deck; page = D.live.page || 1; }
   if (!deck) return; const d = decksDe(c, 'cours').find(x => x.id === deck);
