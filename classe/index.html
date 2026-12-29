@@ -652,7 +652,7 @@ html:fullscreen .e-resp{padding:2px 8px;gap:4px}html:fullscreen .e-resp::before{
 .ou-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px 6px}
 .ou-t{font-size:13.5px;gap:5px}.ou-t .ico{width:min(84px,100%)}.ou-t .ac-fav{font-size:19px;width:26px;height:26px;right:4px}
 
-#eNoir{position:absolute;inset:0;z-index:20;background:#1F6F3D;display:flex;align-items:center;justify-content:center;border-radius:inherit}#eNoir[hidden]{display:none}#eNoir .logo{font:900 clamp(30px,5vw,80px) Nunito,sans-serif;color:#fff;margin:0}#eNoir .logo span{color:#F7C948}
+#eNoir{position:absolute;inset:0;z-index:20;background:#000;display:flex;align-items:center;justify-content:center;border-radius:inherit}#eNoir[hidden]{display:none}#eNoir .logo{font:900 clamp(30px,5vw,80px) Nunito,sans-serif;color:#fff;margin:0}#eNoir .logo span{color:#F7C948}
 body.e2 #eResp{display:none!important}
 .t-e2{display:flex;flex-direction:column;gap:6px;background:#F1F5FB;border-radius:14px;padding:8px 10px;margin:6px 0}
 .e2-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.e2-l>b{font:900 14px Nunito,sans-serif;color:#1F3A5F;margin-right:4px}
@@ -855,7 +855,7 @@ body.mini #eMascotte{display:none}
       <div id="eMsg">Connexion…</div>
       <div id="ePlan" hidden><h2 id="ePlanTitre"></h2><div class="tableau">Bureau · tableau</div><div id="ePlanGrille"></div></div>
       <div id="eAnnonce" class="e-ann" hidden></div><div id="eFinCours" hidden></div><div id="eFinAvant" hidden></div><div id="eNote" hidden></div><div id="eFete" hidden></div><div id="eJeu" hidden></div><div id="eForet" hidden></div><div id="eMascotte" hidden></div><div id="eScore" hidden></div><div id="eTri" hidden></div>
-      <div id="eAccueil" hidden></div><div id="eNoir" hidden><p class="logo">Une myriade de <span>maths</span></p></div>
+      <div id="eAccueil" hidden></div><div id="eNoir" hidden></div>
       <div id="eFlots"></div>
       <div id="eInter" hidden></div>
       <div id="eFin" hidden>Temps écoulé !</div>
@@ -917,13 +917,13 @@ body.mini #eMascotte{display:none}
       <div class="apercu" id="tApercuBox"><canvas id="tCv" hidden></canvas><div id="tSl" class="slhost" hidden></div><p id="tMsg">Aucune diapo</p></div>
       <div class="t-parc"><button class="btn mini" id="tApPrec" type="button" title="Voir la diapo précédente sans l’afficher">◀ Voir</button><b id="tPage"></b><button class="btn mini" id="tApSuiv" type="button" title="Voir la diapo suivante sans l’afficher">Voir ▶</button></div>
       <div class="t-ensuite"><span class="sp"></span><button class="btn mini contour-o" id="tModif" type="button" hidden>✎ Modifier</button><button class="btn mini" id="tPronote" type="button">📝 Pronote</button></div>
+      <div id="tE2" style="margin:8px 0;padding:8px;border-radius:12px;background:#F3F7FB"></div>
       <div class="t-nav-tel"><button class="btn" id="tTelPrec" type="button">◀</button><button class="btn plein" id="tTelSuiv" type="button">Suivant ▶</button></div>
       <span hidden><button id="tPrec" type="button"></button><button id="tSuiv" type="button"></button><span id="tMiniBox"><span id="tMini"></span></span><span id="tEnsuite"></span></span>
       <span hidden><input type="number" id="tAller"><button id="tAllerBtn" type="button"></button><button id="tPanneau" type="button"></button></span>
     </div>
     <div class="t-d carte" id="tNote" hidden></div>
     <div class="t-d carte" id="tEval" hidden></div>
-    <div class="t-d carte" id="tE2"></div>
     <div class="t-d carte">
       <h4 class="t-titre" data-p="classe">Plan de classe <span class="sp"></span><button class="btn mini" id="appelFait" type="button">✓ Appel fait</button><button class="btn mini plein" id="noteGo" type="button">📝 Noter un exercice</button><button class="btn mini plein" id="evalGo" type="button">✅ Évaluation par étapes</button><button class="btn mini contour-o" id="planEcran2" type="button">Plan au tableau</button></h4>
       <div class="tableau">Bureau · tableau</div>
@@ -4376,7 +4376,7 @@ document.addEventListener('click', e => { const id = e.target.id; if (!['annOn',
 /* ---------- Écran 2 (la télé) piloté depuis la télécommande ---------- */
 function rendreE2Tel(){ const el = $('#tE2'); if (!el || vue !== 'telecommande') return; const e = D.live.e2 || {src:'miroir'}, c = cc();
   const d = e.src === 'diapo' && e.deck ? decksActifs(D.cls[e.cls] || c || {}).find(x => x.id === e.deck) : null;
-  el.innerHTML = `<div class="e2-l"><b>📺 Écran 2 (télé)</b><span class="seg">${[['miroir', 'Comme l’écran 1'], ['diapo', 'Une autre diapo'], ['noir', 'Logo']].map(([k, t]) => `<button class="${e.src === k ? 'on' : ''}" data-e2="${k}" type="button">${t}</button>`).join('')}</span></div>
+  el.innerHTML = `<div class="e2-l"><b>📺 Écran 2 (télé)</b><span class="seg">${[['miroir', 'Comme l’écran 1'], ['diapo', 'Une autre diapo']].map(([k, t]) => `<button class="${e.src === k ? 'on' : ''}" data-e2="${k}" type="button">${t}</button>`).join('')}</span></div>
     ${e.src === 'diapo' ? `<div class="e2-l">${d ? `<span class="aide">${esc(nomCourt(d.name))} · ${libellePage(d, e.page || 1)}</span><button class="btn mini" data-e2p="-1" type="button">◀</button><button class="btn mini" data-e2p="1" type="button">▶</button>` : '<span class="aide">Choisis une diapo avec « Voir ◀ ▶ », puis :</span>'}<button class="btn mini plein" id="e2Envoyer" type="button">⤴ Envoyer ${AP ? 'l’aperçu' : 'la diapo en classe'} sur l’écran 2</button></div>` : ''}
     <div class="e2-l"><button class="btn mini" id="e2Ouvrir" type="button">🖥 Ouvrir l’écran 2 sur cet ordinateur</button><button class="btn mini" id="e2Tele" type="button">📡 Brancher la télé</button></div>`; }
 document.addEventListener('click', async e => { const b = e.target.closest('[data-e2],[data-e2p],#e2Envoyer,#e2Ouvrir,#e2Tele'); if (!b || !$('#tel').contains(b)) return; const E = D.live.e2 ||= {src:'miroir'}, c = cc();
@@ -4516,7 +4516,7 @@ document.addEventListener('change', e => { if (!e.target.matches('[data-evmeth]'
   if (e.target.checked) V.m[evalOuvert] = 1; else delete V.m[evalOuvert]; enregistrerEval(V); save('app/live', D.live); rendre(); });
 
 /* ---------- Fin de cours : la diapo affichée est gardée pour reprendre au prochain cours ---------- */
-function arretCours(c, auto){ if (!c || PERSO || E2) return; if ((D.live.e2 || {}).src !== 'noir') { D.live.e2 = {src:'noir'}; save('app/live', D.live); } /* fin de cours : la télé repasse sur le logo, l'écran 1 garde la diapo */ const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
+function arretCours(c, auto){ if (!c || PERSO || E2) return; if ((D.live.e2 || {}).src !== 'noir') { D.live.e2 = {src:'noir'}; save('app/live', D.live); } /* fin de cours : seul l'écran 1 garde la diapo, la télé devient noire */ const k = posKey(c.id, 'cours'), p = D.pos[k] ??= {pages:{}}; p.pages ??= {};
   let deck = p.deck, page = p.pages?.[p.deck] || 1;
   if (D.live.cls === c.id && !enRapido() && modeDe() === 'cours' && D.live.deck) { deck = D.live.deck; page = D.live.page || 1; }
   if (!deck) return; const d = decksDe(c, 'cours').find(x => x.id === deck);
