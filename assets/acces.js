@@ -17,7 +17,8 @@ const bandeau = () => { const a = lire(); if (!a?.ok) return; if (a.prof) return
   b.innerHTML = `<style>#compte{position:fixed;right:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #d6e5da;border-radius:999px;padding:6px 12px;font:700 13px Nunito,'Segoe UI',sans-serif;color:#557;box-shadow:0 2px 8px rgba(0,0,0,.08)}#compte button{border:0;background:none;color:#1F6F3D;font:inherit;text-decoration:underline;cursor:pointer;padding:0}</style><div id="compte">👤 ${a.prof ? 'Professeure' : (a.prenom || '') + ' · ' + (a.classe || '')} · <button type="button">changer de compte</button></div>`;
   b.querySelector('button').onclick = () => { localStorage.removeItem('acces'); location.reload(); }; document.body.append(b); };
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
-if (!MQ && lire()?.ok && !(PRO && !lire().prof)) { bandeau(); return; }
+const ESSAI = /[?&]essai\b/.test(location.search);
+if (!MQ && lire()?.ok && !(PRO && !lire().prof) && !(ESSAI && lire().cl !== 'essai')) { bandeau(); return; }
 document.documentElement.style.visibility = 'hidden';
 const norm = x => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
 const b64 = u => btoa(String.fromCharCode(...u));

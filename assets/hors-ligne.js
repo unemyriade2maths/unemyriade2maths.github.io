@@ -2,6 +2,12 @@
 (function () {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.register("sw.js");
+  // Nouvelle version du site installée : on recharge une fois pour l'afficher tout de suite.
+  const avait = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!avait || sessionStorage.getItem("maj-rechargee")) return;
+    sessionStorage.setItem("maj-rechargee", "1"); location.reload();
+  });
   // Petit encadré sur la page d'accueil seulement
   const zone = document.getElementById("hors-ligne");
   if (!zone) return;
