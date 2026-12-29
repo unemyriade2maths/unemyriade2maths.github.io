@@ -89,10 +89,11 @@ label.champ{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size
 .carte{background:#fff;border-radius:16px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .t-grille{display:flex;flex-direction:column;gap:14px;margin-top:12px}
 .t-ctx{display:flex;flex-direction:column;gap:10px}
-.t-titre{margin:0;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.07em;color:var(--vert);text-transform:uppercase}
+.t-titre{margin:0;display:flex;flex-wrap:wrap;row-gap:6px;align-items:center;gap:8px;font-size:12px;letter-spacing:.07em;color:var(--vert);text-transform:uppercase}
 .t-apban{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:var(--gris);font-size:14px}
 .t-apban span{flex:1;min-width:180px}
 .t-e2b{margin-top:10px;padding-top:10px;border-top:2px dashed #d6e5da}.t-e2b #t2Mode.on{background:var(--vert);color:#fff}
+.t-titre .btn{white-space:nowrap;text-transform:none;letter-spacing:0}.t-parc .btn{white-space:nowrap}.t-parc{flex-wrap:wrap;row-gap:6px}
 .t-parc{display:flex;align-items:center;justify-content:space-between;gap:8px}.t-parc b{color:var(--vert);font-size:14px}
 .t-ensuite{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .t-mini{width:150px;flex:0 0 150px;border-radius:8px}
@@ -887,7 +888,6 @@ body.mini #eMascotte{display:none}
     <button role="tab" data-onglet="bulletin" aria-selected="false" type="button">Bulletins</button>
     <button role="tab" data-onglet="reglages" aria-selected="false" type="button">Réglages</button>
   </nav>
-  <div id="tRappels" class="panneau" style="margin-bottom:12px"></div>
 
   <!-- Classe -->
   <div class="t-ctx" data-p="classe">
@@ -916,14 +916,14 @@ body.mini #eMascotte{display:none}
       <div class="sec-prog" id="tProg"><i></i></div>
       <div id="tApBan" class="t-apban" hidden><span>👁 Aperçu · <b id="tApNom"></b> · pas encore affiché en classe</span><button class="btn mini orange" id="tAfficher" type="button">Afficher en classe</button><button class="btn mini" id="tDirect" type="button">Revenir au direct</button></div>
       <div class="apercu" id="tApercuBox"><canvas id="tCv" hidden></canvas><div id="tSl" class="slhost" hidden></div><p id="tMsg">Aucune diapo</p></div>
-      <div class="t-parc"><button class="btn mini" id="tApPrec" type="button" title="Voir la diapo précédente sans l’afficher">◀ Voir</button><b id="tPage"></b><button class="btn mini" id="tApSuiv" type="button" title="Voir la diapo suivante sans l’afficher">Voir ▶</button></div>
+      <div class="t-parc"><button class="btn mini" id="t1Prec" type="button" title="Diapo précédente en classe">◀ Précédent</button><button class="btn mini" id="tApPrec" type="button" title="Voir la diapo précédente sans l’afficher">◀ Voir</button><b id="tPage"></b><button class="btn mini" id="tApSuiv" type="button" title="Voir la diapo suivante sans l’afficher">Voir ▶</button><button class="btn mini plein" id="t1Suiv" type="button" title="Diapo suivante en classe">Suivant ▶</button></div>
       <div class="t-ensuite"><span class="sp"></span><button class="btn mini contour-o" id="tModif" type="button" hidden>✎ Modifier</button><button class="btn mini" id="tPronote" type="button">📝 Pronote</button></div>
       <div id="tE2" class="t-e2b">
         <div class="apercu" id="t2Box"><canvas id="t2Cv" hidden></canvas><div id="t2Sl" class="slhost" hidden></div><p id="t2Msg">L’écran 2 montre la même diapo que l’écran 1</p></div>
-        <div class="t-parc"><button class="btn mini" id="t2Prec" type="button">◀ Voir</button><b id="t2Page">Écran 2</b><button class="btn mini" id="t2Suiv" type="button">Voir ▶</button></div>
+        <div class="t-parc"><button class="btn mini" id="t2Prec" type="button" title="Diapo précédente sur la télé">◀ Précédent</button><button class="btn mini" id="t2VPrec" type="button" title="Voir sans afficher">◀ Voir</button><b id="t2Page">Écran 2</b><button class="btn mini" id="t2VSuiv" type="button" title="Voir sans afficher">Voir ▶</button><button class="btn mini plein" id="t2Suiv" type="button" title="Diapo suivante sur la télé">Suivant ▶</button></div>
         <div class="ligne-flex" style="margin-top:6px"><button class="btn mini" id="t2Mode" type="button">Comme l’écran 1</button><span class="sp" style="flex:1"></span><button class="btn mini" id="e2Ouvrir" type="button">🖥 Écran 2 ici</button><button class="btn mini" id="e2Tele" type="button">📡 Brancher la télé</button></div>
       </div>
-      <div class="t-nav-tel"><button class="btn" id="tTelPrec" type="button">◀</button><button class="btn plein" id="tTelSuiv" type="button">Suivant ▶</button></div>
+      <div class="t-nav-tel" hidden><button class="btn" id="tTelPrec" type="button">◀</button><button class="btn plein" id="tTelSuiv" type="button">Suivant ▶</button></div>
       <span hidden><button id="tPrec" type="button"></button><button id="tSuiv" type="button"></button><span id="tMiniBox"><span id="tMini"></span></span><span id="tEnsuite"></span></span>
       <span hidden><input type="number" id="tAller"><button id="tAllerBtn" type="button"></button><button id="tPanneau" type="button"></button></span>
     </div>
@@ -938,6 +938,7 @@ body.mini #eMascotte{display:none}
         <div id="tirageRes" hidden></div>
         <button class="btn orange" id="tTirer" type="button">🎲 Tirer un élève</button>
       </div>
+      <div id="tRappels" class="panneau" style="margin-top:10px"></div>
       <div hidden><div id="tTimer"></div><div id="tPresets"></div><button id="tPlay" type="button"></button><button id="tRelancer" type="button"></button></div>
     </div>
   </div>
@@ -4382,17 +4383,23 @@ document.addEventListener('click', e => { const id = e.target.id; if (!['annOn',
 function rendreE2Tel(){ const el = $('#tE2'); if (!el || vue !== 'telecommande') return; const e = D.live.e2 || {src:'miroir'}, c = cc();
   const L = c ? decksActifs(D.cls[e.cls] || c) : [], d = e.src === 'diapo' && e.deck ? L.find(x => x.id === e.deck) : null, miroir = !d;
   $('#t2Mode').classList.toggle('on', miroir); $('#t2Mode').textContent = miroir ? 'Comme l’écran 1 ✓' : 'Comme l’écran 1';
-  $('#t2Page').textContent = miroir ? 'Écran 2 · comme l’écran 1' : 'Écran 2 · ' + libellePage(d, e.page || 1);
-  const cle = miroir ? 'm' : d.id + '|' + (e.page || 1); if ($('#t2Box').dataset.cle === cle) return; $('#t2Box').dataset.cle = cle;
+  if (AP2 && (miroir || AP2.deck !== d.id)) AP2 = null; const vu = AP2 ? AP2.page : (e.page || 1);
+  $('#t2Page').textContent = miroir ? 'Écran 2 · comme l’écran 1' : (AP2 ? 'Aperçu · ' : 'Écran 2 · ') + libellePage(d, vu);
+  const cle = miroir ? 'm' : d.id + '|' + vu; if ($('#t2Box').dataset.cle === cle) return; $('#t2Box').dataset.cle = cle;
   if (miroir) { $('#t2Cv').hidden = true; $('#t2Sl').hidden = true; viderLecteur($('#t2Sl')); $('#t2Msg').hidden = false; $('#t2Msg').textContent = 'L’écran 2 montre la même diapo que l’écran 1'; return; }
-  const pv = finDiapo(d, e.page || 1);
+  const pv = finDiapo(d, vu);
   if (d.kind === 'pptx') { $('#t2Cv').hidden = true; $('#t2Msg').hidden = true; $('#t2Sl').hidden = false; afficherPptx($('#t2Sl'), $('#t2Box'), d, pv, {media:false, muet:true}).catch(() => {}); }
   else { $('#t2Sl').hidden = true; viderLecteur($('#t2Sl')); dessiner($('#t2Cv'), $('#t2Box'), $('#t2Msg'), d.id, pv, ''); } }
+let AP2 = null;
+document.addEventListener('click', e => { const b = e.target.closest('#t2VPrec,#t2VSuiv'); if (!b || !$('#tel').contains(b)) return; const E = D.live.e2 || {}, c = cc();
+  if (E.src !== 'diapo' || !E.deck || !c) return toast('Choisis d’abord une autre diapo pour l’écran 2 (Précédent / Suivant).');
+  const d = decksActifs(D.cls[E.cls] || c).find(x => x.id === E.deck), n = d?.pages || 1, p0 = AP2 ? AP2.page : (E.page || 1);
+  const p = Math.min(n, Math.max(1, p0 + (b.id === 't2VSuiv' ? 1 : -1))); AP2 = p === (E.page || 1) ? null : {deck:E.deck, page:p}; rendreE2Tel(); });
 document.addEventListener('click', e => { const b = e.target.closest('#t2Prec,#t2Suiv,#t2Mode'); if (!b || !$('#tel').contains(b)) return; const c = cc(); if (!c) return toast('Choisis d’abord une classe.');
   const E = D.live.e2 ||= {src:'miroir'};
   if (b.id === 't2Mode') { if (E.src === 'diapo') D.live.e2 = {src:'miroir'}; else { const d = deckCourant(); if (!d) return; D.live.e2 = {src:'diapo', cls:c.id, deck:d.id, page:D.live.page || 1}; } }
   else { if (E.src !== 'diapo' || !E.deck) { const d = deckCourant(); if (!d) return; Object.assign(E, {src:'diapo', cls:c.id, deck:d.id, page:D.live.page || 1}); }
-    const d = decksActifs(D.cls[E.cls] || c).find(x => x.id === E.deck), n = d?.pages || 1; E.page = Math.min(n, Math.max(1, (E.page || 1) + (b.id === 't2Suiv' ? 1 : -1))); }
+    const d = decksActifs(D.cls[E.cls] || c).find(x => x.id === E.deck), n = d?.pages || 1; E.page = Math.min(n, Math.max(1, (E.page || 1) + (b.id === 't2Suiv' ? 1 : -1))); AP2 = null; }
   save('app/live', D.live); rendre(); });
 document.addEventListener('click', async e => { const b = e.target.closest('[data-e2],[data-e2p],#e2Envoyer,#e2Ouvrir,#e2Tele'); if (!b || !$('#tel').contains(b)) return; const E = D.live.e2 ||= {src:'miroir'}, c = cc();
   if (b.dataset.e2) { E.src = b.dataset.e2; if (E.src === 'diapo' && !E.deck) { const d = deckCourant(); if (d) Object.assign(E, {cls:c.id, deck:d.id, page:AP?.page || D.live.page || 1}); } }
@@ -7705,7 +7712,7 @@ async function installer(){
 $('#tInstall').onclick = $('#cInstall').onclick = installer;
 $('#tQR').onclick = () => { if (htmlQR()) { $('#qrModalIn').innerHTML = htmlQR(); $('#qrModal').hidden = false; } else ouvrirHote(); };
 $('#tPiloter').onclick = () => { const c = prompt('Code affiché sur l’ordinateur (ex. toucan-4821) :'); if (c && c.trim()) location.href = location.pathname + '?pilote=' + encodeURIComponent(c.trim().toLowerCase()); };
-$('#tTelPrec').onclick = () => aller(-1); $('#tTelSuiv').onclick = () => aller(1);
+$('#tTelPrec').onclick = () => aller(-1); $('#tTelSuiv').onclick = () => aller(1); $('#t1Prec').onclick = () => aller(-1); $('#t1Suiv').onclick = () => aller(1);
 $('#tPiloteFin').onclick = () => { try { sessionStorage.removeItem('pilote'); } catch (e) {} location.href = location.pathname + '#telecommande'; };
 $('#qrFermer').onclick = () => { $('#qrModal').hidden = true; };
 function montrer(v){
@@ -7923,7 +7930,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612291621',t0=Date.now(),vue=false;
+<script>(function(){var V='202612291630',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
