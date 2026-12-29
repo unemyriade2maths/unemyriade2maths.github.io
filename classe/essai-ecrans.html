@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo – Deux écrans</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap');
+  :root { --vert: #1F6F3D; --orange: #F08A24; --orange-texte: #C76A0E; --creme: #FFF9F2; --bord: #FCC88C; --encre: #232328; --gris: #5C5C63; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Nunito, 'Segoe UI', sans-serif; background: #EEF2EF; color: var(--encre); }
+  .tete { background: var(--vert); color: #fff; padding: 12px 16px; }
+  .tete b { font-family: 'Baloo 2', sans-serif; font-size: 20px; display: block; }
+  .tete small { opacity: .85; font-size: 12px; font-weight: 600; }
+  .scene { max-width: 1000px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .scene { grid-template-columns: 340px 1fr; align-items: start; } .ecrans { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; } }
+  .ecrans { display: grid; gap: 14px; }
+  .tel { background: var(--creme); border: 2px solid var(--bord); border-radius: 26px; padding: 14px; max-width: 380px; width: 100%; margin: 0 auto; box-shadow: 0 6px 20px rgba(0,0,0,.08); }
+  .tel h2 { font-family: 'Baloo 2', sans-serif; font-size: 17px; color: var(--vert); margin: 0 0 6px; }
+  .bloc { background: #fff; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+  .bloc p { margin: 0 0 6px; font-size: 12px; color: var(--gris); font-weight: 700; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { border: 2px solid var(--vert); background: #fff; color: var(--vert); border-radius: 999px; padding: 6px 12px; font: 800 13px Nunito, sans-serif; cursor: pointer; }
+  .btn.on, .btn.plein { background: var(--vert); color: #fff; }
+  .btn.orange { border-color: var(--orange); color: var(--orange-texte); }
+  .nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 6px; }
+  .nav .btn { min-height: 40px; }
+  .ecran { background: #1b1f1c; border-radius: 16px; padding: 10px 10px 8px; color: #cfe; }
+  .ecran small { display: block; font-weight: 800; font-size: 12px; margin-bottom: 6px; color: #bfe3cc; }
+  .diapo { aspect-ratio: 16 / 9; background: #fff; border-radius: 6px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: var(--encre); padding: 6%; overflow: hidden; }
+  .diapo h3 { font-family: 'Baloo 2', sans-serif; margin: 0 0 4%; color: #0070C0; font-size: clamp(14px, 3vw, 28px); }
+  .diapo div { font-size: clamp(11px, 2vw, 18px); }
+  .diapo.logo { background: #F4F8F5; }
+  .diapo.logo h3 { color: var(--vert); }
+  .diapo.logo span { color: var(--orange-texte); }
+  .info { max-width: 1100px; margin: 0 auto; padding: 0 14px 20px; font-size: 13px; color: var(--gris); }
+</style>
+</head>
+<body>
+<div class="tete"><b>Démo – Vidéoprojecteur + télé</b><small>Ton téléphone (la télécommande) pilote les deux écrans. Rien n’est enregistré.</small></div>
+<div class="scene">
+  <div class="tel">
+    <h2>📱 Télécommande</h2>
+    <div class="bloc"><p>Écran 1 (vidéoprojecteur) : la diapo du cours</p>
+      <div class="nav"><button class="btn" id="prec">◀</button><button class="btn plein" id="suiv">Suivant ▶</button></div></div>
+    <div class="bloc"><p>📺 Écran 2 (télé)</p>
+      <div class="seg" id="mode"><button class="btn on" data-m="miroir">Comme l’écran 1</button><button class="btn" data-m="diapo">Une autre diapo</button><button class="btn" data-m="logo">Logo</button></div>
+      <div id="autre" hidden><p style="margin-top:8px">Diapo de la télé :</p><div class="nav"><button class="btn" id="tprec">◀</button><button class="btn" id="tsuiv">▶</button></div></div></div>
+    <div class="bloc"><p>Fin du cours</p><button class="btn orange" id="fin">🏁 Arrêter le cours</button></div>
+  </div>
+  <div class="ecrans">
+    <div class="ecran"><small>ÉCRAN 1 – vidéoprojecteur</small><div class="diapo" id="e1"></div></div>
+    <div class="ecran"><small>ÉCRAN 2 – télé</small><div class="diapo" id="e2"></div></div>
+  </div>
+</div>
+<p class="info">Dans Myriade en classe : bloc « 📺 Écran 2 (télé) » de la télécommande → « 📡 Brancher la télé » (la télé ouvre l’adresse dans son navigateur) ou « 🖥 Ouvrir l’écran 2 sur cet ordinateur » (télé branchée en HDMI).</p>
+<script>
+const D = [
+  ['Séance 3 – Deux inconnues', 'La combinaison : je double, puis je compare'],
+  ['Méthode', '(L₁) : 2P + 1O = 8,50<br>(L₂) : 1P + 2O = 5'],
+  ['Exercice 13', 'Prix d’un ananas et d’une pastèque ?'],
+  ['Exercice 14', 'Complète le schéma en barres'],
+  ['Correction – Exercice 13', 'Un ananas coûte 5,50 € et une pastèque 9 €.'],
+];
+let p1 = 0, p2 = 2, mode = 'miroir', fini = false;
+const slide = (i) => `<h3>${D[i][0]}</h3><div>${D[i][1]}</div>`;
+const logo = '<h3>Une myriade de <span>maths</span></h3><div>📺</div>';
+function rendre() {
+  const e1 = document.getElementById('e1'), e2 = document.getElementById('e2');
+  e1.className = 'diapo'; e1.innerHTML = slide(p1);
+  const m = fini ? 'logo' : mode;
+  e2.className = 'diapo' + (m === 'logo' ? ' logo' : ''); e2.innerHTML = m === 'logo' ? logo : slide(m === 'miroir' ? p1 : p2);
+  document.querySelectorAll('#mode .btn').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.getElementById('autre').hidden = m !== 'diapo';
+  document.getElementById('fin').textContent = fini ? '▶ Reprendre le cours' : '🏁 Arrêter le cours';
+}
+document.getElementById('prec').onclick = () => { p1 = Math.max(0, p1 - 1); rendre(); };
+document.getElementById('suiv').onclick = () => { p1 = Math.min(D.length - 1, p1 + 1); rendre(); };
+document.getElementById('tprec').onclick = () => { p2 = Math.max(0, p2 - 1); rendre(); };
+document.getElementById('tsuiv').onclick = () => { p2 = Math.min(D.length - 1, p2 + 1); rendre(); };
+document.getElementById('mode').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; fini = false; rendre(); };
+document.getElementById('fin').onclick = () => { fini = !fini; rendre(); };
+rendre();
+</script>
+</body>
+</html>
