@@ -6,35 +6,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Essai – Évaluation par étapes</title>
 <style>
-  body { margin: 0; font-family: Nunito, 'Segoe UI', sans-serif; background: #F4F8F5; color: #26304A; }
-  .tete { background: #1F6F3D; color: #fff; padding: 10px 14px; font-weight: 800; }
-  .tete small { display: block; font-weight: 600; opacity: .85; }
-  .carte { background: #fff; margin: 10px; padding: 12px; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
-  h2 { margin: 0 0 8px; font-size: 18px; color: #1F6F3D; display: flex; gap: 8px; align-items: center; }
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap');
+  :root { --vert: #1F6F3D; --orange: #F08A24; --orange-texte: #C76A0E; --creme: #FFF9F2; --bord: #FCC88C; --encre: #232328; --gris: #5C5C63; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Nunito, 'Segoe UI', sans-serif; background: #EEF2EF; color: var(--encre); }
+  .tel { max-width: 440px; margin: 0 auto; min-height: 100vh; background: var(--creme); box-shadow: 0 0 30px rgba(0,0,0,.08); }
+  .tete { background: var(--vert); color: #fff; padding: 14px 16px 12px; }
+  .tete b { font-family: 'Baloo 2', sans-serif; font-size: 20px; display: block; line-height: 1.1; }
+  .tete small { font-weight: 600; opacity: .85; font-size: 12px; }
+  .bandeau { margin: 12px 14px 0; font-size: 12px; color: var(--orange-texte); font-weight: 700; }
+  .carte { background: #fff; margin: 12px 14px; padding: 14px; border-radius: 18px; border: 2px solid var(--bord); }
+  h2 { margin: 0 0 10px; font-family: 'Baloo 2', sans-serif; font-size: 19px; line-height: 1.15; color: var(--vert); display: flex; gap: 8px; align-items: flex-start; }
   h2 .sp { flex: 1; }
-  .btn { border: 2px solid #1F6F3D; background: #fff; color: #1F6F3D; border-radius: 999px; padding: 6px 12px; font: 800 14px inherit; cursor: pointer; }
-  .btn.plein { background: #1F6F3D; color: #fff; }
-  .etapes div { display: flex; gap: 6px; align-items: center; font-size: 14px; padding: 3px 0; }
+  .btn { border: 2px solid var(--vert); background: #fff; color: var(--vert); border-radius: 999px; padding: 5px 11px; font: 800 12px Nunito, sans-serif; cursor: pointer; white-space: nowrap; }
+  .etapes { border-top: 1px dashed var(--bord); border-bottom: 1px dashed var(--bord); padding: 6px 0; margin-bottom: 8px; }
+  .etapes div { display: flex; gap: 8px; align-items: center; font-size: 13px; padding: 4px 0; }
   .etapes div span { flex: 1; }
-  .etapes div.close { opacity: .45; text-decoration: line-through; }
-  .aide { color: #557; font-size: 13px; margin: 6px 0; }
-  .ev-r { border-radius: 10px; background: #F7F9F8; margin-bottom: 5px; }
-  .ev-r.ouvert { background: #EEF6F0; outline: 2px solid #2E8B57; }
-  .ev-nom { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: none; padding: 10px; font: 800 16px inherit; color: #26304A; cursor: pointer; text-align: left; }
-  .ev-nom i { font-style: normal; color: #557; font-weight: 700; font-size: 13px; margin-left: auto; }
-  .ref { color: #B8323A; font-size: 12px; font-weight: 800; }
-  .ev-e { display: flex; align-items: center; gap: 6px; padding: 4px 10px; }
-  .ev-e span { flex: 1; font-size: 14px; }
-  .ev-e button { min-width: 60px; height: 40px; border-radius: 10px; border: 2px solid; font: 900 15px inherit; cursor: pointer; background: #fff; }
+  .etapes small { color: var(--gris); }
+  .etapes div.close { opacity: .4; text-decoration: line-through; }
+  .aide { color: var(--gris); font-size: 12px; margin: 6px 0 10px; }
+  .ev-r { border-radius: 14px; background: #F6F8F7; margin-bottom: 6px; }
+  .ev-r.ouvert { background: #fff; outline: 2px solid var(--orange); }
+  .ev-nom { display: flex; width: 100%; align-items: center; gap: 8px; border: 0; background: none; padding: 11px 12px; font: 800 16px Nunito, sans-serif; color: var(--encre); cursor: pointer; text-align: left; }
+  .ev-nom i { font-style: normal; color: var(--vert); font-weight: 800; font-size: 13px; margin-left: auto; background: #E8F3EC; padding: 2px 8px; border-radius: 999px; }
+  .ref { color: #B8323A; font-size: 11px; font-weight: 800; }
+  .ev-e { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-top: 1px solid #EEF1EF; }
+  .ev-e span { flex: 1; font-size: 13px; }
+  .ev-e button { width: 52px; height: 38px; border-radius: 12px; border: 2px solid; font: 900 14px Nunito, sans-serif; cursor: pointer; background: #fff; }
   .oui { border-color: #2E9E5B; color: #2E9E5B; } .non { border-color: #E85D5D; color: #E85D5D; } .non.on { background: #FDECEC; }
-  label { display: block; margin: 4px 10px 10px; font-size: 13px; }
-  .bandeau { background: #FFF4E5; border: 1.5px solid #F2B16B; border-radius: 12px; padding: 8px 10px; margin: 10px; font-size: 13px; font-weight: 700; }
+  label { display: block; padding: 8px 12px 12px; font-size: 12px; color: var(--gris); }
+  .finis { background: #E8F3EC; border-radius: 12px; padding: 8px 10px; font-size: 12px; color: var(--vert); }
 </style>
 </head>
 <body>
-<div class="tete">Essai – Évaluation par étapes<small>Classe fictive « 3e Essai ». Rien n’est enregistré : recharge la page pour recommencer.</small></div>
-<div class="bandeau">C’est exactement ce que tu verras sur ta télécommande dans Myriade en classe (bouton « ✅ Évaluation par étapes » du plan de classe).</div>
-<div class="carte" id="app"></div>
+<div class="tel"><div class="tete"><b>Évaluation par étapes</b><small>Essai · classe fictive « 3e Essai » · rien n’est enregistré</small></div>
+<p class="bandeau">Comme sur ta télécommande (bouton « ✅ Évaluation par étapes » du plan de classe).</p>
+<div class="carte" id="app"></div></div>
 <script>
 const ELEVES = ['Léa', 'Tom', 'Inès', 'Noah', 'Jade', 'Enzo', 'Manon', 'Yanis'];
 const V = {titre: 'Pythagore : calculer une longueur', etapes: [['Je cite que le triangle est rectangle (et en quel sommet)', 1], ['Je cite l’hypoténuse', 1], ['J’écris l’égalité de Pythagore correcte', 1], ['Je remplace par les longueurs', 1], ['Mes calculs sont cohérents', 1], ['Je conclus avec l’unité (phrase réponse)', 1]], r: {}, m: {}, close: []};
@@ -51,7 +58,7 @@ function rendre() {
     ${enCours.map(n => `<div class="ev-r${ouvert === n ? ' ouvert' : ''}"><button class="ev-nom" data-el="${esc(n)}">${esc(n)}${V.m[n] ? ' <span class="ref">méthode donnée : à refaire</span>' : ''}<i>${pts(n)} / ${total}</i></button>
       ${ouvert === n ? reste(n).map(i => `<div class="ev-e"><span>${i + 1}. ${esc(V.etapes[i][0])}</span><button class="oui" data-oui="${i}">Oui</button><button class="non${V.r[n]?.[i] === 0 ? ' on' : ''}" data-non="${i}">Non</button></div>`).join('')
         + `<label><input type="checkbox" data-meth ${V.m[n] ? 'checked' : ''}> J’ai donné la méthode (évaluation à refaire)</label>` : ''}</div>`).join('')}
-    ${finis.length ? `<p class="aide"><b>Tous les points :</b> ${finis.map(n => esc(n) + (V.m[n] ? ' (à refaire)' : '')).join(', ')} — bonus : exercices type brevet sur le site.</p>` : ''}`;
+    ${finis.length ? `<p class="finis"><b>Tous les points :</b> ${finis.map(n => esc(n) + (V.m[n] ? ' (à refaire)' : '')).join(', ')} — bonus : exercices type brevet sur le site.</p>` : ''}`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
