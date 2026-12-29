@@ -54,7 +54,7 @@ fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {
   const X = J[id]; if (!X) return;
   const dos = 'seances/' + X.dossier + '/';
   const carte = (href, ico, titre, sous) => `<a class="carte-partie" href="${href}" download><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">⬇</span></a>`;
-  /* Élèves : lecture dans le lecteur du site (pas de téléchargement, pas de diaporamas). Compte professeure : tout, avec téléchargement. */
+  /* Élèves : seulement la diapo Pronote, dans le lecteur du site (pas de téléchargement). Compte professeure : tout, avec téléchargement. */
   let prof = false; try { prof = !!JSON.parse(localStorage.getItem('acces'))?.prof; } catch (e) {}
   const lire = (d, v, ico, titre, sous) => `<a class="carte-partie" href="lecteur.html?c=${encodeURIComponent(id)}&d=${d}&v=${v}"><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">→</span></a>`;
   const panneau = (v) => {
@@ -64,8 +64,7 @@ fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {
     if (P) h += '<h3 class="sous-titre-v">Le cours et les exercices (diapo Pronote)</h3>' + lire('pronote', v, '📖', P.titre, 'à lire ici, sur le téléphone ou l’ordinateur')
       + (prof ? carte(dos + P.pdf, '📄', P.titre + ' (PDF)', 'télécharger') + carte(dos + P.pptx, '📘', P.titre, 'PowerPoint') : '');
     if (!P && !(prof && L.length)) h += '<p class="sous" style="text-align:left">Les documents de cette version arrivent bientôt.</p>';
-    if (F) h += '<h3 class="sous-titre-v">Fiche d’entraînement</h3>' + lire('entrainement', v, '✏️', 'Fiche d’entraînement', 'à lire ici')
-      + (prof ? carte(dos + F.pdf, '✏️', 'Fiche d’entraînement (PDF)', 'à imprimer') + (F.docx ? carte(dos + F.docx, '✏️', 'Fiche d’entraînement (Word)', '') : '') : '');
+    if (F && prof) h += '<h3 class="sous-titre-v">Fiche d’entraînement</h3>' + carte(dos + F.pdf, '✏️', 'Fiche d’entraînement (PDF)', 'à imprimer') + (F.docx ? carte(dos + F.docx, '✏️', 'Fiche d’entraînement (Word)', '') : '');
     return h;
   };
   const V = [['mafiche', 'ma fiche'], ['iparcours', 'iParcours']];

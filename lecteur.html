@@ -50,7 +50,6 @@ async function charger() {
   const X = J[id]; if (!X) return erreur('Ce document n’existe pas.');
   let chemin, titre;
   if (quoi === 'pronote') { const P = (X.pronote || {})[v]; if (!P || !P.pdf) return erreur('Ce document n’existe pas.'); chemin = P.pdf; titre = P.titre; }
-  else if (quoi === 'entrainement') { if (!X.entrainement) return erreur('Ce document n’existe pas.'); chemin = X.entrainement.pdf; titre = 'Fiche d’entraînement'; }
   else return erreur('Ce document n’existe pas.');
   $('titre').textContent = titre; document.title = titre + ' – Une myriade de maths';
   const url = 'seances/' + X.dossier + '/' + chemin + (X.pronote?.[v]?.v ? '?v=' + X.pronote[v].v : '');
