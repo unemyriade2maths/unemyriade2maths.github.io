@@ -635,6 +635,22 @@ html:fullscreen .e-resp{padding:2px 8px;gap:4px}html:fullscreen .e-resp::before{
 
 .micro-alerte{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;background:#FFF4E5;border:3px solid #F28C28;border-radius:999px;padding:6px 14px;font:800 15px Nunito,sans-serif;color:#8A4B00;cursor:pointer;z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.2)}.micro-alerte[hidden]{display:none}
 #eForet .micro-alerte{bottom:auto;top:12px}
+/* modules */
+.m-cm,.m-eq,.m-pr,.m-ci,.m-ch,.m-le,.m-de,.m-ai,.m-sy{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqmin;min-height:0;font-family:Nunito,Arial,sans-serif;color:#26304A;text-align:center;padding:2cqmin}
+.m-cm b{font:900 16cqmin/1 Nunito,Arial,sans-serif;font-variant-numeric:tabular-nums}.m-cm .q{color:#F28C28}.m-cm .rep{color:#2E8B57}
+.m-eq div{display:flex;gap:3cqmin;align-items:center;font:800 9cqmin/1.1 Nunito,sans-serif}.m-eq span{font-size:10cqmin}.m-eq b{font-size:9cqmin;white-space:nowrap}.m-eq-q{border-top:3px dashed #CFD8DC;padding-top:2cqmin}.m-eq-q b{color:#2E8B57}.m-eq p{font:800 6cqmin Nunito,sans-serif;color:#2E8B57;margin:0}
+.m-pr{flex-direction:row;gap:4cqmin}.m-sac{width:34%;aspect-ratio:1;background:#F7D6E8;border:3px solid #26304A;border-radius:40% 40% 18% 18%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2cqmin;padding:4cqmin}.m-sac i{width:9cqmin;height:9cqmin;border-radius:50%;border:2px solid #26304A}
+.m-pr-d{flex:1;display:flex;flex-direction:column;align-items:center;gap:2cqmin}.m-bille{width:16cqmin;height:16cqmin;border-radius:50%;border:3px solid #26304A;animation:mTomb .6s cubic-bezier(.3,1.6,.5,1)}@keyframes mTomb{from{transform:translateY(-60%) scale(.4)}}
+.m-tab{border-collapse:collapse;font:800 5.4cqmin Nunito,sans-serif}.m-tab .m-fr{font-size:1.15em}.m-tab td,.m-tab th{border:2px solid #3A6FB0;padding:1cqmin 2.4cqmin}.m-tab tr.p td{background:#EEF8F1;color:#2E8B57}
+.m-fr{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1;text-align:center}.m-fr i{font-style:normal;padding:0 .2em}.m-fr i:first-child{border-bottom:2px solid currentColor}
+.m-ci svg{height:78%;max-width:100%}.m-ci b{font:900 7cqmin Nunito,sans-serif}.m-ci small{font:800 4.5cqmin Nunito,sans-serif;color:#2E8B57}
+.m-big{font:900 15cqmin/1 Nunito,sans-serif;letter-spacing:.04em}.m-big s{text-decoration:none}.m-big .hl{color:#2E8B57;text-decoration:underline 4px}.m-ch p{font:800 6cqmin Nunito,sans-serif;margin:0}.m-ch u{text-decoration-color:#F28C28;text-decoration-thickness:3px}.m-rep{font:900 11cqmin Nunito,sans-serif;color:#2E8B57}
+.m-le b{font:900 min(22cqh,7cqw)/1.15 Nunito,sans-serif}.m-le span{font:800 min(14cqh,4.2cqw)/1.25 Nunito,sans-serif;color:#2E8B57}
+.m-de b{font:900 min(20cqh,7cqw) Nunito,sans-serif}.m-de span{font:800 min(13cqh,3.8cqw)/1.5 Nunito,sans-serif;color:#2E8B57}
+.m-ai svg,.m-sy svg{height:80%;max-width:100%}.m-ai p{font:700 3.6cqmin Nunito,sans-serif;margin:0;color:#7A8591}.m-ai b{font:900 5.6cqmin Nunito,sans-serif;color:#2E8B57}
+.m-pc{display:inline-flex;align-items:center;gap:2px;border-bottom:4px solid var(--c);border-radius:6px;padding:0 2px}
+.m-cm small,.m-eq small,.m-ch small,.m-le small,.m-de small,.m-sy small{font:700 5cqmin Nunito,sans-serif;color:#7A8591}
+
 #eAccueil{position:absolute;inset:0;z-index:3;background:#F3F6FA;overflow:auto;border-radius:inherit}#eAccueil[hidden]{display:none}
 .ac{max-width:1500px;margin:0 auto;padding:22px 30px 40px;display:flex;flex-direction:column;gap:22px}
 .ac-h{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.ac-h h1{margin:0;font:900 clamp(30px,3.4vw,52px) Nunito,sans-serif;color:#1F3A5F}.ac-h p{margin:2px 0 0;font:800 clamp(15px,1.4vw,22px) Nunito,sans-serif;color:#5B6B80}
@@ -4662,10 +4678,120 @@ const ICO = (() => { const K = '#26304A', s = `stroke="${K}" stroke-width="2.4" 
     video:['#F4B6C2', `<rect x="4" y="10" width="56" height="40" rx="9" fill="#fff" ${s}/><rect x="9" y="15" width="46" height="30" rx="6" fill="#E85D5D" ${s}/><path d="M27 22v16l13-8Z" fill="#fff" ${s}/><path d="M22 58h20" ${s} stroke-width="3"/>`],
     dessin:['#C7E9A6', `<rect x="4" y="6" width="56" height="40" rx="4" fill="#fff" ${s}/><path d="M10 36c6-14 12 4 18-8s10 4 14-4" fill="none" stroke="#3A6FB0" stroke-width="2.6" stroke-linecap="round"/><path d="M20 46l-6 14M44 46l6 14" ${s} stroke-width="3"/><g transform="rotate(40 48 30)"><rect x="44" y="14" width="8" height="26" rx="2" fill="#F7C948" ${s}/><path d="M44 40l4 7 4-7" fill="#FBC9A8" ${s}/></g>`],
     minut:['#FFD6A5', `<circle cx="32" cy="36" r="22" fill="#fff" ${s}/><path d="M32 36V14a22 22 0 0 1 19 11Z" fill="#E85D5D" ${s}/><path d="M26 6h12M32 6v8" ${s} stroke-width="3"/><path d="M50 14l4-4" ${s} stroke-width="3"/><circle cx="32" cy="36" r="2.5" fill="#26304A"/>`],
+    cm:['#FFD2CC', `<text x="32" y="30" text-anchor="middle" font-size="22" font-weight="900" fill="#3A6FB0">+ ×</text><text x="32" y="56" text-anchor="middle" font-size="22" font-weight="900" fill="#E85D5D">− ÷</text>`],
+    eq:['#FFF1A8', `<text x="6" y="28" font-size="20">🍇</text><text x="30" y="27" font-size="16" font-weight="900" fill="#26304A">= ?</text><text x="6" y="56" font-size="20">🍐</text><text x="30" y="55" font-size="16" font-weight="900" fill="#26304A">= ?</text>`],
+    proba:['#C8EDB0', `<path d="M14 24c0-8 36-8 36 0l6 30H8Z" fill="#F7D6E8" ${s}/><circle cx="24" cy="40" r="6" fill="#E85D5D" ${s}/><circle cx="38" cy="38" r="6" fill="#3A6FB0" ${s}/><circle cx="31" cy="50" r="6" fill="#5FBF6B" ${s}/>`],
+    cible:['#A8EBD8', `<circle cx="32" cy="34" r="24" fill="#fff" ${s}/><circle cx="32" cy="34" r="16" fill="#E85D5D" ${s}/><circle cx="32" cy="34" r="8" fill="#3A6FB0" ${s}/><path d="M34 32l18-18" ${s}/>`],
+    chiffre:['#F8D6F0', `<text x="32" y="44" text-anchor="middle" font-size="20" font-weight="900" fill="#26304A">34<tspan fill="#2E8B57">0</tspan>62</text><path d="M24 50l4 4 8-8" stroke="#2E8B57" stroke-width="3" fill="none"/>`],
+    lettres:['#F8D6F0', `<rect x="4" y="10" width="30" height="16" rx="8" fill="#5FBF6B" ${s}/><text x="19" y="22" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">deux</text><rect x="28" y="34" width="30" height="16" rx="8" fill="#3A6FB0" ${s}/><text x="43" y="46" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">cent</text>`],
+    decomp:['#FFE08A', `<rect x="4" y="22" width="20" height="26" rx="4" fill="#E85D5D" ${s}/><text x="14" y="41" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">7</text><rect x="24" y="14" width="20" height="26" rx="4" fill="#5FBF6B" ${s}/><text x="34" y="33" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">0</text><rect x="42" y="26" width="18" height="26" rx="4" fill="#3A6FB0" ${s}/><text x="51" y="45" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">3</text>`],
+    aire:['#D4F0C4', `<rect x="8" y="14" width="44" height="36" fill="#fff" ${s}/><path d="M8 26h44M8 38h44M19 14v36M30 14v36M41 14v36" stroke="#9AA3B0" stroke-width="1"/><rect x="30" y="26" width="22" height="24" fill="#9BD3AE" ${s}/><path d="M4 10h52" stroke="#E85D5D" stroke-width="2.4"/>`],
+    sym:['#D6CCF7', `<path d="M32 6v52" stroke="#E85D5D" stroke-width="2.4" stroke-dasharray="4 3"/><path d="M30 20c-14-14-26-2-22 12 4 10 14 8 22 4Z" fill="#F28C28" ${s}/><path d="M34 20c14-14 26-2 22 12-4 10-14 8-22 4Z" fill="#E85D5D" ${s}/><circle cx="32" cy="18" r="5" fill="#F7C948" ${s}/>`],
     formes:['#FFE08A', `<path d="M18 6l14 24H4Z" fill="#E85D5D" ${s}/><rect x="34" y="8" width="24" height="24" rx="2" fill="#3A6FB0" ${s}/><circle cx="20" cy="46" r="13" fill="#5FBF6B" ${s}/><path d="M38 38h20l-5 20H43Z" fill="#F7C948" ${s}/>`],
   };
   A.div = A.op;
   const o = {}; for (const k in A) o[k] = tuile(A[k][0], A[k][1]); return o; })();
+
+/* ================= Modules (comme monTablo) : un objet au tableau, les réglages dans la barre ================= */
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = L => L[Math.floor(Math.random() * L.length)];
+const nfr = x => { const t = (Math.round(x * 1e6) / 1e6).toString().split('.'); return t[0].replace('-', '−').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (t[1] ? ',' + t[1] : ''); };
+const fx = (act, txt, on, v) => `<button class="fl-b${on ? ' on' : ''}" data-fx="${act}"${v !== undefined ? ` data-v="${v}"` : ''} type="button">${txt}</button>`;
+const fracH = (n, d) => `<span class="m-fr"><i>${n}</i><i>${d}</i></span>`;
+/* nombres en lettres (orthographe de 1990 : traits d'union partout) */
+function enLettres(n){
+  const U = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'], D = {2:'vingt',3:'trente',4:'quarante',5:'cinquante',6:'soixante'};
+  const c99 = n => { if (n < 20) return U[n]; const d = Math.floor(n / 10), u = n % 10;
+    if (d === 7 || d === 9) return (d === 7 ? 'soixante' : 'quatre-vingt') + (d === 7 && u === 1 ? '-et-' : '-') + U[10 + u];
+    if (d === 8) return 'quatre-vingt' + (u ? '-' + U[u] : 's');
+    return D[d] + (u === 1 ? '-et-un' : u ? '-' + U[u] : ''); };
+  const c999 = (n, fin) => { const c = Math.floor(n / 100), r = n % 100; let t = c ? (c > 1 ? U[c] + '-cent' + (r || !fin ? '' : 's') : 'cent') : '';
+    if (r) t += (t ? '-' : '') + c99(r); if (!fin && t.endsWith('quatre-vingts')) t = t.slice(0, -1); return t; };
+  if (n === 0) return 'zéro'; const M = Math.floor(n / 1e6), K = Math.floor(n / 1000) % 1000, R = n % 1000, P = [];
+  if (M) P.push(c999(M, true) + ' million' + (M > 1 ? 's' : '') + (K || R ? ' ' : ''));
+  if (K) P.push(K === 1 ? 'mille' : c999(K, false) + '-mille');
+  if (R) P.push(c999(R, true)); return P.map((x, i) => i && !P[i - 1].endsWith(' ') ? '-' + x : x).join('');
+}
+const FRUITS = ['🍎', '🍐', '🍇', '🍌', '🍓', '🥭'];
+const MODS = {
+  cm:{t:'Calcul mental', w:46, h:40, o:() => ({k:'add', q:'', r:'', voir:false}),
+    gen(k){ const K = k === 'mix' ? pick(['add', 'sous', 'mul', 'div', 'dec', 'rel']) : k; let a, b;
+      if (K === 'add') { a = rnd(12, 89); b = rnd(9, 79); return [`${a} + ${b}`, a + b]; }
+      if (K === 'sous') { a = rnd(40, 160); b = rnd(9, a - 10); return [`${a} − ${b}`, a - b]; }
+      if (K === 'mul') { if (Math.random() < .25) { a = rnd(2, 99) / pick([1, 10]); b = pick([10, 100, 1000]); return [`${nfr(a)} × ${nfr(b)}`, a * b]; } a = rnd(2, 10); b = rnd(2, 10); return [`${a} × ${b}`, a * b]; }
+      if (K === 'div') { b = rnd(2, 10); a = rnd(2, 12); return [`${a * b} ÷ ${b}`, a]; }
+      if (K === 'dec') { if (Math.random() < .5) { a = rnd(11, 99) / 10; b = rnd(11, 99) / 10; return [`${nfr(a)} + ${nfr(b)}`, a + b]; } a = rnd(12, 999) / pick([10, 100]); b = pick([10, 100]); return Math.random() < .5 ? [`${nfr(a)} × ${b}`, a * b] : [`${nfr(a)} ÷ ${b}`, a / b]; }
+      a = rnd(-15, 15) || 3; b = rnd(-15, 15) || -4; const op = pick(['+', '−', '×']), p = x => x < 0 ? `(${nfr(x)})` : nfr(x); return [`${p(a)} ${op} ${p(b)}`, op === '+' ? a + b : op === '−' ? a - b : a * b]; },
+    v(o){ return `<div class="fl-barre">${[['add', '+'], ['sous', '−'], ['mul', '×'], ['div', '÷'], ['dec', 'Décimaux'], ['rel', 'Relatifs'], ['mix', 'Mélange']].map(([k, t]) => fx('k', t, o.k === k, k)).join('')}${fx('new', '🎲 Nouveau', true)}${fx('voir', o.voir ? 'Cacher' : 'Réponse')}</div>
+      <div class="m-cm">${o.q ? `<b>${o.q} = <span class="${o.voir ? 'rep' : 'q'}">${o.voir ? nfr(o.r) : '?'}</span></b>` : '<small>Choisis le type, puis 🎲 Nouveau</small>'}</div>`; },
+    a(o, x, b){ if (x === 'k') { o.k = b.dataset.v; x = 'new'; } if (x === 'new') { [o.q, o.r] = this.gen(o.k); o.voir = false; } if (x === 'voir') o.voir = !o.voir; }},
+  eq:{t:'Équation logique', w:44, h:62, o:() => ({L:[], v:{}, voir:false, niv:1}),
+    a(o, x, b){ if (x === 'niv') { o.niv = +b.dataset.v; x = 'new'; } if (x === 'voir') return void (o.voir = !o.voir);
+      const F = [...FRUITS].sort(() => Math.random() - .5).slice(0, 3), v = {}; F.forEach(f => v[f] = rnd(2, o.niv > 1 ? 15 : 9)); const [A, B, C] = F;
+      o.L = [[[A, A, A], 3 * v[A]], [[A, B, B], v[A] + 2 * v[B]], [[B, C], v[B] + v[C]]].map(([t, r]) => ({t: t.join(' + '), r}));
+      o.Q = o.niv > 1 ? `${A} + ${B} × ${C}` : `${A} + ${B} + ${C}`; o.R = o.niv > 1 ? v[A] + v[B] * v[C] : v[A] + v[B] + v[C]; o.v = v; o.voir = false; },
+    v(o){ return `<div class="fl-barre">${fx('niv', 'Niveau 1', o.niv === 1, 1)}${fx('niv', 'Niveau 2 (priorités)', o.niv === 2, 2)}${fx('new', '🎲 Nouvelle', true)}${fx('voir', o.voir ? 'Cacher' : 'Solution')}</div>
+      <div class="m-eq">${o.L.length ? o.L.map(l => `<div><span>${l.t}</span><b>= ${l.r}</b></div>`).join('') + `<div class="m-eq-q"><span>${o.Q}</span><b>= ${o.voir ? o.R : '?'}</b></div>${o.voir ? `<p>${Object.entries(o.v).map(([f, n]) => `${f} = ${n}`).join(' · ')}</p>` : ''}` : '<small>🎲 Nouvelle pour commencer</small>'}</div>`; }},
+  proba:{t:'Probabilités', w:52, h:62, o:() => ({c:{r:3, b:2, v:1}, tir:[], voir:false}),
+    a(o, x, b){ const k = b.dataset.v; if (x === 'plus') o.c[k] = Math.min(9, (o.c[k] || 0) + 1); if (x === 'moins') o.c[k] = Math.max(0, (o.c[k] || 0) - 1);
+      if (x === 'plus' || x === 'moins') o.tir = [];
+      if (x === 'tirer') { const n = +k || 1; for (let i = 0; i < n; i++) { const S = Object.entries(o.c).flatMap(([c, m]) => Array(m).fill(c)); if (S.length) o.tir.push(pick(S)); } o.t = Date.now(); }
+      if (x === 'raz') o.tir = []; if (x === 'voir') o.voir = !o.voir; },
+    v(o){ const COL = {r:['#E85D5D', 'rouge'], b:['#3A6FB0', 'bleue'], v:['#5FBF6B', 'verte']}, tot = Object.values(o.c).reduce((a, b) => a + b, 0), last = o.tir[o.tir.length - 1];
+      const n = c => o.tir.filter(x => x === c).length;
+      return `<div class="fl-barre">${Object.keys(COL).map(c => `<span class="m-pc" style="--c:${COL[c][0]}">${fx('moins', '−', false, c)}<b>${o.c[c]}</b>${fx('plus', '+', false, c)}</span>`).join('')}${fx('tirer', '🎲 Tirer', true, 1)}${fx('tirer', '×10', false, 10)}${fx('raz', '↺')}${fx('voir', o.voir ? 'Cacher' : 'Probabilités')}</div>
+      <div class="m-pr"><div class="m-sac">${Object.keys(COL).flatMap(c => Array(o.c[c]).fill(`<i style="background:${COL[c][0]}"></i>`)).join('')}</div>
+      <div class="m-pr-d">${last ? `<i class="m-bille" data-t="${o.t}" style="background:${COL[last][0]}"></i><small>Tirage n° ${o.tir.length}</small>` : '<small>On tire une bille, on regarde sa couleur, on la remet.</small>'}
+      <table class="m-tab"><tr><th></th>${Object.keys(COL).map(c => `<th style="color:${COL[c][0]}">${COL[c][1]}</th>`).join('')}</tr><tr><td>Tirages</td>${Object.keys(COL).map(c => `<td>${n(c)}</td>`).join('')}</tr>${o.tir.length ? `<tr><td>Fréquence</td>${Object.keys(COL).map(c => `<td>${fracH(n(c), o.tir.length)}</td>`).join('')}</tr>` : ''}${o.voir && tot ? `<tr class="p"><td>Probabilité</td>${Object.keys(COL).map(c => `<td>${fracH(o.c[c], tot)}</td>`).join('')}</tr>` : ''}</table></div></div>`; }},
+  cible:{t:'Cible', w:44, h:62, o:() => ({m:'ent', d:[], voir:false}),
+    V:{ent:[100, 50, 20, 10, 5], dec:[1, 0.5, 0.2, 0.1, 0.05], rel:[10, 5, -2, -5, 1]},
+    a(o, x, b){ if (x === 'm') { o.m = b.dataset.v; x = 'new'; } if (x === 'new') { o.d = Array.from({length:5}, () => ({r:rnd(0, 4), a:Math.random() * 6.283})); o.voir = false; } if (x === 'voir') o.voir = !o.voir; },
+    v(o){ const V = this.V[o.m], R = [46, 37, 28, 19, 10], C = ['#fff', '#E85D5D', '#fff', '#3A6FB0', '#F7C948'];
+      const tot = o.d.reduce((s, d) => s + V[4 - d.r], 0);
+      const svg = `<svg viewBox="0 0 100 100">${R.map((r, i) => `<circle cx="50" cy="50" r="${r}" fill="${C[i]}" stroke="#26304A" stroke-width="1"/>`).join('')}${R.map((r, i) => `<text x="50" y="${50 - r + 6}" text-anchor="middle" font-size="5.2" font-weight="800" fill="#26304A">${nfr(V[i])}</text>`).join('')}
+        ${o.d.map(d => { const rr = (R[4 - d.r] + (R[5 - d.r] || 0)) / 2, xx = 50 + rr * Math.cos(d.a), yy = 50 + rr * Math.sin(d.a); return `<g transform="translate(${xx.toFixed(1)} ${yy.toFixed(1)})"><path d="M0 0l9-9" stroke="#6b4a2b" stroke-width="1.6"/><path d="M9-9l4 0-4-4z" fill="#E85D5D"/><circle r="1.6" fill="#26304A"/></g>`; }).join('')}</svg>`;
+      return `<div class="fl-barre">${fx('m', 'Entiers', o.m === 'ent', 'ent')}${fx('m', 'Décimaux', o.m === 'dec', 'dec')}${fx('m', 'Relatifs', o.m === 'rel', 'rel')}${fx('new', '🎯 Lancer 5 flèches', true)}${fx('voir', o.voir ? 'Cacher' : 'Score')}</div>
+      <div class="m-ci">${svg}<b>${o.d.length ? `Score : ${o.voir ? nfr(tot) : '?'}` : 'Lance les flèches'}</b>${o.voir && o.d.length ? `<small>${o.d.map(d => nfr(V[4 - d.r])).join(' + ').replace(/\+ −/g, '− ')} = ${nfr(tot)}</small>` : ''}</div>`; }},
+  chiffre:{t:'Chiffre et nombre', w:52, h:40, o:() => ({n:'', rg:2, ty:'chiffre', voir:false}),
+    RG:['unités', 'dizaines', 'centaines', 'unités de mille', 'dizaines de mille', 'centaines de mille', 'millions'],
+    a(o, x, b){ if (x === 'voir') return void (o.voir = !o.voir); const L = rnd(4, 7); let n = String(rnd(1, 9)); while (n.length < L) n += rnd(0, 9); o.n = n; o.rg = rnd(1, L - 1); o.ty = pick(['chiffre', 'nombre']); o.voir = false; },
+    v(o){ const N = o.n, L = N.length, i = L - 1 - o.rg, rep = o.ty === 'chiffre' ? N[i] : nfr(+N.slice(0, i + 1));
+      const aff = N.split('').map((c, k) => `<span class="${o.voir && (o.ty === 'chiffre' ? k === i : k <= i) ? 'hl' : ''}">${c}</span>${(L - 1 - k) % 3 === 0 && k < L - 1 ? '<s> </s>' : ''}`).join('');
+      return `<div class="fl-barre">${fx('new', '🎲 Nouveau', true)}${fx('voir', o.voir ? 'Cacher' : 'Réponse')}</div>
+      <div class="m-ch">${N ? `<b class="m-big">${aff}</b><p>${o.ty === 'chiffre' ? 'Quel est le <u>chiffre</u> des' : 'Quel est le <u>nombre</u> de'} ${this.RG[o.rg]} ?</p><b class="m-rep">${o.voir ? rep : '?'}</b>` : '<small>🎲 Nouveau pour commencer</small>'}</div>`; }},
+  lettres:{t:'Nombre en lettres', w:60, h:36, o:() => ({n:0, s:'nl', voir:false, max:9999}),
+    a(o, x, b){ if (x === 'max') { o.max = +b.dataset.v; x = 'new'; } if (x === 's') { o.s = b.dataset.v; x = 'new'; } if (x === 'new') { o.n = rnd(11, o.max); o.voir = false; } if (x === 'voir') o.voir = !o.voir; },
+    v(o){ const A = nfr(o.n), B = enLettres(o.n), q = o.s === 'nl' ? A : B, r = o.s === 'nl' ? B : A;
+      return `<div class="fl-barre">${fx('s', '123 → lettres', o.s === 'nl', 'nl')}${fx('s', 'lettres → 123', o.s === 'ln', 'ln')}${[999, 9999, 999999, 999999999].map(m => fx('max', 'jusqu’à ' + nfr(m), o.max === m, m)).join('')}${fx('new', '🎲 Nouveau', true)}${fx('voir', o.voir ? 'Cacher' : 'Réponse')}</div>
+      <div class="m-le">${o.n ? `<b>${q}</b><span>${o.voir ? r : '…'}</span>` : '<small>🎲 Nouveau pour commencer</small>'}</div>`; }},
+  decomp:{t:'Décomposition', w:66, h:36, o:() => ({n:'', f:'mul', voir:false, dec:true}),
+    a(o, x, b){ if (x === 'f') return void (o.f = b.dataset.v); if (x === 'dec') { o.dec = !o.dec; x = 'new'; } if (x === 'voir') return void (o.voir = !o.voir);
+      let i = String(rnd(1, 9)); const L = rnd(3, 5); while (i.length < L) i += pick([0, rnd(1, 9), rnd(1, 9)]); let d = ''; if (o.dec) { const k = rnd(1, 3); while (d.length < k) d += rnd(0, 9); d = d.replace(/0+$/, '') || String(rnd(1, 9)); } o.n = i + (d ? ',' + d : ''); o.voir = false; },
+    v(o){ const [I, Dc = ''] = o.n.split(','), T = [];
+      I.split('').forEach((c, k) => { if (c !== '0') { const p = 10 ** (I.length - 1 - k); T.push(o.f === 'add' ? nfr(+c * p) : `${c} × ${nfr(p)}`); } });
+      Dc.split('').forEach((c, k) => { if (c !== '0') { const den = 10 ** (k + 1); T.push(o.f === 'add' ? nfr(+c / den) : o.f === 'frac' ? fracH(c, nfr(den)) : `${c} × ${nfr(1 / den)}`); } });
+      return `<div class="fl-barre">${fx('f', 'Somme (300 + 40…)', o.f === 'add', 'add')}${fx('f', 'Produits (3 × 100…)', o.f === 'mul', 'mul')}${fx('f', 'Fractions décimales', o.f === 'frac', 'frac')}${fx('dec', o.dec ? 'Avec virgule ✓' : 'Avec virgule', o.dec)}${fx('new', '🎲 Nouveau', true)}${fx('voir', o.voir ? 'Cacher' : 'Réponse')}</div>
+      <div class="m-de">${o.n ? `<b>${nfr(+o.n.replace(',', '.'))} =</b><span>${o.voir ? T.join(' + ') : '…'}</span>` : '<small>🎲 Nouveau pour commencer</small>'}</div>`; }},
+  aire:{t:'Aire et périmètre', w:54, h:62, o:() => ({k:[], voir:false}),
+    a(o, x){ if (x === 'voir') return void (o.voir = !o.voir); const S = new Set(), add = (x0, y0, w, h) => { for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) S.add((x0 + a) + ',' + (y0 + b)); };
+      const w1 = rnd(3, 5), h1 = rnd(2, 4), x1 = rnd(1, 3), y1 = rnd(1, 2); add(x1, y1, w1, h1);
+      const w2 = rnd(2, 4), h2 = rnd(2, 3), x2 = Math.min(9 - w2, x1 + rnd(1, w1)), y2 = Math.min(6 - h2, y1 + rnd(-1, h1 - 1)); add(x2, Math.max(0, y2), w2, h2);
+      o.k = [...S]; o.voir = false; },
+    v(o){ const S = new Set(o.k); let P = 0; o.k.forEach(c => { const [a, b] = c.split(',').map(Number); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { if (!S.has((a + dx) + ',' + (b + dy))) P++; }); });
+      const g = []; for (let x = 0; x <= 10; x++) g.push(`<path d="M${x * 10} 0V70" />`); for (let y = 0; y <= 7; y++) g.push(`<path d="M0 ${y * 10}H100" />`);
+      return `<div class="fl-barre">${fx('new', '🎲 Nouvelle figure', true)}${fx('voir', o.voir ? 'Cacher' : 'Réponse')}</div>
+      <div class="m-ai"><svg viewBox="-1 -1 102 72"><g stroke="#C9D6E3" stroke-width=".5">${g.join('')}</g>${o.k.map(c => { const [a, b] = c.split(',').map(Number); return `<rect x="${a * 10}" y="${b * 10}" width="10" height="10" fill="#9BD3AE" stroke="#2E8B57" stroke-width=".6"/>`; }).join('')}</svg>
+      <p>1 carreau = 1 unité d’aire · côté d’un carreau = 1 unité de longueur</p>${o.k.length ? `<b>Aire : ${o.voir ? o.k.length + ' unités d’aire' : '?'} · Périmètre : ${o.voir ? P + ' unités' : '?'}</b>` : ''}</div>`; }},
+  sym:{t:'Symétrie', w:54, h:62, o:() => ({k:[], ax:'v', voir:false}),
+    a(o, x, b){ if (x === 'ax') { o.ax = b.dataset.v; x = 'new'; } if (x === 'voir') return void (o.voir = !o.voir);
+      if (x === 'new') { const S = new Set(); let a = rnd(1, 4), c = rnd(1, 6); for (let i = 0; i < 9; i++) { S.add(a + ',' + c); const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]); a = Math.min(4, Math.max(0, a + dx)); c = Math.min(7, Math.max(0, c + dy)); } o.k = [...S]; o.voir = false; } },
+    v(o){ const V = o.ax === 'v', W = 10, H = 8, tr = c => { const [a, b] = c.split(',').map(Number); return V ? [a, b] : [b, a]; }, mir = ([a, b]) => V ? [W - 1 - a, b] : [a, (V ? H : W) - 1 - b];
+      const Wd = V ? W : 8, Hd = V ? H : 10, g = []; for (let x = 0; x <= Wd; x++) g.push(`<path d="M${x * 10} 0V${Hd * 10}"/>`); for (let y = 0; y <= Hd; y++) g.push(`<path d="M0 ${y * 10}H${Wd * 10}"/>`);
+      const cel = (p, f) => `<rect x="${p[0] * 10}" y="${p[1] * 10}" width="10" height="10" fill="${f}" stroke="#26304A" stroke-width=".5"/>`;
+      const pts = o.k.map(tr), axe = V ? `<path d="M50 -2V${Hd * 10 + 2}" stroke="#E85D5D" stroke-width="1.4" stroke-dasharray="3 2"/>` : `<path d="M-2 50H${Wd * 10 + 2}" stroke="#E85D5D" stroke-width="1.4" stroke-dasharray="3 2"/>`;
+      return `<div class="fl-barre">${fx('ax', 'Axe vertical', V, 'v')}${fx('ax', 'Axe horizontal', !V, 'h')}${fx('new', '🎲 Nouvelle figure', true)}${fx('voir', o.voir ? 'Cacher' : 'Solution')}</div>
+      <div class="m-sy"><svg viewBox="-3 -3 ${Wd * 10 + 6} ${Hd * 10 + 6}"><g stroke="#C9D6E3" stroke-width=".5">${g.join('')}</g>${pts.map(p => cel(p, '#3A6FB0')).join('')}${o.voir ? pts.map(p => cel(V ? mir(p) : [p[0], Hd - 1 - p[1]], '#F7C948')).join('') : ''}${axe}</svg>${o.k.length ? '' : '<small>🎲 Nouvelle figure pour commencer</small>'}</div>`; }},
+};
+
 const FLOT = {
   frac:{t:'Fraction', ic:'½', w:30, h:52, o:() => ({forme:'cercle', n:4, k:[], voir:true})},
   mur:{t:'Mur des fractions', ic:'▤', w:46, h:62, o:() => ({k:[]})},
@@ -4697,7 +4823,8 @@ const FLOT = {
   dessin:{t:'Tableau blanc', g:'t', w:60, h:62, o:() => ({fond:'quad', tr:[], s:'n'})},
   formes:{t:'Formes', g:'t', w:50, h:50, o:() => ({p:[]})},
 };
-const GROUPES = [['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['minut', 'voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'ramas', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
+for (const [k, m] of Object.entries(MODS)) FLOT[k] = {t:m.t, g:'m', w:m.w, h:m.h, o:m.o};
+const GROUPES = [['m', 'Nouveaux modules (à tester)', Object.keys(MODS)], ['f', 'Fractions', ['frac', 'cmp', 'mur']], ['n', 'Nombres et calcul', ['droite', 'cadre', 'calc', 'pytha', 'op', 'num', 'conv', 'briq']], ['g', 'Géométrie', ['regle', 'equerre', 'rapp', 'compas', 'grille']], ['v', 'Vie de classe', ['minut', 'voix', 'feu', 'mode', 'tirage', 'groupes', 'resp', 'ramas', 'des', 'sondage', 'date', 'video']], ['t', 'Tableau blanc', ['dessin', 'formes']]];
 
 /* Minuteur (outil) : le compte à rebours se calcule depuis l'heure de fin, partagée entre téléphone et écran */
 const MIN_SON = new Set();
@@ -5047,6 +5174,7 @@ function fairGroupes(f){ const c = cc(); if (!c) return toast('Choisis d’abord
   for (let i = L.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [L[i], L[k]] = [L[k], L[i]]; }
   const n = Math.max(1, Math.round(L.length / f.o.par)), G = Array.from({length:n}, () => []); L.forEach((x, i) => G[i % n].push(x)); f.o.g = G; f.o.t = Date.now(); }
 function corpsFlot2(f){
+  if (MODS[f.type]) return MODS[f.type].v(f.o);
   if (['resp', 'mode', 'groupes', 'video', 'ramas'].includes(f.type)) return corpsVie(f);
   const o = f.o, tourne = `<button class="fl-b" data-frot="-1" type="button" title="Tourner de 1°">↺</button><b class="fl-nb">${((Math.round(o.a) % 360) + 360) % 360}°</b><button class="fl-b" data-frot="1" type="button" title="Tourner de 1°">↻</button><button class="fl-b" data-frot0="1" type="button">Droit</button>`;
   if (['regle', 'equerre', 'rapp'].includes(f.type)) return `<div class="fl-barre">${tourne}</div><div class="fl-instr" style="--a:${o.a}deg">${svgInstrument(f.type, o)}</div>`;
@@ -5169,6 +5297,7 @@ $('#oOuverts').addEventListener('click', e => { const a = e.target.closest('.ou-
 function actionFlot(id, t){
   const part = t.closest('[data-part]'), b = t.closest('button');
   const go = fn => { majFlot(id, fn); rendre(); };
+  if (b?.dataset.fx) return go(f => MODS[f.type]?.a(f.o, b.dataset.fx, b));
   if (part) return go(f => { const i = +part.dataset.part, k = f.o.k; f.o.k = k.includes(i) ? k.filter(x => x !== i) : [...k, i]; });
   const cel = t.closest('[data-pyt]'); if (cel) { const [r, c] = cel.dataset.pyt.split('-').map(Number); return go(f => { f.o.sel = f.o.sel && f.o.sel[0] === r && f.o.sel[1] === c ? null : [r, c]; }); }
   const dp = t.closest('[data-dpt]'); if (dp) return go(f => { const i = +dp.dataset.dpt; f.o.pts = f.o.pts.includes(i) ? f.o.pts.filter(x => x !== i) : [...f.o.pts, i]; });
@@ -7956,7 +8085,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612291736',t0=Date.now(),vue=false;
+<script>(function(){var V='202612291617',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
