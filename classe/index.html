@@ -93,6 +93,7 @@ label.champ{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size
 .t-apban{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:var(--gris);font-size:14px}
 .t-apban span{flex:1;min-width:180px}
 .t-e2b{margin-top:10px;padding-top:10px;border-top:2px dashed #d6e5da}.t-e2b #t2Mode.on{background:var(--vert);color:#fff}
+.pr-trav{display:flex;flex-direction:column;gap:6px;margin:6px 0}.pr-ex{display:flex;flex-wrap:wrap;gap:5px}.pr-ex button{border:2px solid var(--vert);background:#fff;color:var(--vert);border-radius:999px;padding:4px 10px;font:800 13px Nunito,sans-serif;cursor:pointer}.pr-ex button.on{background:var(--vert);color:#fff}#prItg.on{background:#FFE1BF}
 .t-titre .btn{white-space:nowrap;text-transform:none;letter-spacing:0}.t-parc .btn{white-space:nowrap}.t-parc{flex-wrap:wrap;row-gap:6px}
 .t-parc{display:flex;align-items:center;justify-content:space-between;gap:8px}.t-parc b{color:var(--vert);font-size:14px}
 .t-ensuite{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1041,6 +1042,11 @@ body.mini #eMascotte{display:none}
   <div class="grille-form"><label class="champ">Classe<select id="prClasse"></select></label><label class="champ">Jour<input type="date" id="prJour"></label></div>
   <textarea id="prTexte" style="min-height:70px"></textarea>
   <p class="aide" id="prAide"></p>
+  <div id="prTravail" class="pr-trav"><b style="color:#557;font-size:13px">TRAVAIL À LA MAISON</b>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="prQcm" checked> Faire les QCM en ligne</label>
+    <span style="font-weight:700">Revoir l’exercice type :</span><div id="prEx" class="pr-ex"></div>
+    <span class="aide">Lettre = le chapitre (A = chapitre 1, B = chapitre 2…), chiffre = la notion évaluée.</span>
+    <button class="btn orange" id="prItg" type="button">📝 Interrogation sur l’exercice type choisi</button></div>
   <div id="prFichiers" class="pr-fich"></div>
   <div class="duo"><button class="btn plein" id="prCopier" type="button">Copier le texte</button><button class="btn" id="prFait" type="button">✓ C’est reporté</button><button class="btn" id="prFermer" type="button">Fermer</button></div>
 </div></div>
@@ -6471,13 +6477,26 @@ function pronoteAFaire(){ const out = [], lim = (() => { const d = new Date(); d
 function ouvrirPronoteJour(cid, jour){ ouvrirPronote(); $('#prClasse').value = cid; $('#prJour').value = jour; remplirPronote(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-prouvrir]'); if (!b) return; const [c, j] = b.dataset.prouvrir.split('|'); ouvrirPronoteJour(c, j); });
 function marquerPronote(){ const c = $('#prClasse').value, j = $('#prJour').value; if (!c || !j) return; D.prog['prOK_' + c + '_' + j] = Date.now(); save('app/prog', D.prog); rendre(); }
-function ouvrirPronote(){
+function ouvrirPronote(){ PRX = {qcm:true, ex:null, itg:false};
   const sel = $('#prClasse'); sel.innerHTML = classes().map(c => `<option value="${c.id}"${c.id === D.live.cls ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
   $('#prJour').value = TODAY(); remplirPronote(); $('#pronote').hidden = false;
 }
+/* travail à la maison : QCM en ligne, exercice type à revoir (lettre = chapitre, chiffre = notion), interrogation */
+let PRX = {qcm:true, ex:null, itg:false};
+const lettreChap = n => String.fromCharCode(64 + (+n || 0));
+function notionsPronote(c){ const L = (ITG && ITG[niveauDe(c)]) || []; return L.flatMap(x => (x.nums || []).map(n => { const [ch, k] = String(n).split('.'); return {n, code:lettreChap(ch) + k, t:(x.titres || {})[n] || ''}; })); }
+function travailPronote(c){ const N = notionsPronote(c), x = N.find(o => o.n === PRX.ex), out = [];
+  const af = [PRX.qcm ? 'faire les QCM en ligne' : '', x ? `revoir l’exercice type ${x.code}${x.t ? ' (' + x.t + ')' : ''}` : ''].filter(Boolean);
+  if (af.length) out.push('À faire : ' + af.join(' ; ') + '.');
+  if (PRX.itg && x) out.push(`Interrogation au prochain cours : exercice type ${x.code}${x.t ? ' – ' + x.t : ''}.`);
+  $('#prEx').innerHTML = N.length ? N.map(o => `<button type="button" data-prex="${esc(o.n)}" class="${PRX.ex === o.n ? 'on' : ''}" title="${esc(o.t)}">${o.code}</button>`).join('') : '<span class="aide">Les notions arrivent avec les interrogations du niveau.</span>';
+  $('#prQcm').checked = PRX.qcm; $('#prItg').classList.toggle('on', PRX.itg); $('#prItg').disabled = !x;
+  return out.join('\n'); }
 function remplirPronote(){
   const c = D.cls[$('#prClasse').value]; if (!c) return;
-  const txt = resumeDuJour(c, $('#prJour').value || TODAY());
+  if (!ITG) fetch('../interrogations/interrogations.json', {cache:'no-store'}).then(r => r.json()).then(J => { ITG = J; remplirPronote(); }).catch(() => {});
+  const base = resumeDuJour(c, $('#prJour').value || TODAY()), trav = travailPronote(c);
+  const txt = [base, trav].filter(Boolean).join('\n');
   $('#prTexte').value = txt;
     $('#prAide').innerHTML = !txt ? 'Rien n’a été projeté ce jour-là avec cette classe.' : 'Copie ce texte dans Pronote, puis dépose le PDF.';
   const F = [];
@@ -6490,6 +6509,9 @@ $('#prFichiers').innerHTML = `<b style="color:var(--vert)">PDF à déposer sur P
     + (manque ? '<span class="aide">Pour mettre tes propres PDF ici : onglet Progression › le chapitre › « 📝 Pronote ».</span>' : '');
 }
 $('#prClasse').onchange = $('#prJour').onchange = remplirPronote;
+$('#prQcm').onchange = () => { PRX.qcm = $('#prQcm').checked; remplirPronote(); };
+$('#prEx').addEventListener('click', e => { const b = e.target.closest('[data-prex]'); if (!b) return; PRX.ex = PRX.ex === b.dataset.prex ? null : b.dataset.prex; if (!PRX.ex) PRX.itg = false; remplirPronote(); });
+$('#prItg').onclick = () => { PRX.itg = !PRX.itg; remplirPronote(); };
 $('#prFermer').onclick = () => { $('#pronote').hidden = true; };
 $('#prFait').onclick = () => { marquerPronote(); $('#pronote').hidden = true; toast('Séance notée comme reportée dans Pronote.'); };
 $('#prFichiers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
@@ -7930,7 +7952,7 @@ route();
   abonner(); majQR(); majInstall(); rendre();
 })();
 </script>
-<script>(function(){var V='202612291630',t0=Date.now(),vue=false;
+<script>(function(){var V='202612291636',t0=Date.now(),vue=false;
 function bandeau(){if(vue)return;vue=true;var d=document.createElement('div');d.style.cssText='position:fixed;right:14px;bottom:14px;z-index:9999;background:#1F6F3D;color:#fff;font:800 16px Nunito,Segoe UI,sans-serif;border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)';d.innerHTML='Nouvelle version de l’application <button type="button" style="font:inherit;border:0;border-radius:10px;padding:6px 12px;background:#F28C28;color:#fff;cursor:pointer">Mettre à jour</button><button type="button" aria-label="Plus tard" style="font:inherit;border:0;background:none;color:#fff;cursor:pointer">✕</button>';d.children[0].onclick=function(){location.reload()};d.children[1].onclick=function(){d.remove()};document.body.append(d);}
 function verif(){if(!navigator.onLine)return;fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(o){if(!o.v||o.v===V)return;
 var ec=document.getElementById('ecran'),enCours=ec&&!ec.hidden&&document.fullscreenElement;
