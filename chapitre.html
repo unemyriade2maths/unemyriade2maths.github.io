@@ -56,7 +56,7 @@ fetch('seances/seances.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : {
   const carte = (href, ico, titre, sous) => `<a class="carte-partie" href="${href}" download><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">⬇</span></a>`;
   /* Élèves : seulement la diapo Pronote (lecteur PDF du site). Compte professeure : aussi les diaporamas, dans la visionneuse. Aucun téléchargement. */
   const lire = (d, v, ico, titre, sous) => `<a class="carte-partie" href="lecteur.html?c=${encodeURIComponent(id)}&d=${d}&v=${v}"><span class="num-partie" aria-hidden="true">${ico}</span><span class="txt"><strong>${titre}</strong>${sous ? `<br><small>${sous}</small>` : ''}</span><span class="fl">→</span></a>`;
-  let prof = false; try { prof = !!JSON.parse(localStorage.getItem('acces'))?.prof; } catch (e) {}
+  let prof = false; try { const a_ = JSON.parse(localStorage.getItem('acces')); prof = !!a_?.prof && !a_?.vueEleve; } catch (e) {}
   const panneau = (v) => {
     const P = (X.pronote || {})[v], L = X[v] || [];
     let h = '';

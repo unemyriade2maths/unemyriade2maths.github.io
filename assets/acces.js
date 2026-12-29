@@ -6,7 +6,13 @@ const PROF = {s:'Zh9YHka7/hhvpX8P', h:'HU9OO+hdW2ePxWNy1uVgNQ=='};
 const PRO = /[?&]prof\b/.test(location.search);
 const MQ = location.hash.match(/[#&]q=([\w-]+)/); /* connexion par QR code */
 const lire = () => { try { return JSON.parse(localStorage.getItem('acces')) || null; } catch (e) { return null; } };
-const bandeau = () => { const a = lire(); if (!a?.ok || a.prof) return; /* rien de visible pour le compte professeure */
+/* Compte professeure : bouton « Vue élève » pour voir le site comme un élève (window.VUE_PROF = vraie vue professeure) */
+window.VUE_PROF = !!(lire()?.prof && !lire()?.vueEleve);
+const bandeauProf = () => { const a = lire(); const go = () => { const b = document.createElement('div');
+  b.innerHTML = `<style>#vueP{position:fixed;right:10px;bottom:10px;z-index:9999;display:flex;gap:6px;align-items:center;background:${a.vueEleve ? '#FFF4E5' : '#fff'};border:1.5px solid ${a.vueEleve ? '#F2B16B' : '#d6e5da'};border-radius:999px;padding:6px 8px 6px 12px;font:700 13px Nunito,'Segoe UI',sans-serif;color:#557;box-shadow:0 2px 8px rgba(0,0,0,.08)}#vueP button{border:0;border-radius:999px;background:#1F6F3D;color:#fff;font:inherit;padding:5px 12px;cursor:pointer}</style><div id="vueP">${a.vueEleve ? '👁 Vue élève' : '👩‍🏫 Professeure'}<button type="button">${a.vueEleve ? 'Revenir en vue professeure' : 'Voir comme un élève'}</button></div>`;
+  b.querySelector('button').onclick = () => { const x = lire(); x.vueEleve = !x.vueEleve; localStorage.setItem('acces', JSON.stringify(x)); location.reload(); }; document.body.append(b); };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go); };
+const bandeau = () => { const a = lire(); if (!a?.ok) return; if (a.prof) return bandeauProf();
   const go = () => { const b = document.createElement('div');
   b.innerHTML = `<style>#compte{position:fixed;right:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #d6e5da;border-radius:999px;padding:6px 12px;font:700 13px Nunito,'Segoe UI',sans-serif;color:#557;box-shadow:0 2px 8px rgba(0,0,0,.08)}#compte button{border:0;background:none;color:#1F6F3D;font:inherit;text-decoration:underline;cursor:pointer;padding:0}</style><div id="compte">👤 ${a.prof ? 'Professeure' : (a.prenom || '') + ' · ' + (a.classe || '')} · <button type="button">changer de compte</button></div>`;
   b.querySelector('button').onclick = () => { localStorage.removeItem('acces'); location.reload(); }; document.body.append(b); };

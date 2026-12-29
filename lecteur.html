@@ -52,7 +52,7 @@ async function charger() {
   if (quoi === 'pronote') { const P = (X.pronote || {})[v]; if (!P || !P.pdf) return erreur('Ce document n’existe pas.'); chemin = P.pdf; titre = P.titre; }
   else if (quoi === 'diapo') {
     /* Diaporama PowerPoint : réservé au compte professeure, affiché avec la visionneuse Office (animations comprises) */
-    let prof = false; try { prof = !!JSON.parse(localStorage.getItem('acces'))?.prof; } catch (e) {}
+    let prof = false; try { const a_ = JSON.parse(localStorage.getItem('acces')); prof = !!a_?.prof && !a_?.vueEleve; } catch (e) {}
     if (!prof) return erreur('Ce document est réservé à la professeure.');
     const n = +(Q.get('n') || 0), L = X[v] || [], x = L[n]; if (!x) return erreur('Ce document n’existe pas.');
     $('titre').textContent = x.titre; document.title = x.titre + ' – Une myriade de maths';
