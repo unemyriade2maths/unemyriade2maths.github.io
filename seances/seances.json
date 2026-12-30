@@ -6,39 +6,45 @@
     "mafiche": [
       {
         "fichier": "seance-1.pptx",
-        "nom": "3e – Séance 1 – Tester si un nombre est solution (ma fiche).pptx",
+        "nom": "3e – Équations – Séance 1 – Tester si un nombre est solution.pptx",
         "titre": "Séance 1 – Tester si un nombre est solution",
-        "v": "202612231335"
+        "v": "202612301321"
       },
       {
         "fichier": "seance-2.pptx",
-        "nom": "3e – Séance 2 – Résoudre ax + b = c (ma fiche).pptx",
-        "titre": "Séance 2 – Résoudre a𝑥 + b = c",
-        "v": "202612261226"
+        "nom": "3e – Équations – Séance 2 – Résoudre une équation du premier degré.pptx",
+        "titre": "Séance 2 – Résoudre une équation du premier degré",
+        "v": "202612301615"
       },
       {
         "fichier": "seance-3.pptx",
-        "nom": "3e – Séance 3 – Résoudre ax + b = cx + d (ma fiche).pptx",
-        "titre": "Séance 3 – Résoudre a𝑥 + b = c𝑥 + d",
-        "v": "202612261226"
+        "nom": "3e – Équations – Séance 3 – Mettre un problème en équation.pptx",
+        "titre": "Séance 3 – Mettre un problème en équation",
+        "v": "202612301615"
       },
       {
         "fichier": "seance-4.pptx",
-        "nom": "3e – Séance 4 – Équations produit (ma fiche).pptx",
-        "titre": "Séance 4 – Équations produit",
-        "v": "202612261548"
+        "nom": "3e – Équations – Séance 4 – Résoudre une équation produit.pptx",
+        "titre": "Séance 4 – Résoudre une équation produit",
+        "v": "202612301615"
       },
       {
         "fichier": "seance-5.pptx",
-        "nom": "3e – Séance 5 – Équations x carré = a (ma fiche).pptx",
-        "titre": "Séance 5 – Équations 𝑥² = a",
-        "v": "202612261548"
+        "nom": "3e – Équations – Séance 5 – Factoriser pour résoudre.pptx",
+        "titre": "Séance 5 – Factoriser pour résoudre",
+        "v": "202612301615"
       },
       {
         "fichier": "seance-6.pptx",
-        "nom": "3e – Séance 6 – Mettre un problème en équation (ma fiche).pptx",
-        "titre": "Séance 6 – Mettre un problème en équation",
-        "v": "202612261548"
+        "nom": "3e – Équations – Séance 6 – Résoudre une équation x carré = a.pptx",
+        "titre": "Séance 6 – Résoudre une équation 𝑥² = 𝑎",
+        "v": "202612301615"
+      },
+      {
+        "fichier": "seance-7.pptx",
+        "nom": "3e – Équations – Séance 7 – Tableur et programmes.pptx",
+        "titre": "Séance 7 – Tableur et programmes",
+        "v": "202612301615"
       }
     ],
     "iparcours": [],
